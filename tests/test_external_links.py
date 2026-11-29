@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import unittest
 from unittest.mock import Mock, patch, AsyncMock
-spec = importlib.util.spec_from_file_location('sc_external_links', Path(__file__).parents[1] / 'defaults/external_links.py')
+spec = importlib.util.spec_from_file_location('sc_external_links', Path(__file__).parents[1] / 'py_modules/steamcord_lib/external_links.py')
 links = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(links)
 
@@ -64,7 +64,7 @@ class BackendLinkBoundary(unittest.IsolatedAsyncioTestCase):
         p = methods({'open_external_link'})
         opener = Mock(return_value=True)
         environment = {'DBUS_SESSION_BUS_ADDRESS': 'session-test'}
-        with patch.dict(sys.modules, {'external_links': types.SimpleNamespace(open_link=opener),
+        with patch.dict(sys.modules, {'steamcord_lib': types.SimpleNamespace(external_links=types.SimpleNamespace(open_link=opener)),
                                      'vesktop': types.SimpleNamespace(_user_env=lambda: dict(environment), _show_env=AsyncMock(return_value={'DISPLAY': ':wrong', 'XDG_CURRENT_DESKTOP': 'gamescope'}), _steam_display_env=lambda: {'DISPLAY': ':0', 'XAUTHORITY': '/test/auth'})}):
             self.assertTrue(await p.open_external_link('https://example.org'))
         opener.assert_called_once_with('https://example.org', {**environment, 'DISPLAY': ':0', 'XAUTHORITY': '/test/auth', 'XDG_CURRENT_DESKTOP': 'gamescope'})
@@ -76,6 +76,6 @@ class BackendLinkBoundary(unittest.IsolatedAsyncioTestCase):
         p = methods({'open_external_link'})
         p.open_external_link.__func__.__globals__['host'].WINDOWS = True
         opener = Mock(return_value=True)
-        with patch.dict(sys.modules, {'external_links': types.SimpleNamespace(open_link=opener), 'vesktop': None}):
+        with patch.dict(sys.modules, {'steamcord_lib': types.SimpleNamespace(external_links=types.SimpleNamespace(open_link=opener)), 'vesktop': None}):
             self.assertTrue(await p.open_external_link('https://example.org'))
         opener.assert_called_once_with('https://example.org', None)

@@ -109,12 +109,15 @@ jobs:
           $(pwd)/cli/decky plugin build $(pwd)
           unzip out/${{ github.event.repository.name }}.zip -d out/${{ github.event.repository.name }}
 
+      - name: Refuse new top-level files (in-plugin updater)
+        run: python3 .github/check_release_root.py out/Steamcord.zip .github/release-root.txt
+
       - name: Check Windows runtime in plugin ZIP
         run: |
           python3 - <<'PYTHON'
           import zipfile
           with zipfile.ZipFile("out/Steamcord.zip") as archive:
-              for name in ("host.py", "vesktop_win.py", "external_links.py"):
+              for name in ("host.py", "vesktop_win.py", "py_modules/steamcord_lib/external_links.py"):
                   assert "Steamcord/" + name in archive.namelist(), name
           PYTHON
 

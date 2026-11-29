@@ -40,6 +40,9 @@ from logging import INFO
 # invisible : les notifs perdues venaient du VIEUX _rpc_notification racine.
 sys.path.insert(0, str(Path(DECKY_PLUGIN_DIR) / "defaults"))
 sys.path.append(DECKY_PLUGIN_DIR)
+# Decky met déjà py_modules sur le chemin ; explicite pour les essais hors Decky.
+if str(Path(DECKY_PLUGIN_DIR) / "py_modules") not in sys.path:
+    sys.path.append(str(Path(DECKY_PLUGIN_DIR) / "py_modules"))
 
 # Linux (Gaming Mode) or Windows (Big Picture with the official Decky build).
 import host
@@ -1909,7 +1912,7 @@ class Plugin:
     @classmethod
     async def open_external_link(cls, url):
         import asyncio
-        import external_links
+        from steamcord_lib import external_links
         env = None
         if not host.WINDOWS:
             import vesktop

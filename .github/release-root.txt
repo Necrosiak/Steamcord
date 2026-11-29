@@ -1,0 +1,23 @@
+# Top-level entries of the release zip. The in-plugin updater cannot create new
+# ones (the plugin folder belongs to root): see check_release_root.py.
+LICENSE
+README.md
+discord_client/
+dist/
+game_overlay/
+gst-plugins/
+gst_camera.py
+gst_webrtc.py
+host.py
+input_watch.py
+main.py
+package.json
+plugin.json
+portal_shim.py
+py_modules/
+steamcord_client.js
+tab_utils/
+updater.py
+vesktop.py
+vesktop_win.py
+webrtc_client.js
