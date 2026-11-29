@@ -106,7 +106,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@EasyAs123ABC](https://github.com/EasyAs123ABC)
 
-- The opt-in external-browser use case for message links ([#116](https://github.com/Necrosiak/Steamcord/issues/116), v1.48.4)
+- The opt-in external-browser use case for message links, and the follow-up that showed it did nothing in Game Mode, where Steam takes web links ([#116](https://github.com/Necrosiak/Steamcord/issues/116), v1.48.4 and v1.48.5)
 
 - The screenshot that exposed the portal shim refusing every interface it does not implement, to every application in the session — the error named Steamcord outright, and he was right to suspect it was not Sober's fault ([#39](https://github.com/Necrosiak/Steamcord/issues/39), fixed in v1.24.0)
 
@@ -209,6 +209,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 - Discord status for games started from Battle.net under Proton: the three
   causes pinned down, a ready-made patch, and the results checked against
   Discord's game list ([#81](https://github.com/Necrosiak/Steamcord/issues/81), v1.42.4)
+- Server nicknames in the voice overlay, with a Names option, tests and all
+  nine translations ([#124](https://github.com/Necrosiak/Steamcord/pull/124), v1.48.5)
 
 ### [@deathtenk](https://github.com/deathtenk)
 
@@ -274,6 +276,11 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 - The request for an On/Off switch for Discord, with measurements of what the
   watchdog's relaunches cost ([#77](https://github.com/Necrosiak/Steamcord/issues/77),
   added in v1.42.0)
+- Servers never loading because Vencord's store finder throws against the
+  current Discord bundle, with a working workaround, and the in-game Steam menu
+  where the D-pad never reached Home, both diagnosed in detail and confirmed
+  fixed by hand and with a scripted pad ([#123](https://github.com/Necrosiak/Steamcord/issues/123), [#122](https://github.com/Necrosiak/Steamcord/issues/122),
+  fixed in v1.48.3)
 
 ### [@TheAwesomeGcdm](https://github.com/TheAwesomeGcdm)
 
@@ -337,7 +344,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
-- Follow-up reports on fullscreen offsets, transient Chat Mix volume changes, and optional DMs/Servers ordering ([#105](https://github.com/Necrosiak/Steamcord/issues/105), [#107](https://github.com/Necrosiak/Steamcord/issues/107), [#120](https://github.com/Necrosiak/Steamcord/issues/120), v1.48.4)
+- Follow-up reports on fullscreen offsets, transient Chat Mix volume changes, and DMs/Servers ordering, which led to DMs first by default ([#105](https://github.com/Necrosiak/Steamcord/issues/105), [#107](https://github.com/Necrosiak/Steamcord/issues/107), [#120](https://github.com/Necrosiak/Steamcord/issues/120), v1.48.4 and v1.48.5)
 
 - Chat Mix muting the Steam interface sounds after sleep, confirmed fixed after
   two days of use ([#106](https://github.com/Necrosiak/Steamcord/issues/106), fixed in v1.46.0)

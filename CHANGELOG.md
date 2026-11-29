@@ -1,19 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.48.5 — 2026-11-29
+
+### Changes
+
+- DMs now come before Servers in the Quick Access panel and in the expanded view, and both open on DMs unless you chose a start list. The **Swap DMs and Servers** switch becomes **Servers first**, for those who prefer Servers on the left ([#120](https://github.com/Necrosiak/Steamcord/issues/120)).
 
 ### Fixes
 
-- **The voice overlay showed account usernames** instead of the names Discord
-  shows in the call. It now follows Discord: the server nickname first, then
-  the display name, then the username. In DM and group calls, where there is
-  no server nickname, it shows display names. The POV tile names and the
-  join/leave notices use the same name.
+- **Open links in the external browser now works in Game Mode.** Game Mode hands web links to Steam's own browser, so the option did nothing or asked for the Steam parental PIN. Steamcord now opens the browser you set as default on the desktop, which shows up in Game Mode, and a failure is shown in full instead of a cut-off notification ([#116](https://github.com/Necrosiak/Steamcord/issues/116)).
+- **The voice overlay showed account usernames** instead of the names Discord shows in the call. It now follows Discord: the server nickname first, then the display name, then the username. In DM and group calls, where there is no server nickname, it shows display names. The POV tile names and the join/leave notices use the same name ([#124](https://github.com/Necrosiak/Steamcord/pull/124), thanks to [@mweitl](https://github.com/mweitl)).
 
 ### Options
 
-- New **Names** option under *In-game overlays* ▸ voice overlay: server
-  nickname (like Discord, the default), display name, or username.
+- New **Names** option under *In-game overlays* ▸ voice overlay: server nickname (like Discord, the default), display name, or username.
 
 ## 1.48.4 — 2026-11-27
 

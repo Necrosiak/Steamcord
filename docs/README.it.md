@@ -137,7 +137,7 @@ Le richieste di funzionalità e i «funziona!» su configurazioni insolite valgo
 - [Vesktop / Vencord](https://github.com/Vencord/Vesktop) — il client Discord nativo che Steamcord pilota
 - [@SilvertongueRED](https://github.com/SilvertongueRED) — il **port per Windows** del fork [Steamcord-for-Windows](https://github.com/SilvertongueRED/Steamcord-for-Windows) ([#85](https://github.com/Necrosiak/Steamcord/pull/85)), che ha indicato i punti di integrazione del supporto Windows (in v1.43.0)
 - [@theupriser](https://github.com/theupriser) — **voce nel menu principale di Steam** che apre la vista estesa ([#80](https://github.com/Necrosiak/Steamcord/pull/80), da v1.42.4)
-- [@mweitl](https://github.com/mweitl) — **stato Discord per i giochi Battle.net con Proton**, con una patch pronta ([#81](https://github.com/Necrosiak/Steamcord/issues/81), da v1.42.4)
+- [@mweitl](https://github.com/mweitl) — **stato Discord per i giochi Battle.net con Proton**, con una patch pronta ([#81](https://github.com/Necrosiak/Steamcord/issues/81), da v1.42.4), e i **nickname del server nell’overlay vocale** ([#124](https://github.com/Necrosiak/Steamcord/pull/124), da v1.48.5)
 - [@deathtenk](https://github.com/deathtenk) — **le notifiche condivise di Decky restano intatte**, quelle degli altri plugin tornano a funzionare ([#78](https://github.com/Necrosiak/Steamcord/pull/78), da v1.42.3)
 - [@bookcasey](https://github.com/bookcasey) — l’**icona per riagganciare**: un telefono invece di una spina, dal [fork di Steamcord](https://github.com/bookcasey/Steamcord) (da v1.38.0)
 - [@borborisovai](https://github.com/borborisovai) — **supporto proxy per Discord**, dal fork [Steamcord-proxysupport](https://github.com/borborisovai/Steamcord-proxysupport) (da v1.45.0)

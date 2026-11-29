@@ -136,7 +136,7 @@ sudo systemctl restart plugin_loader
 - [Vesktop / Vencord](https://github.com/Vencord/Vesktop) — нативный клиент Discord, которым управляет Steamcord
 - [@SilvertongueRED](https://github.com/SilvertongueRED) — **порт для Windows** из форка [Steamcord-for-Windows](https://github.com/SilvertongueRED/Steamcord-for-Windows) ([#85](https://github.com/Necrosiak/Steamcord/pull/85)), который показал точки интеграции для поддержки Windows (в v1.43.0)
 - [@theupriser](https://github.com/theupriser) — **пункт в главном меню Steam**, открывающий расширенный вид ([#80](https://github.com/Necrosiak/Steamcord/pull/80), с v1.42.4)
-- [@mweitl](https://github.com/mweitl) — **статус Discord для игр Battle.net под Proton**, с готовым патчем ([#81](https://github.com/Necrosiak/Steamcord/issues/81), с v1.42.4)
+- [@mweitl](https://github.com/mweitl) — **статус Discord для игр Battle.net под Proton**, с готовым патчем ([#81](https://github.com/Necrosiak/Steamcord/issues/81), с v1.42.4), а также **никнеймы на сервере в голосовом оверлее** ([#124](https://github.com/Necrosiak/Steamcord/pull/124), с v1.48.5)
 - [@deathtenk](https://github.com/deathtenk) — **общие уведомления Decky больше не подменяются**, уведомления других плагинов снова работают ([#78](https://github.com/Necrosiak/Steamcord/pull/78), с v1.42.3)
 - [@bookcasey](https://github.com/bookcasey) — **значок завершения звонка**: телефон вместо вилки, из [форка Steamcord](https://github.com/bookcasey/Steamcord) (с v1.38.0)
 - [@borborisovai](https://github.com/borborisovai) — **поддержка прокси для Discord** из форка [Steamcord-proxysupport](https://github.com/borborisovai/Steamcord-proxysupport) (с v1.45.0)
