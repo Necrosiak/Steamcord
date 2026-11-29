@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { ModalRoot, showModal } from "@decky/ui";
 import { call, toaster } from "@decky/api";
 import { t } from "./i18n";
 import { readUiPreference } from "./uiPreferences";
@@ -18,7 +20,12 @@ export async function openUrl(url: string): Promise<boolean> {
     window.open(parsed.href, "_blank");
     return true;
   } catch {
-    toaster.toast({ title: "Steamcord", body: t("external_link_failed") });
+    try {
+      showModal(createElement(ModalRoot as any, {},
+        createElement("div", { style: { padding: 20, maxWidth: 520, whiteSpace: "normal", overflowWrap: "anywhere" } },
+          createElement("h2", {}, "Steamcord"),
+          createElement("p", {}, t("external_link_failed")))));
+    } catch { toaster.toast({ title: "Steamcord", body: t("external_link_failed") }); }
     return false;
   }
 }

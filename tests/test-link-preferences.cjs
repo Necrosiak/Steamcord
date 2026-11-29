@@ -4,7 +4,7 @@ function setup(){const values=new Map(),calls=[],toasts=[];const storage={getIte
  const prefs=load('uiPreferences.ts',{localStorage:storage,require:()=>({})});
  const window={SteamClient:{URL:{ExecuteSteamURL:u=>calls.push(['steam',u])}},open:u=>calls.push(['window',u])};
  let success=true;const api={call:async(...args)=>{calls.push(['backend',...args]);return success},toaster:{toast:x=>toasts.push(x)}};
- const open=load('openLink.ts',{URL,window,require:n=>n==='@decky/api'?api:n==='./uiPreferences'?prefs:{t:k=>k}});
+ const open=load('openLink.ts',{URL,window,require:n=>n==='@decky/api'?api:n==='./uiPreferences'?prefs:n==='react'?{createElement:(...args)=>args}:n==='@decky/ui'?{ModalRoot:'modal',showModal:element=>toasts.push(element)}:{t:k=>k}});
  return {prefs,open,window,calls,toasts,setSuccess:v=>success=v};}
 test('external browser is opt-in and web links retain Steam default',async()=>{const s=setup();assert.equal(s.prefs.readUiPreference('external_links'),false);assert.equal(await s.open.openUrl('https://example.org'),true);assert.deepEqual(s.calls,[['steam','steam://openurl/https://example.org/']]);});
 test('both views use the saved external-browser choice and report failure without Steam fallback',async()=>{const s=setup();s.prefs.setUiPreference('external_links',true);assert.equal(await s.open.openUrl('https://example.org'),true);assert.deepEqual(s.calls,[['backend','open_external_link','https://example.org/']]);s.setSuccess(false);assert.equal(await s.open.openUrl('https://example.org'),false);assert.equal(s.toasts.length,1);assert.equal(s.calls.some(c=>c[0]==='steam'),false);});

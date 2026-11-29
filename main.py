@@ -1914,6 +1914,11 @@ class Plugin:
         if not host.WINDOWS:
             import vesktop
             env = vesktop._user_env()
+            session = await vesktop._show_env()
+            for key in ("DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE", "XDG_DATA_DIRS"):
+                if session.get(key):
+                    env[key] = session[key]
+            env.update(vesktop._steam_display_env())
         return await asyncio.to_thread(external_links.open_link, url, env)
 
     @classmethod
