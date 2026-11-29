@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-export type UiPreference = "external_links" | "swap_sources";
+export type UiPreference = "external_links" | "servers_first";
 const listeners = new Set<() => void>();
 export function readUiPreference(key: UiPreference): boolean {
   try { return localStorage.getItem("steamcord_" + key) === "true"; } catch { return false; }
@@ -13,7 +13,8 @@ export function useUiPreference(key: UiPreference): [boolean, (v: boolean) => vo
   useEffect(() => { const update = () => setValue(readUiPreference(key)); listeners.add(update); update(); return () => { listeners.delete(update); }; }, [key]);
   return [value, v => setUiPreference(key, v)];
 }
-export function sourceOrder(expanded: boolean, swap: boolean): ("servers" | "dms")[] {
-  const order: ("servers" | "dms")[] = expanded ? ["dms", "servers"] : ["servers", "dms"];
-  return swap ? order.reverse() : order;
+// #120 : MP d'abord partout (QAM et vue agrandie), comme sur console ; le
+// réglage « Serveurs d'abord » rend l'ordre inverse aux deux vues.
+export function sourceOrder(serversFirst: boolean): ("servers" | "dms")[] {
+  return serversFirst ? ["servers", "dms"] : ["dms", "servers"];
 }

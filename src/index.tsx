@@ -1,4 +1,4 @@
-import { sourceOrder, useUiPreference } from "./uiPreferences";
+import { readUiPreference, sourceOrder, useUiPreference } from "./uiPreferences";
 import { readSteamPersona, getMainMenuWindow, resizeDiscordView, steamIntegrationStatus } from "./steamCompat";
 import { steamMenuStatus } from "./steamMenu";
 import { HostFeature, initHost, useHost, supports } from "./host";
@@ -291,9 +291,14 @@ const setOpenTop = (v: OpenTop) => {
   try { localStorage.setItem(OPEN_TOP_KEY, v); } catch { }
   call("set_open_view", v, null).catch(() => {});
 };
+// Sans choix enregistré, le QAM s'ouvre sur le premier onglet de l'ordre
+// (MP par défaut, Serveurs avec « Serveurs d'abord ») — #120.
 const getOpenSrc = (): OpenSrc => {
-  try { return localStorage.getItem(OPEN_SRC_KEY) === "dms" ? "dms" : "servers"; }
-  catch { return "servers"; }
+  try {
+    const v = localStorage.getItem(OPEN_SRC_KEY);
+    if (v === "dms" || v === "servers") return v;
+  } catch { }
+  return sourceOrder(readUiPreference("servers_first"))[0];
 };
 const setOpenSrc = (v: OpenSrc) => {
   try { localStorage.setItem(OPEN_SRC_KEY, v); } catch { }
@@ -1461,7 +1466,7 @@ const ContentBody = () => {
   const state = useSteamcordState();
   // Vue d'ouverture : réglable, « Vocal » + « Serveurs » par défaut (#43).
   const [topTab, setTopTab] = useState<"voice" | "text" | "config">(getOpenTop);
-  const [swapSources] = useUiPreference("swap_sources");
+  const [serversFirst] = useUiPreference("servers_first");
   const [srcTab, setSrcTab] = useState<"servers" | "dms">(getOpenSrc);
   // Copie backend : n'écrase la vue que si l'utilisateur n'a pas déjà changé
   // d'onglet entre le montage et la réponse.
@@ -1679,7 +1684,7 @@ const ContentBody = () => {
                 <EventsPanel />
                 {/* 2. Menu source (partagé) : Serveurs / MP */}
                 <TabRow>
-                  {sourceOrder(false, swapSources).map(source => <TabBtn key={source}
+                  {sourceOrder(serversFirst).map(source => <TabBtn key={source}
                     active={srcTab === source} focused={tabFocus === source}
                     onClick={() => setSrcTab(source)} onFocus={() => setTabFocus(source)}
                     onBlur={() => setTabFocus(f => f === source ? null : f)}>
@@ -2308,12 +2313,12 @@ const SETTINGS_GAPS = `.sc-settings > *${CTL} + *${CTL},
 // le panneau d'accès rapide reste disponible quand elle est retirée.
 const LinkAndTabSettings = () => {
   const [external, setExternal] = useUiPreference("external_links");
-  const [swap, setSwap] = useUiPreference("swap_sources");
+  const [serversFirst, setServersFirst] = useUiPreference("servers_first");
   return <>
     <SR><ToggleField label={t("external_links")} description={t("external_links_desc")}
       checked={external} onChange={setExternal} bottomSeparator="none" /></SR>
-    <SR><ToggleField label={t("swap_sources")} description={t("swap_sources_desc")}
-      checked={swap} onChange={setSwap} bottomSeparator="none" /></SR>
+    <SR><ToggleField label={t("servers_first")} description={t("servers_first_desc")}
+      checked={serversFirst} onChange={setServersFirst} bottomSeparator="none" /></SR>
   </>;
 };
 

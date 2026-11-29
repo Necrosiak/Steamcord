@@ -190,9 +190,9 @@ export function DiscordExpandedModal({ closeModal, serverContent, callContent, s
   // Historique (demande user 15/09) : sections et chats s'empilent dans le bloc
   // de droite ; L1 recule, R1 avance, B recule puis ferme. Changer de page ne
   // coupe rien — appel, Go Live, direct : c'est seulement l'affichage.
-  const [swapSources] = useUiPreference("swap_sources");
-  const sources = sourceOrder(true, swapSources);
-  const [nav, setNav] = useState<{ pages: Page[]; index: number }>({ pages: [{ kind: "section", mode: "dms", id: 0, from: null }], index: 0 });
+  const [serversFirst] = useUiPreference("servers_first");
+  const sources = sourceOrder(serversFirst);
+  const [nav, setNav] = useState<{ pages: Page[]; index: number }>({ pages: [{ kind: "section", mode: sources[0], id: 0, from: null }], index: 0 });
   const navRef = useRef(nav);
   navRef.current = nav;
   const seq = useRef(0);
