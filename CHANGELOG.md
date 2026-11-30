@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.48.6 — 2026-11-30
+
+### Fixes
+
+- **The in-plugin update works again for installs from before 1.48.4.** Since 1.48.4 Steamcord shipped a new file at the top of the plugin folder, which Decky keeps read-only for the plugin, so the built-in updater stopped with an error and those installs stayed on their version. The file now lives in a sub-folder the updater can write to, and the release build refuses any new top-level file. Installs stuck on an older version need one last update through Decky; after that the built-in updater works again.
+
 ## 1.48.5 — 2026-11-29
 
 ### Changes
