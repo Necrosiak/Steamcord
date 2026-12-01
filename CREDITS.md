@@ -358,6 +358,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 - The black bar under names on POV tiles, the POV button turning itself off, and
   staying awake while sharing or watching ([#112](https://github.com/Necrosiak/Steamcord/issues/112), [#113](https://github.com/Necrosiak/Steamcord/issues/113),
   [#115](https://github.com/Necrosiak/Steamcord/issues/115), v1.48.1)
+- The microphone picking up the interface sound after a trip to Desktop Mode
+  during a call ([#127](https://github.com/Necrosiak/Steamcord/issues/127), v1.48.7)
 
 ### [@smijaa](https://github.com/smijaa)
 

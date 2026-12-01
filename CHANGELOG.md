@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.48.7 — 2026-12-01
+
+### Fixes
+
+- **Microphone after Desktop Mode.** Going to Desktop Mode during a call and coming back could leave Discord listening to the speakers' output instead of your microphone, so your friends heard the interface sounds. When Steamcord sees Game Mode come back, it now checks where Discord's voice is listening and, if it is on that output while a real microphone exists, applies the same repair as the **Reload audio devices** button. Nothing is moved during a Go Live or a game sound share ([#127](https://github.com/Necrosiak/Steamcord/issues/127)).
+
 ## 1.48.6 — 2026-11-30
 
 ### Fixes
