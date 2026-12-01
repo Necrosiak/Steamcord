@@ -88,6 +88,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_local_routes_auth.py -v
           python3 -m unittest discover -s tests -p test_steam_view.py -v
           python3 -m unittest discover -s tests -p test_chatmix_events.py -v
+          python3 -m unittest discover -s tests -p test_mic_after_desktop.py -v
           python3 -m unittest discover -s tests -p test_video_foreground.py -v
           python3 -m unittest discover -s tests -p test_updater_integrity.py -v
           node --test tests/test-video-overlay-regressions.cjs
