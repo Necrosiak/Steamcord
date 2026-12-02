@@ -966,8 +966,8 @@ const NotifSoundSetting = () => {
 // qui obéit — aucun transcodage de notre côté, donc aucun cycle CPU ajouté sur
 // une machine qui encode déjà en logiciel.
 const StreamQualitySetting = () => {
-  const [res, setRes] = useState<string>("1080");
-  const [fps, setFps] = useState<string>("60");
+  const [res, setRes] = useState<string>("720");
+  const [fps, setFps] = useState<string>("30");
   useEffect(() => {
     call<[], { resolution?: string; frameRate?: string }>("get_stream_prefs")
       .then((r) => {

@@ -344,6 +344,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- Fullscreen lifetime, POV restore glitches and microphone recovery after Desktop Mode ([#128](https://github.com/Necrosiak/Steamcord/issues/128), [#126](https://github.com/Necrosiak/Steamcord/issues/126), [#127](https://github.com/Necrosiak/Steamcord/issues/127), v1.48.8)
+
 - Follow-up reports on fullscreen offsets, transient Chat Mix volume changes, and DMs/Servers ordering, which led to DMs first by default ([#105](https://github.com/Necrosiak/Steamcord/issues/105), [#107](https://github.com/Necrosiak/Steamcord/issues/107), [#120](https://github.com/Necrosiak/Steamcord/issues/120), v1.48.4 and v1.48.5)
 
 - Chat Mix muting the Steam interface sounds after sleep, confirmed fixed after
@@ -365,3 +367,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 - The game volume dropping sharply as soon as a stream started
   ([#107](https://github.com/Necrosiak/Steamcord/issues/107), fixed in v1.46.0)
+
+### [@shxv0](https://github.com/shxv0)
+
+- Game performance while sharing the screen ([#125](https://github.com/Necrosiak/Steamcord/issues/125), v1.48.8)

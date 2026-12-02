@@ -1,6 +1,7 @@
+import { useVideoModalLifetime } from "../videoModalLifetime";
 import { VideoVisibility } from "../videoVisibility";
 import { DialogButton, Focusable, ModalRoot, showModal } from "@decky/ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../i18n";
 import { getStream, getTrackKind, isWatching, stopVideo, subscribe, watchVideo } from "../videoRelay";
 import { useSteamcordState } from "../hooks/useSteamcordState";
@@ -140,6 +141,9 @@ export function VideoGridModal({ closeModal }: { closeModal?: () => void }) {
   const meId = state?.me?.id;
   const users: any[] = state?.vc?.users || [];
   const liveUsers = users.filter((u) => u.id !== meId && (u.is_live || u.is_video));
+  const hadVideo = useRef(false);
+  if (liveUsers.length) hadVideo.current = true;
+  useVideoModalLifetime({ closeModal, empty: !!state?.loaded && hadVideo.current && !liveUsers.length });
   // Re-render à chaque évolution du relais (piste arrivée/remplacée/morte).
   const [, setTick] = useState(0);
   useEffect(() => subscribe(() => setTick((n) => n + 1)), []);

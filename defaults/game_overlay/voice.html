@@ -275,14 +275,22 @@
   let povFeed = null, feedUrl = null;
   const connectFeed = (url) => {
     feedUrl = url || feedUrl;
-    if (!feedUrl) return;
+    if (!feedUrl || !povEnabled || povFeed) return;
+    const retry = () => { if (povEnabled && !povFeed) connectFeed(); };
     try {
-      povFeed = new WebSocket(feedUrl);
-      povFeed.binaryType = "arraybuffer";
-      povFeed.onmessage = (ev) => onFrame(ev.data);
-      povFeed.onclose = () => { povFeed = null; if (povEnabled) setTimeout(() => connectFeed(), 1000); };
-      povFeed.onerror = () => { try { povFeed.close(); } catch (_) {} };
-    } catch (e) { povFeed = null; if (povEnabled) setTimeout(() => connectFeed(), 1000); }
+      const ws = new WebSocket(feedUrl);
+      povFeed = ws;
+      ws.binaryType = "arraybuffer";
+      // Closing an old socket is asynchronous. Its queued messages/errors
+      // must never modify the new decoder after a quick hide/show cycle.
+      ws.onmessage = (ev) => { if (povEnabled && povFeed === ws) onFrame(ev.data); };
+      ws.onclose = () => {
+        if (povFeed !== ws) return;
+        povFeed = null;
+        if (povEnabled) setTimeout(retry, 1000);
+      };
+      ws.onerror = () => { try { ws.close(); } catch (_) {} };
+    } catch (e) { povFeed = null; if (povEnabled) setTimeout(retry, 1000); }
   };
 
   // ── Poll du state (roster + réglages + activation POV) ──────────────────

@@ -1,3 +1,4 @@
+import { useVideoModalLifetime } from "../videoModalLifetime";
 import { HostFeature } from "../host";
 import { VideoVisibility } from "../videoVisibility";
 import { addEventListener, call, removeEventListener } from "@decky/api";
@@ -97,12 +98,8 @@ const ModalRootAny = ModalRoot as any;
 export function FullscreenVideoModal({ track, label, userId, closeModal }:
   { track: MediaStreamTrack; label: ReactNode; userId?: string; closeModal?: () => void }) {
   const ms = useMemo(() => new MediaStream([track]), [track]);
-  // La piste meurt (partage coupé pendant le plein écran) → on se referme au
-  // lieu de laisser une image figée.
-  useEffect(() => {
-    const iv = setInterval(() => { if (track.readyState === "ended") closeModal?.(); }, 1000);
-    return () => clearInterval(iv);
-  }, [track]);
+  const kind = useMemo(() => userId ? getTrackKind(userId, track.id) : "video", [userId, track]);
+  useVideoModalLifetime({ track, userId, kind, closeModal });
   const ref = useCallback((el: HTMLVideoElement | null) => {
     if (el && el.srcObject !== ms) { el.srcObject = ms; (el as any).play?.().catch(() => {}); }
   }, [ms]);

@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.48.8 — 2026-12-02
+
+### Fixes
+
+- Fullscreen video now follows the call and the selected publishing source, not only the lifetime of the relayed WebRTC track. Leaving the call, changing calls, or stopping the selected screen/camera closes that fullscreen view. The grid closes after its last publishing source stops. Temporary backend reconnections do not close a live view (#128).
+- WebKit POV restores ignore delayed frames and close/error events from an old WebSocket, and delayed retries cannot replace an already restored connection (#126).
+- Cairo POV restores discard queued frames and scheduled surface clears belonging to an old decoder. Decoder generations remain checked until painting, including a reset between queue consumption and display (#126).
+- Microphone recovery after Desktop Mode retries while devices settle, instead of checking only once. It stops if Desktop Mode returns and does not reopen capture during an active Go Live/game-audio share (#127).
+
+### Sharing performance
+
+- Unconfigured screen sharing now defaults to **720p at 30 FPS**, instead of forcing 1080p60. Saved Steamcord quality preferences are preserved; higher qualities remain selectable in Video settings. The change applies to the next share (#125).
+- Video diagnostics include the native hardware-encoding preference when available and codec encoding capabilities. They distinguish requested settings/capabilities from proof of the active encoder, and do not include account/device identifiers.
+- Invalid quality changes no longer partially modify the in-memory resolution before being rejected.
+
+### Validation and limits
+
+- Local build passed; 119 JavaScript tests, 14 menu lifecycle checks and 226 Python tests passed (2 Python tests skipped).
+- Synthetic call/source changes closed a real Steam modal on the BC250 even while its relayed track remained live. Cairo frame pacing and diagnostic privacy checks passed on the BC250.
+- An isolated PipeWire capture moved from a monitor to a simulated microphone without changing the actual default source or using a real microphone.
+- A synthetic VP8 encoding workload in Vesktop used 14.24 versus 4.66 CPU core-seconds over comparable 6.4-second samples at 1080p60 and 720p30. This is not a game-FPS benchmark or proof of a performance gain on every GPU.
+- Confirmation with the reporters' real calls/shares and a physical microphone after a Desktop Mode transition remains pending. These reports stay open for that validation. Hardware encoding is not forced on.
+
+### Thanks
+
+Thanks to [@numeraltrace](https://github.com/numeraltrace) for the fullscreen, POV and microphone reports, and [@shxv0](https://github.com/shxv0) for the screen-sharing performance report.
+
 ## 1.48.7 — 2026-12-01
 
 ### Fixes

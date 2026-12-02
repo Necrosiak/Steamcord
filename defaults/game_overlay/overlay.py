@@ -776,6 +776,7 @@ class PovReceiver:
         self.sock = None
         self.url = None
         self.decoders = {}
+        self.decoder_tokens = {}
         self.pending = {}
         self.pending_lock = threading.Lock()
         self.flush_scheduled = False
@@ -800,6 +801,7 @@ class PovReceiver:
     def stop(self):
         self.stop_event.set()
         with self.pending_lock:
+            self.decoder_tokens.clear()
             self.pending.clear()
         if self.sock:
             try:
@@ -817,19 +819,26 @@ class PovReceiver:
             self.thread = None
         self.url = None
 
-    def _frame(self, uid, data, width, height):
+    def _frame(self, uid, data, width, height, token=None):
+        if self.stop_event.is_set():
+            return
+        with self.pending_lock:
+            if token is not None and self.decoder_tokens.get(uid) is not token:
+                return
         with self.diag_lock:
             self.diag["frames"] += 1
             first_frame = self.diag["frames"] == 1
         if first_frame:
             print("[overlay] POV first decoded frame: %dx%d" % (width, height), flush=True)
         with self.pending_lock:
+            if self.stop_event.is_set() or (token is not None and self.decoder_tokens.get(uid) is not token):
+                return
             # MediaRecorder livre plusieurs images à la fois (~120 ms). Garder
             # seulement la dernière limitait le rendu à ~8 i/s alors que le
             # décodeur en sort 30. Une petite file bornée préserve leur rythme
             # sans accumuler de latence si le rendu prend du retard.
             self.pending.setdefault(uid, deque(maxlen=6)).append(
-                (data, width, height))
+                (data, width, height, token))
             if self.flush_scheduled:
                 return
             self.flush_scheduled = True
@@ -851,14 +860,27 @@ class PovReceiver:
                 self.flush_scheduled = False
                 self.frame_timer_id = None
                 return False
-        for uid, (data, width, height) in frames.items():
-            self.area.set_pov_frame(uid, data, width, height)
+        for uid, (data, width, height, token) in frames.items():
+            with self.pending_lock:
+                if self.stop_event.is_set() or (token is not None and self.decoder_tokens.get(uid) is not token):
+                    continue
+                self.area.set_pov_frame(uid, data, width, height)
         return True
 
+    def _clear_surface(self, uid, token=None):
+        with self.pending_lock:
+            if self.decoder_tokens.get(uid) is not token:
+                return False
+        self.area.clear_pov_frame(uid)
+        return False
+
     def _clear_decoders(self):
+        with self.pending_lock:
+            self.decoder_tokens.clear()
+            self.pending.clear()
         for uid, decoder in list(self.decoders.items()):
             decoder.close()
-            GLib.idle_add(self.area.clear_pov_frame, uid)
+            GLib.idle_add(self._clear_surface, uid)
         self.decoders.clear()
 
     def _read_exact(self, count, pending):
@@ -965,11 +987,16 @@ class PovReceiver:
                 self.diag["inits"] += 1
                 init_count = self.diag["inits"]
             print("[overlay] POV decoder init received: total=%d" % init_count, flush=True)
+            token = object()
+            with self.pending_lock:
+                self.decoder_tokens[uid] = token
+                self.pending.pop(uid, None)
             previous = self.decoders.pop(uid, None)
             if previous:
                 previous.close()
-            GLib.idle_add(self.area.clear_pov_frame, uid)
-            self.decoders[uid] = PovDecoder(uid, self._frame)
+            GLib.idle_add(self._clear_surface, uid, token)
+            self.decoders[uid] = PovDecoder(uid, lambda uid, frame, width, height:
+                self._frame(uid, frame, width, height, token))
         else:
             with self.diag_lock:
                 self.diag["media"] += 1

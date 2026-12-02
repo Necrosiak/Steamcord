@@ -90,3 +90,13 @@ test('WebKit overlay shows an eye next to viewers of my stream (#92)', async () 
   assert.equal((roster.innerHTML.match(/stroke="#5a66f2"/g)||[]).length, 1);
   assert.ok(roster.innerHTML.indexOf('#5a66f2') < roster.innerHTML.indexOf('>b<'));
 });
+
+test('encoder diagnostics expose capabilities and settings without native account data',async()=>{
+ const diagnose=helper('__sc_encoderDiagnostics','\n        window.__sc_videoDiagnostics',{
+  window:{VesktopNative:{settings:{get:()=>({hardwareVideoEncoding:false,token:'secret-token'})}},navigator:{mediaCapabilities:{encodingInfo:async()=>({supported:true,smooth:true,powerEfficient:false,deviceId:'secret-device'})}}},setTimeout,clearTimeout
+ });
+ const r=await diagnose();assert.equal(r.hardwareRequested,false);assert.equal(r.capabilities.length,4);assert.equal(r.capabilities.every(c=>c.supported&&!c.powerEfficient),true);assert.equal(JSON.stringify(r).includes('secret'),false);
+});
+test('older runtimes with no native encoder setting still provide a diagnostic report',async()=>{
+ const diagnose=helper('__sc_encoderDiagnostics','\n        window.__sc_videoDiagnostics',{window:{},setTimeout,clearTimeout});const r=await diagnose();assert.equal(r.hardwareRequested,null);assert.equal(r.capabilities.length,0);
+});

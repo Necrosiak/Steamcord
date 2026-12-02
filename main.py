@@ -1758,10 +1758,12 @@ class Plugin:
                     cls._stream_settings = _load(f)
             except Exception:
                 cls._stream_settings = {}
+        if not isinstance(cls._stream_settings, dict):
+            cls._stream_settings = {}
         if cls._stream_settings.get("resolution") not in cls._STREAM_RES:
-            cls._stream_settings["resolution"] = "1080"
+            cls._stream_settings["resolution"] = "720"
         if cls._stream_settings.get("frameRate") not in cls._STREAM_FPS:
-            cls._stream_settings["frameRate"] = "60"
+            cls._stream_settings["frameRate"] = "30"
         return cls._stream_settings
 
     @classmethod
@@ -1801,7 +1803,7 @@ class Plugin:
     @classmethod
     async def set_stream_prefs(cls, resolution=None, frameRate=None):
         from json import dump as _dump
-        cfg = cls._load_stream_settings()
+        cfg = dict(cls._load_stream_settings())
         if resolution is not None:
             if resolution not in cls._STREAM_RES:
                 return {"ok": False, "error": f"résolution inconnue: {resolution}"}
@@ -1817,6 +1819,7 @@ class Plugin:
         except Exception as e:
             logger.warning(f"save {cls._STREAM_CFG} failed: {e!r}")
             return {"ok": False, "error": str(e)}
+        cls._stream_settings = cfg
         await cls.apply_stream_prefs()
         return {"ok": True, **cfg}
 
@@ -5862,16 +5865,25 @@ class Plugin:
         Si c'est le cas, même réparation que le bouton « Recharger les
         périphériques audio » (#48), qui ne fait rien pendant un Go Live ou un
         partage du son du jeu."""
-        await sleep(4)                    # laisser PipeWire et Vesktop se reposer
-        try:
-            if not await cls._mic_on_monitor():
+        # Device enumeration after a session transition is asynchronous. A
+        # single check at four seconds missed microphones appearing later.
+        for attempt in range(6):
+            await sleep(2)
+            if _desktop_session():
                 return
-            logger.info("[audio] retour en mode Jeu : la voix écoute un monitor "
-                        "→ micro rétabli (#127)")
-            report = await cls.reload_audio_devices()
-            logger.info(f"[audio] réparation après le mode Bureau : {report}")
-        except Exception as e:
-            logger.warning(f"[audio] réparation après le mode Bureau KO: {e!r}")
+            live = bool(getattr(getattr(getattr(cls, "evt_handler", None), "me", None), "is_live", False))
+            if (getattr(cls, "_ga_active", False) or live
+                    or getattr(cls, "_golive_silence_restore", None) is not None):
+                continue  # Never reopen or reroute an active broadcast capture.
+            try:
+                if not await cls._mic_on_monitor():
+                    continue
+                report = await cls.reload_audio_devices()
+                logger.info(f"[audio] réparation après le mode Bureau : {report}")
+                if not report.get("busy"):
+                    return
+            except Exception as e:
+                logger.warning(f"[audio] réparation après le mode Bureau KO: {e!r}")
 
     @classmethod
     async def set_voice_gamescope_only(cls, gamescope_only=True):

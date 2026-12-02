@@ -1,0 +1,5 @@
+const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../defaults/steamcord_client.js'),'utf8');const start=source.indexOf('        const _f = document.createElement("iframe");');const end=source.indexOf('        _f.remove();',start)+'        _f.remove();'.length;
+function preset(saved){let value=JSON.stringify(saved||{}),removed=false;const frame={contentWindow:{localStorage:{getItem:()=>value,setItem:(_k,v)=>value=v}},remove:()=>removed=true};vm.runInNewContext(source.slice(start,end),{document:{createElement:()=>frame,body:{append(){}}}});assert.equal(removed,true);return JSON.parse(value);}
+test('unconfigured injected client uses the same low-cost profile as the backend',()=>{assert.deepEqual(preset().screenshareQuality,{resolution:'720',frameRate:'30'});});
+test('injected client never overwrites a saved high-quality or source choice',()=>{for(const quality of [{resolution:'1080',frameRate:'60'},{resolution:'source',frameRate:'source'}])assert.deepEqual(preset({screenshareQuality:quality}).screenshareQuality,quality);});

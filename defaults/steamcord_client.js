@@ -327,7 +327,7 @@ if (!window.STEAMCORD_IS_VESKTOP) try {
 // le partage resterait bloqué. On la valide automatiquement : 1) audio système
 // via venmic (équivalent du choix « Entire System » de la modale), 2) clic sur
 // « Go Live ». Observateur PERMANENT (pas lié à $golive) : la modale peut
-// apparaître pour tout démarrage de stream. Qualité préréglée 1080p60 via
+// apparaître pour tout démarrage de stream. Qualité initiale 720p30, moins coûteuse en encodage logiciel, via
 // VesktopState si l'utilisateur n'a jamais rien choisi (la patch screenShareFixes
 // de Vesktop applique ces contraintes sur la piste vidéo).
 if (window.STEAMCORD_IS_VESKTOP && !window.STEAMCORD_PICKER_WATCHER) {
@@ -342,7 +342,7 @@ if (window.STEAMCORD_IS_VESKTOP && !window.STEAMCORD_PICKER_WATCHER) {
         const _ls = _f.contentWindow.localStorage;
         const st = JSON.parse(_ls.getItem("VesktopState") || "{}");
         if (!st.screenshareQuality) {
-            st.screenshareQuality = { resolution: "1080", frameRate: "60" };
+            st.screenshareQuality = { resolution: "720", frameRate: "30" };
             _ls.setItem("VesktopState", JSON.stringify(st));
         }
         _f.remove();
@@ -963,6 +963,31 @@ window.Vencord.Plugins.plugins.Steamcord = {
             return Array.from(out, ([key, s]) => ({ key, s }));
         };
 
+        window.__sc_encoderDiagnostics = async () => {
+            let hardwareRequested = null;
+            try {
+                const value = window.VesktopNative?.settings?.get?.()?.hardwareVideoEncoding;
+                if (typeof value === "boolean") hardwareRequested = value;
+            } catch (_) {}
+            const mc = window.navigator?.mediaCapabilities;
+            const codecs = ["video/VP8", "video/VP9", 'video/H264;codecs="avc1.42E01E"', "video/AV1"];
+            const capabilities = mc?.encodingInfo ? await Promise.all(codecs.map(async contentType => {
+                let timer;
+                try {
+                    const result = await Promise.race([
+                        mc.encodingInfo({ type: "webrtc", video: { contentType, width: 1280, height: 720,
+                            bitrate: 2500000, framerate: 30 } }),
+                        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 1000); })
+                    ]);
+                    return { codec: contentType, supported: !!result.supported,
+                        smooth: !!result.smooth, powerEfficient: !!result.powerEfficient };
+                } catch (_) { return { codec: contentType, unavailable: true }; }
+                finally { clearTimeout(timer); }
+            })) : [];
+            // A requested setting/capability is not proof of the active encoder.
+            return { hardwareRequested, capabilities };
+        };
+
         window.__sc_videoDiagnostics = async () => {
             // Whitelist numbers and codec names only: no participant IDs,
             // device labels, SDP, addresses, messages or capture images.
@@ -995,7 +1020,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
             }
             const backend = ["windows-native", "desktop-direct", "native-portal", "gstreamer"].includes(window.STEAMCORD_CAPTURE_BACKEND)
                 ? window.STEAMCORD_CAPTURE_BACKEND : "none";
-            return {backend, capture, relays};
+            return {backend, capture, relays, encoder: await window.__sc_encoderDiagnostics?.() || null};
         };
 
         // A second encode happens on the local Vesktop -> Steam relay. Its

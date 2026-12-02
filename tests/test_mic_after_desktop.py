@@ -20,7 +20,7 @@ class MicAfterDesktopTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.p = methods({'_mic_on_monitor', '_repair_mic_after_desktop', '_real_capture_source',
                           '_is_vesktop_stream', '_is_golive_capture_output'},
-                         sleep=AsyncMock(), loads=json.loads)
+                         sleep=AsyncMock(), loads=json.loads, _desktop_session=lambda: False)
         self.p._real_capture_source = staticmethod(self.p._real_capture_source)
         self.p._is_vesktop_stream = staticmethod(self.p._is_vesktop_stream)
         self.p._is_golive_capture_output = staticmethod(self.p._is_golive_capture_output)
@@ -60,6 +60,27 @@ class MicAfterDesktopTests(unittest.IsolatedAsyncioTestCase):
         self.pactl("alsa_output.speakers.monitor", [vesktop_output(1)])
         await self.p._repair_mic_after_desktop()
         self.p.reload_audio_devices.assert_awaited_once()
+
+    async def test_microphone_that_returns_late_is_retried(self):
+        self.p._mic_on_monitor = AsyncMock(side_effect=[False, False, True])
+        self.p.reload_audio_devices = AsyncMock(return_value={"busy": False})
+        await self.p._repair_mic_after_desktop()
+        self.assertEqual(self.p._mic_on_monitor.await_count, 3)
+        self.p.reload_audio_devices.assert_awaited_once()
+
+    async def test_no_capture_reopen_during_active_game_audio_share(self):
+        self.p._ga_active = True
+        self.p._mic_on_monitor = AsyncMock(return_value=True)
+        self.p.reload_audio_devices = AsyncMock()
+        await self.p._repair_mic_after_desktop()
+        self.p.reload_audio_devices.assert_not_awaited()
+
+    async def test_repair_aborts_if_desktop_mode_returns(self):
+        self.p._repair_mic_after_desktop.__func__.__globals__['_desktop_session'] = lambda: True
+        self.p._mic_on_monitor = AsyncMock(return_value=True)
+        self.p.reload_audio_devices = AsyncMock()
+        await self.p._repair_mic_after_desktop()
+        self.p.reload_audio_devices.assert_not_awaited()
 
 
 if __name__ == "__main__":

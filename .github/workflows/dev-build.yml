@@ -18,6 +18,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_windows*.py" -v
       - name: Test local endpoint authentication and update integrity
         run: |
+          python -m unittest discover -s tests -p test_stream_quality_defaults.py -v
+          python -m unittest discover -s tests -p test_mic_after_desktop.py -v
           python -m unittest discover -s tests -p test_external_links.py -v
           python -m unittest discover -s tests -p test_local_routes_auth.py -v
           python -m unittest discover -s tests -p test_steam_view.py -v
@@ -61,9 +63,10 @@ jobs:
           node --test tests/test-err-code.cjs
           node --test tests/test-host-capabilities.cjs tests/test-desktop-capture.cjs
           node --test tests/test-stream-visibility.cjs tests/test-video-visibility-leases.cjs
+          python3 -m unittest discover -s tests -p test_stream_quality_defaults.py -v
           python3 -m unittest discover -s tests -p test_external_links.py -v
           node --test tests/test-link-preferences.cjs
-          node --test tests/test-discord-compat.cjs tests/test-steam-compat.cjs tests/test-steam-view.cjs tests/test-login-completion.cjs tests/test-video-fullscreen-layout.cjs
+          node --test tests/test-discord-compat.cjs tests/test-steam-compat.cjs tests/test-steam-view.cjs tests/test-login-completion.cjs tests/test-video-fullscreen-layout.cjs tests/test-video-modal-lifetime.cjs tests/test-pov-feed-lifecycle.cjs tests/test-stream-quality-defaults.cjs
           python3 -m unittest discover -s tests -p test_video_visibility.py -v
 
       - name: Test Discord runtime and chat layout
@@ -90,6 +93,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_steam_display_env.py -v
           python3 -m unittest discover -s tests -p test_issue102_portrait.py -v
           python3 -m unittest discover -s tests -p test_pov_selection.py -v
+          python3 -m unittest discover -s tests -p test_pov_receiver_lifecycle.py -v
           python3 -m unittest discover -s tests -p test_golive_gain.py -v
           python3 -m unittest discover -s tests -p test_overlay_scaling.py -v
           node --test tests/test-overlay-scaling.cjs
