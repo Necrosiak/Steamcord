@@ -1,3 +1,4 @@
+import { StreamMuteButton } from "./StreamMuteButton";
 import { useVideoModalLifetime } from "../videoModalLifetime";
 import { HostFeature } from "../host";
 import { VideoVisibility } from "../videoVisibility";
@@ -708,6 +709,7 @@ function UserRow({ user, isSelf }: { user: any; isSelf?: boolean }) {
             onChange={onStreamVolumeChange}
             bottomSeparator="none"
           />
+          <StreamMuteButton userId={user.id} />
         </div>
       )}
 

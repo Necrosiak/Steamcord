@@ -1,3 +1,4 @@
+import { startPovMenuVisibility, stopPovMenuVisibility } from "./povMenuVisibility";
 import { ConversationShortcutsLauncher } from "./components/ConversationShortcuts";
 import { readUiPreference, sourceOrder, useUiPreference } from "./uiPreferences";
 import { readSteamPersona, getMainMenuWindow, resizeDiscordView, steamIntegrationStatus } from "./steamCompat";
@@ -2652,6 +2653,7 @@ export default definePlugin(() => {
   // Réception vidéo (voir le Go Live/cam des autres dans leur bloc).
   initVideoRelay();
   startVideoVisibility();
+  startPovMenuVisibility();
   // Préférence + filet de restauration si une session précédente est morte
   // en plein visionnage (délai d'économiseur laissé à 0).
   let hostActive = true;
@@ -2744,6 +2746,7 @@ export default definePlugin(() => {
       disposeNotifications();
       hostActive = false;
       stopVideoVisibility();
+      stopPovMenuVisibility();
       unpatchMenu();
       routerHook.removeRoute("/discord");
       uninstallClickHook();

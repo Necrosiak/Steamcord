@@ -77,6 +77,32 @@ Vesktop’s debugging endpoint is explicitly bound to loopback as well. Loopback
 binding prevents LAN access; it is not authentication against other local
 applications.
 
+## Incoming stream audio controls (1.49.2)
+
+Version 1.49.2 adds **Mute stream audio / Unmute stream audio** below the
+stream-volume slider in another participant's call card, in both the QAM and
+expanded view. Discord stores stream mute separately from voice mute; changing
+the volume alone does not clear a saved stream mute. The new button controls
+only what you hear from that stream and does not change the participant's
+microphone mute or the stream volume.
+
+This change is included starting with 1.49.2. The native Discord command signatures and the
+button's behavior with real Steam controls and test state have been checked;
+confirmation with a real incoming Discord stream is still pending.
+
+## POV overlay during Steam menus (1.49.2)
+
+Version 1.49.2 temporarily hides the external POV while the Steam main menu
+or any QAM tab is open. It restores the POV after those menus close, without
+changing the remembered overlay choice, the call, voice overlay or requested
+recording sources. This also applies in Steam's interface outside a game.
+
+The menu-state monitor is separate from the existing suppression while a
+Steamcord call/video view is in front. Both conditions must clear before the
+external POV is shown again. This change is included starting with 1.49.2; the real
+menu-state transitions and isolated backend behavior have been checked, while
+an end-to-end test with a real Discord stream remains pending.
+
 ## Overlay size on external displays
 
 Voice and video overlays keep their relative size on larger outputs. The

@@ -1738,6 +1738,30 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                     result = a === 0 ? 0 : (a < 100 ? Math.pow(a / 100, 1 / 2.8) : (20 * Math.log10(a / 100) / 6 + 1)) * 100;
                                     break;
                                 }
+                                // BEGIN STREAM MUTE COMMANDS
+                                case "$get_stream_mute":
+                                case "$set_stream_mute": {
+                                    const media = window.__scCompat.store("MediaEngineStore");
+                                    if (typeof media?.isLocalMute !== "function")
+                                        throw new Error("Discord stream audio unavailable");
+                                    if (data.type === "$set_stream_mute") {
+                                        if (typeof data.muted !== "boolean")
+                                            throw new Error("Invalid stream mute state");
+                                        if (media.isLocalMute(data.id, "stream") !== data.muted) {
+                                            const action = window.__scCompat.props("toggleLocalMute");
+                                            if (typeof action?.toggleLocalMute !== "function")
+                                                throw new Error("Discord stream audio action unavailable");
+                                            action.toggleLocalMute(data.id, "stream");
+                                        }
+                                    }
+                                    const muted = media.isLocalMute(data.id, "stream");
+                                    if (typeof muted !== "boolean" ||
+                                        (data.type === "$set_stream_mute" && muted !== data.muted))
+                                        throw new Error("Discord stream audio change was not confirmed");
+                                    result = { muted };
+                                    break;
+                                }
+                                // END STREAM MUTE COMMANDS
                                 case "$get_local_mute": {
                                     // Mute LOCAL (côté client seulement : on ne les entend plus, eux ne le savent pas).
                                     const MES = window.__scCompat.store("MediaEngineStore");

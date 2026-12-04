@@ -346,6 +346,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- The external POV overlay covering Steam/QAM menus outside games ([#133](https://github.com/Necrosiak/Steamcord/issues/133), addressed in v1.49.2).
+
 - Discord status changes that did not propagate, and broken avatars on Clyde notification toasts ([#129](https://github.com/Necrosiak/Steamcord/issues/129), [#130](https://github.com/Necrosiak/Steamcord/issues/130), addressed in v1.49.0; real-world follow-up remains welcome).
 
 - Fullscreen lifetime, POV restore glitches and microphone recovery after Desktop Mode ([#128](https://github.com/Necrosiak/Steamcord/issues/128), [#126](https://github.com/Necrosiak/Steamcord/issues/126), [#127](https://github.com/Necrosiak/Steamcord/issues/127), v1.48.8)
@@ -375,3 +377,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@shxv0](https://github.com/shxv0)
 
 - Game performance while sharing the screen ([#125](https://github.com/Necrosiak/Steamcord/issues/125), v1.48.8)
+
+### [@fihn14](https://github.com/fihn14)
+
+- Incoming stream audio requiring a trip to Desktop Mode to unmute, exposing the missing stream-specific mute control ([#134](https://github.com/Necrosiak/Steamcord/issues/134), addressed in v1.49.2; real-stream confirmation pending).

@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.49.2 — 2026-12-05
+
+### Stream audio
+
+- Add an explicit **Mute / Unmute stream audio** control under another participant's stream-volume slider in the shared QAM/expanded call card (#134). It reads Discord's separate stream-mute state instead of the voice-mute state, so an already-muted stream can be re-enabled without Desktop Mode.
+- Confirm changes against Discord, retain the previous state on failure and follow external mute changes while the card is open. Do not automatically unmute streams, change their volume or affect voice mute. Labels are translated into all nine supported languages and expose toggle state to assistive technology.
+
+### POV overlay and Steam menus
+
+- Temporarily hide the external POV overlay while either the Steam main menu or QAM is open, including other QAM tabs and Steam UI outside a game (#133). Restore its presentation when both menus close.
+- Monitor Steam's shared menu state independently of mounted Steamcord video views. Keep this suppression separate from the existing visible-video suppression, so closing one cannot incorrectly reveal the POV while the other is still active.
+- Preserve the saved POV preference, voice overlay, call and requested recording sources. A renewable lease releases the menu suppression if the frontend disappears; Windows remains a no-op for this Linux overlay feature.
+
+### Validation limits
+
+- The stream-mute command signatures were inspected in the live Discord client. The shared button was exercised with real Steam controls and mocked Discord state, including muted startup, explicit unmute, external changes and a refused action. The reporter’s real incoming-stream case still needs confirmation.
+- The new monitor observed the expected closed/open/closed transitions for both real Steam menus on the BC250 with the backend call mocked. Backend tests verify payload suppression, independent leases, expiry and unchanged source/preference state.
+- A real Discord stream has not yet been used for an end-to-end menu/POV test. No Windows overlay support is added.
+
+### Validation and thanks
+
+- Local build and all 35 JavaScript test scripts passed. The Python suite ran 234 tests, with 2 skipped.
+- Thanks to [@fihn14](https://github.com/fihn14) for the incoming-stream audio report and [@numeraltrace](https://github.com/numeraltrace) for the POV/menu report.
+
 ## 1.49.1 — 2026-12-04
 
 ### Accessibility

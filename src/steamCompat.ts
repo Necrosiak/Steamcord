@@ -9,6 +9,16 @@ export function readSteamPersona(): number | null {
   } catch { return null; }
 }
 
+// The shared Steam MenuStore knows both side menus, even when Steamcord's
+// own panel is not mounted. Unknown Steam builds must not leave the POV hidden.
+export function readSideMenuVisible(): boolean | null {
+  try {
+    const instance = (window as any).SteamUIStore?.GetFocusedWindowInstance?.();
+    const value = instance?.MenuStore?.IsAnySideMenuVisible?.();
+    return typeof value === "boolean" ? value : null;
+  } catch { return null; }
+}
+
 export function getMainMenuWindow(): Window | null {
   try {
     const nav = (window as any).FocusNavController;

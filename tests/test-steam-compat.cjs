@@ -41,3 +41,11 @@ test('synthetic persona writes tolerate unavailable or read-only Steam fields',(
  assert.equal(d.setSyntheticPersona('fake',1,'new','avatar'),true);
  assert.equal(persona.m_strPlayerName,'old');
 });
+
+test('Steam side menu visibility handles both menus and missing Steam APIs',()=>{
+ let open=false;
+ const c=fixture({SteamUIStore:{GetFocusedWindowInstance:()=>({MenuStore:{IsAnySideMenuVisible:()=>open}})}});
+ assert.equal(c.readSideMenuVisible(),false);open=true;assert.equal(c.readSideMenuVisible(),true);
+ assert.equal(fixture({}).readSideMenuVisible(),null);
+ assert.equal(fixture({SteamUIStore:{GetFocusedWindowInstance:()=>{throw Error('not ready');}}}).readSideMenuVisible(),null);
+});

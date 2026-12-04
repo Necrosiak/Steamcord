@@ -34,6 +34,9 @@ let _locale: Locale | null = null;
 
 const T: Record<Locale, Dict> = {
   en: {
+    stream_audio_mute: "Mute stream audio",
+    stream_audio_unmute: "Unmute stream audio",
+
     a11y_status_online: "Online",
     a11y_status_idle: "Idle",
     a11y_status_dnd: "Do not disturb",
@@ -438,6 +441,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} is installed. Close and reopen the Quick Access menu to load it.",
   },
   fr: {
+    stream_audio_mute: "Couper le son du stream",
+    stream_audio_unmute: "Réactiver le son du stream",
+
     a11y_status_online: "En ligne",
     a11y_status_idle: "Absent",
     a11y_status_dnd: "Ne pas déranger",
@@ -842,6 +848,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} est installé. Ferme puis rouvre le menu d'accès rapide pour le charger.",
   },
   de: {
+    stream_audio_mute: "Stream-Ton stummschalten",
+    stream_audio_unmute: "Stream-Ton einschalten",
+
     a11y_status_online: "Online",
     a11y_status_idle: "Abwesend",
     a11y_status_dnd: "Nicht stören",
@@ -1234,6 +1243,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} ist installiert. Schließe das Schnellzugriffsmenü und öffne es erneut, um es zu laden.",
   },
   es: {
+    stream_audio_mute: "Silenciar audio del stream",
+    stream_audio_unmute: "Activar audio del stream",
+
     a11y_status_online: "En línea",
     a11y_status_idle: "Ausente",
     a11y_status_dnd: "No molestar",
@@ -1626,6 +1638,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} está instalado. Cierra y vuelve a abrir el menú de acceso rápido para cargarlo.",
   },
   it: {
+    stream_audio_mute: "Disattiva audio del flusso",
+    stream_audio_unmute: "Riattiva audio del flusso",
+
     a11y_status_online: "In linea",
     a11y_status_idle: "Inattivo",
     a11y_status_dnd: "Non disturbare",
@@ -2018,6 +2033,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} è installato. Chiudi e riapri il menu di accesso rapido per caricarlo.",
   },
   pt: {
+    stream_audio_mute: "Silenciar áudio do stream",
+    stream_audio_unmute: "Ativar áudio do stream",
+
     a11y_status_online: "Online",
     a11y_status_idle: "Ausente",
     a11y_status_dnd: "Não incomodar",
@@ -2410,6 +2428,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "O Steamcord {v} está instalado. Fecha e volta a abrir o menu de acesso rápido para o carregar.",
   },
   nl: {
+    stream_audio_mute: "Streamgeluid dempen",
+    stream_audio_unmute: "Streamgeluid inschakelen",
+
     a11y_status_online: "Online",
     a11y_status_idle: "Afwezig",
     a11y_status_dnd: "Niet storen",
@@ -2802,6 +2823,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} is geïnstalleerd. Sluit het snelmenu en open het opnieuw om het te laden.",
   },
   pl: {
+    stream_audio_mute: "Wycisz dźwięk transmisji",
+    stream_audio_unmute: "Włącz dźwięk transmisji",
+
     a11y_status_online: "Dostępny",
     a11y_status_idle: "Zaraz wracam",
     a11y_status_dnd: "Nie przeszkadzać",
@@ -3194,6 +3218,9 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} jest zainstalowany. Zamknij i otwórz ponownie menu szybkiego dostępu, aby go wczytać.",
   },
   ru: {
+    stream_audio_mute: "Выключить звук трансляции",
+    stream_audio_unmute: "Включить звук трансляции",
+
     a11y_status_online: "В сети",
     a11y_status_idle: "Нет на месте",
     a11y_status_dnd: "Не беспокоить",

@@ -52,6 +52,12 @@ Linux and Windows CI passed for 1.49.0, including the status/conversation backen
 
 The same release ZIP serves Linux and Windows. After an update, Steamcord must reload to use the new backend and interface. If the panel still shows the old version, restart Steam and Decky from the Windows desktop session, then check the version in Steamcord's settings. There is no need to remove your Discord profile.
 
+## Incoming stream audio (1.49.2)
+
+Another participant's call card now includes **Mute stream audio / Unmute stream audio** below the stream-volume slider in both the QAM and expanded view. It reads Discord's separate stream-mute setting and confirms changes without altering voice mute or stream volume. Opening the card never automatically unmutes a stream.
+
+The native Discord API read path and the UI behavior were checked on Linux; Windows runtime tests run in CI, but a real incoming-stream test on Windows is still needed. The separate POV/menu change in 1.49.2 concerns Linux's external overlay only.
+
 ## Linux-only features
 
 These depend on Linux system components and are hidden on Windows: audio

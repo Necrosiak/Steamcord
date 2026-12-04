@@ -15,6 +15,8 @@ Chat vocal, messages privés et partage d'écran depuis le menu d'accès rapide,
 
 ## Nouveautés
 
+- **[1.49.2](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.2)** — Coupe ou réactive le son d’un stream reçu depuis la fiche d’appel, dans le QAM et la vue étendue. Le POV externe se masque temporairement à l’ouverture des menus Steam/QAM. La confirmation avec de vrais streams entrants reste attendue.
+
 - **[1.49.1](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.1)** — Boutons nommés et états accessibles dans les deux vues ; les barres Steam/QAM réapparaissent au-dessus du plein écran. Voir les [limites et essais lecteurs d’écran](ACCESSIBILITY.md). La restitution vocale réelle reste à confirmer.
 
 - **[1.49.0](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.0) — Conversations** : retrouve tes MP, groupes et salons de serveur dans les récents et les favoris, depuis le QAM et la vue étendue.

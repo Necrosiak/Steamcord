@@ -15,6 +15,8 @@ Voice chat, private messages and screen sharing from the Quick Access Menu, with
 
 ## What's new
 
+- **[1.49.2](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.2)** — Mute/unmute incoming stream audio from the shared call card in the QAM and expanded view. The external POV temporarily hides while Steam/QAM menus are open. Confirmation with real incoming streams remains pending.
+
 - **[1.49.1](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.1)** — Named icon controls and exposed toggle states in both views; Steam/QAM bars can appear above fullscreen video again. See [screen-reader scope and testing](docs/ACCESSIBILITY.md). Real screen-reader speech output remains to be confirmed.
 
 - **[1.49.0](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.0) — Conversations**: recent chats and favorites, including DMs, groups and server channels, in both the QAM and expanded view.

@@ -102,6 +102,11 @@ jobs:
           node --test tests/test-pov-source.cjs tests/test-video-fullscreen-layout.cjs
           python3 -m unittest discover -s tests -p test_netproxy.py -v
           node --test tests/test-chat-panel-layout.cjs tests/test-runtime-control.cjs tests/test-runtime-state.cjs tests/test-proxy-panel.cjs
+          node tests/test-stream-mute.cjs
+          node tests/test-stream-mute-ui.cjs
+          python3 -m unittest discover -s tests -p test_stream_mute.py -v
+          node tests/test-pov-menu-visibility.cjs
+          python3 -m unittest discover -s tests -p test_pov_menu_visibility.py -v
           node tests/test-accessible-controls.cjs
           node tests/test-status-shortcuts.cjs
           node tests/test-notify-avatar.cjs
