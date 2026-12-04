@@ -2377,11 +2377,36 @@ class Plugin:
     @classmethod
     async def set_discord_status(cls, status):
         # status: "online" | "idle" | "dnd" | "invisible"
-        await cls.evt_handler.send_client({"type": "$set_status", "status": status})
+        if status not in ("online", "idle", "dnd", "invisible"):
+            raise ValueError("Invalid Discord status")
+        return await cls.evt_handler.api._store_access_request("$set_status", status=status)
 
     @classmethod
     async def get_discord_status(cls):
         return await cls.evt_handler.api._store_access_request("$get_status")
+
+    @classmethod
+    async def get_conversation_shortcuts(cls):
+        from discord_client.dm_preferences import load_pins
+        return await cls.evt_handler.api._store_access_request(
+            "$conversation_shortcuts", action="list", dm_pins=load_pins(cls.evt_handler.me.id),
+            account=str(cls.evt_handler.me.id))
+
+    @classmethod
+    async def visit_conversation(cls, channel_id):
+        await cls.evt_handler.api._store_access_request(
+            "$conversation_shortcuts", id=channel_id, action="visit", account=str(cls.evt_handler.me.id))
+        await emit("conversation_shortcuts_changed", {})
+        return True
+
+    @classmethod
+    async def pin_conversation(cls, channel_id, pinned, dm):
+        if dm:
+            return await cls.set_dm_pinned(channel_id, pinned)
+        await cls.evt_handler.api._store_access_request(
+            "$conversation_shortcuts", id=channel_id, action="pin", pinned=bool(pinned), account=str(cls.evt_handler.me.id))
+        await emit("conversation_shortcuts_changed", {})
+        return True
 
     @classmethod
     async def get_last_channels(cls):
@@ -3003,9 +3028,17 @@ class Plugin:
         # Même traitement que les actions sur un message : un envoi refusé est
         # l'échec le plus visible du plugin, il ne peut pas se contenter du
         # « Python Exception » que Decky substitue au vrai motif.
-        return await cls._msg_action(
+        result = await cls._msg_action(
             "send_message",
             cls.evt_handler.api.send_message(channel_id, content, reply_to))
+        if result is True or (isinstance(result, dict) and result.get("ok")):
+            async def remember():
+                try:
+                    await cls.visit_conversation(channel_id)
+                except Exception:
+                    logger.debug("Conversation history unavailable after successful send")
+            create_task(remember())  # History must never delay a confirmed send.
+        return result
 
     @classmethod
     async def send_typing(cls, channel_id):

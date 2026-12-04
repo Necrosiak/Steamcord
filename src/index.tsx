@@ -1,3 +1,4 @@
+import { ConversationShortcutsLauncher } from "./components/ConversationShortcuts";
 import { readUiPreference, sourceOrder, useUiPreference } from "./uiPreferences";
 import { readSteamPersona, getMainMenuWindow, resizeDiscordView, steamIntegrationStatus } from "./steamCompat";
 import { steamMenuStatus } from "./steamMenu";
@@ -474,9 +475,15 @@ const setAutoSync = (v: boolean) => {
 let currentDiscordStatus = "online";
 const statusListeners = new Set<(s: string) => void>();
 const applyDiscordStatus = async (id: string) => {
-  currentDiscordStatus = id;
-  statusListeners.forEach((fn) => { try { fn(id); } catch { } });
-  try { await call("set_discord_status", id); } catch (e) { console.error("[Steamcord] set_discord_status", e); }
+  try {
+    const result = await call<[string], { status?: string }>("set_discord_status", id);
+    if (result?.status !== id) throw new Error("Discord status update was not confirmed");
+    currentDiscordStatus = result.status;
+    statusListeners.forEach((fn) => { try { fn(result.status!); } catch { } });
+  } catch (e) {
+    console.error("[Steamcord] set_discord_status", e);
+    notify({ title: "Steamcord", body: t("status_update_failed") });
+  }
 };
 
 let _statusLastSteam: number | null = null;
@@ -557,7 +564,6 @@ const UserStatusButton = ({ me, onExpand }: { me: any; onExpand?: () => void }) 
 
   const pick = async (id: string) => {
     if (getAutoSync()) setAutoSync(false); // prise de contrôle manuelle
-    setCurrent(id);
     setOpen(false);
     await applyDiscordStatus(id);
   };
@@ -1666,6 +1672,7 @@ const ContentBody = () => {
               // ── Vue navigation (Vocal hors-appel/parcourir OU Textuel) ──
               <>
                 {/* En appel : revenir à la vue de l'appel sans raccrocher. */}
+                {topTab === "text" && <ConversationShortcutsLauncher />}
                 {topTab === "voice" && inCall && (
                   <div style={{ marginBottom: 6 }}>
                     <WideBtn
@@ -1697,6 +1704,7 @@ const ContentBody = () => {
                     ouvrir la vraie vue plein écran (nav historique + réponse +
                     partage de capture, cf. ChatFullscreen.tsx) — retour user
                     #20 : le panneau QAM est trop étroit pour ça. */}
+                {topTab === "text" && <ConversationShortcutsLauncher />}
                 {topTab === "voice"
                   ? (srcTab === "servers" ? <ChannelBrowser /> : <DMBrowser />)
                   : <TextChat key={srcTab} source={srcTab} />}

@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ts=require('typescript');
+const source=fs.readFileSync('src/notify.ts','utf8');
+const start=source.indexOf('const avatarLoads ='),end=source.indexOf('// ── #23',start);
+const images=[],personas=[];
+class Image {constructor(){images.push(this);}}
+const context={Image,URL,Map,Set,DEFAULT_AVATAR:'https://cdn.discordapp.com/embed/avatars/0.png',notificationsDisposed:false,fakePersonaNames:new Map(),personaTimers:new Set(),setSyntheticPersona:(...args)=>{personas.push(args);return true;},ensurePersonaGuard(){},setTimeout(){return 1;},assertPersonaName(){}};
+vm.createContext(context);
+vm.runInContext(ts.transpileModule(source.slice(start,end),{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText,context);
+const prime=url=>context.primeSenderPersona('1',1,'Clyde',url);
+prime('https://cdn.discordapp.com/broken.png');
+assert.equal(personas.at(-1)[3],context.DEFAULT_AVATAR,'never display an unchecked URL');
+images.at(-1).onerror();
+assert.equal(personas.at(-1)[3],context.DEFAULT_AVATAR,'failed system avatar keeps fallback');
+prime('/assets/avatar.png');const image=images.at(-1);
+assert.equal(image.src,'https://discord.com/assets/avatar.png');
+image.onload();assert.equal(personas.at(-1)[3],image.src);
+prime('https://cdn.discordapp.com/old.png');const old=images.at(-1),callback=old.onload;
+prime('https://cdn.discordapp.com/new.png');const before=personas.length;callback();
+assert.equal(personas.length,before,'late avatar cannot replace newer persona');
+assert.equal(old.onload,null);
+prime('javascript:alert(1)');assert.equal(personas.at(-1)[3],context.DEFAULT_AVATAR);
+prime('');assert.equal(personas.at(-1)[3],context.DEFAULT_AVATAR);
+prime('https://cdn.discordapp.com/avatar.png');context.notificationsDisposed=true;
+const count=personas.length;images.at(-1).onload();assert.equal(personas.length,count);
+console.log('Notification avatar loading, failed/missing URLs, stale callbacks and unload: OK');

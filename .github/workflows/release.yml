@@ -22,6 +22,8 @@ jobs:
           python-version: '3.14'
       - name: Test Windows runtime boundaries
         run: python -m unittest discover -s tests -p "test_windows*.py" -v
+      - name: Test status and conversation backend
+        run: python -m unittest discover -s tests -p test_status_shortcuts.py -v
       - name: Test local endpoint authentication and update integrity
         run: |
           python -m unittest discover -s tests -p test_stream_quality_defaults.py -v
@@ -114,6 +116,10 @@ jobs:
           node --test tests/test-pov-source.cjs tests/test-video-fullscreen-layout.cjs
           python3 -m unittest discover -s tests -p test_netproxy.py -v
           node --test tests/test-chat-panel-layout.cjs tests/test-runtime-control.cjs tests/test-runtime-state.cjs tests/test-proxy-panel.cjs
+          node tests/test-status-shortcuts.cjs
+          node tests/test-notify-avatar.cjs
+          node tests/test-notify-isolation.cjs
+          python3 -m unittest discover -s tests -p test_status_shortcuts.py -v
 
       - name: Download Decky Plugin CLI
         run: |

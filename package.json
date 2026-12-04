@@ -1,6 +1,6 @@
 {
   "name": "steamcord",
-  "version": "1.48.8",
+  "version": "1.49.0",
   "type": "module",
   "description": "Discord in Steam Gaming Mode \u2014 voice chat, DMs, QR login",
   "scripts": {

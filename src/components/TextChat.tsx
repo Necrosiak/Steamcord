@@ -964,6 +964,7 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
   };
 
   const openChannel = (id: string, name: string, dm: boolean) => {
+    void call("visit_conversation", id).catch(() => {});
     setChannel({ id, name, dm });
     setMessages(null);
     setDraft(draftByChannel[id] || "");

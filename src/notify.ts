@@ -240,9 +240,33 @@ function ensurePersonaGuard() {
   }, 2000);
 }
 
+// Keep a usable avatar while Discord's optional icon loads. System notices
+// (including Clyde) can carry an absent or stale CDN URL.
+const avatarLoads = new Map<number, HTMLImageElement>();
+function loadSenderAvatar(sid64: string, accountid: number, name: string, url: string) {
+  const previous = avatarLoads.get(accountid);
+  if (previous) { previous.onload = null; previous.onerror = null; }
+  avatarLoads.delete(accountid);
+  if (!url || url === DEFAULT_AVATAR || typeof Image === "undefined") return;
+  try {
+    const parsed = new URL(url, "https://discord.com");
+    if (parsed.protocol !== "https:") return;
+    const image = new Image();
+    avatarLoads.set(accountid, image);
+    image.onload = () => {
+      if (!notificationsDisposed && avatarLoads.get(accountid) === image)
+        setSyntheticPersona(sid64, accountid, name, parsed.href);
+      if (avatarLoads.get(accountid) === image) avatarLoads.delete(accountid);
+    };
+    image.onerror = () => { if (avatarLoads.get(accountid) === image) avatarLoads.delete(accountid); };
+    image.src = parsed.href;
+  } catch {}
+}
+
 function primeSenderPersona(sid64: string, accountid: number, name: string, avatar: string) {
   try {
-    if (!setSyntheticPersona(sid64, accountid, name, avatar)) return;
+    if (!setSyntheticPersona(sid64, accountid, name, DEFAULT_AVATAR)) return;
+    loadSenderAvatar(sid64, accountid, name, avatar);
     fakePersonaNames.set(accountid, { sid64, name });
     ensurePersonaGuard();
     // Le refresh Steam qui efface le nom arrive typiquement <1 s après la
@@ -367,6 +391,8 @@ export function notify(payload: ChatNotif) {
 
 export function disposeNotifications() {
   notificationsDisposed = true;
+  for (const image of avatarLoads.values()) { image.onload = null; image.onerror = null; }
+  avatarLoads.clear();
   held.length = 0;
   if (streamerListener) window.removeEventListener?.("necro-streamer-change", streamerListener);
   streamerListener = null; streamerListening = false;

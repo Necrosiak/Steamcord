@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.49.0 — 2026-12-04
+
+### Conversations
+
+- Add **Conversations** to the expanded-view sidebar and to the QAM's Text tab. Recent chats and favorites include DMs, group DMs and server text channels/threads (#131).
+- Reuse existing DM pins. Server favorites and recent visits are stored separately for each Discord account, without message contents. Deleted or inaccessible channels are omitted, and confirmed message sends are never delayed by history updates.
+- Share the same list, filters and favorite actions between both interfaces. Conversation rows show an initial/channel icon and a separate context line; the popup uses Steamcord's existing frame and adapts to narrow screens.
+
+### Fixes
+
+- Status changes now update the creation timestamp and clear any previous expiry, matching Discord's manual status action. Steamcord waits for the client response before changing its displayed status and shows an error if the change is not confirmed (#129).
+- Notifications start with the default avatar and apply an optional sender image only after it loads successfully. Missing or broken system-notification images, including Clyde's, retain the fallback; stale callbacks cannot overwrite a newer notification (#130).
+
+### Validation and limits
+
+- Build passed; 31 JavaScript test scripts passed. The Python suite ran 230 tests, with 2 skipped.
+- The status path and temporary recent/favorite storage were exercised in the BC250's real Discord client. The status was left unchanged and the original conversation storage was restored.
+- The shared conversation component was rendered with real Steam controls and synthetic data at approximately 340 and 574 CSS pixels. Filters, favorite changes, simulated errors, account changes, focus and readable row widths passed.
+- A physical-controller walkthrough, an independent account's view of presence, a real Clyde notification and a real Windows session remain to be confirmed. Windows runtime checks run in CI.
+
+### Thanks
+
+Thanks to [@numeraltrace](https://github.com/numeraltrace) for the status and notification reports, and [@Havok027](https://github.com/Havok027) for the conversation-navigation suggestion.
+
 ## 1.48.8 — 2026-12-02
 
 ### Fixes

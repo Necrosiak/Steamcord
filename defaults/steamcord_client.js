@@ -2,7 +2,7 @@
 window.__scCreateCompat = function(getWebpack, getActionFinder) {
     let lastWebpack;
     const cache = new Map();
-    const stores = ["ApplicationStreamingStore", "CallStore", "ChannelStore", "GuildChannelStore", "GuildStore", "MediaEngineStore", "MultiAccountStore", "NotificationSettingsStore", "PresenceStore", "RTCConnectionStore", "ReadStateStore", "RelationshipStore", "SelectedChannelStore", "SortedGuildStore", "UserStore", "VoiceStateStore"];
+    const stores = ["ApplicationStreamingStore", "CallStore", "ChannelStore", "GuildChannelStore", "GuildStore", "MediaEngineStore", "MultiAccountStore", "NotificationSettingsStore", "PermissionStore", "PresenceStore", "RTCConnectionStore", "ReadStateStore", "RelationshipStore", "SelectedChannelStore", "SortedGuildStore", "UserStore", "VoiceStateStore"];
     const props = [["WebAudioSound"], ["logout", "loginToken"], ["setAutomaticGainControl"], ["setEchoCancellation"], ["setInputDevice"], ["setNoiseCancellation"], ["setVideoDevice"], ["setVideoEnabled"], ["toggleLocalMute"]];
     const actions = {
         account_switch: s => s.includes("Switching account to"),
@@ -1428,6 +1428,51 @@ window.Vencord.Plugins.plugins.Steamcord = {
         // "PreloadedUserSettings" (type 1), pas dans un action-creator updateStatus
         // (qui n'existe plus). On localise le proto store dont getCurrentValue()
         // expose .status, puis on mute via updateAsync("status", ...).
+        // BEGIN CONVERSATION SHORTCUTS
+        function conversationShortcuts(action, channelId, pinned, dmPins = [], expectedAccount) {
+            const C = Vencord.Webpack.Common;
+            const uid = String(C.UserStore.getCurrentUser()?.id || "");
+            if (!/^\d+$/.test(uid)) throw new Error("Discord account unavailable");
+            if (expectedAccount && String(expectedAccount) !== uid) throw new Error("discord_reconnecting");
+            const storage = Vencord.Util.localStorage;
+            const key = "steamcord-conversations-v1:" + uid;
+            let saved = { recent: [], pins: [] };
+            const ids = value => Array.isArray(value)
+                ? [...new Set(value.filter(x => typeof x === "string" && /^\d+$/.test(x)))].slice(0, 40) : [];
+            try {
+                const value = JSON.parse(storage.getItem(key) || "{}");
+                saved = { recent: ids(value?.recent), pins: ids(value?.pins) };
+            } catch {}
+            const ch = C.ChannelStore.getChannel(channelId);
+            const readable = ch => {
+                if (!ch || ![0, 1, 3, 5, 10, 11, 12].includes(ch.type)) return false;
+                if (!ch.guild_id) return true;
+                const permissions = window.__scCompat.store("PermissionStore");
+                return !!permissions?.can?.(1024n, ch); // VIEW_CHANNEL
+            };
+            if (action !== "list") {
+                if (!readable(ch)) throw new Error("Conversation unavailable");
+                if (action === "visit") saved.recent = [channelId, ...saved.recent.filter(x => x !== channelId)].slice(0, 30);
+                else if (action === "pin") saved.pins = pinned
+                    ? [channelId, ...saved.pins.filter(x => x !== channelId)].slice(0, 20)
+                    : saved.pins.filter(x => x !== channelId);
+                else throw new Error("Unknown conversation action");
+                storage.setItem(key, JSON.stringify(saved));
+            }
+            const favorites = ids([...dmPins, ...saved.pins]);
+            return ids([...favorites, ...saved.recent]).map(id => {
+                const channel = C.ChannelStore.getChannel(id);
+                if (!readable(channel)) return null;
+                const dm = !channel.guild_id;
+                const guild = channel.guild_id ? C.GuildStore.getGuild(channel.guild_id) : null;
+                const names = (channel.recipients || []).map(id => C.UserStore.getUser(id))
+                    .filter(Boolean).map(u => u.globalName || u.username);
+                const name = channel.name || names.join(", ") || "Discord";
+                return { id, name, dm, guild: guild?.name || "", pinned: favorites.includes(id) };
+            }).filter(Boolean);
+        }
+        // END CONVERSATION SHORTCUTS
+
         let _statusProtoStore;
         function getStatusProtoStore() {
             if (_statusProtoStore) return _statusProtoStore;
@@ -1601,6 +1646,9 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                         live: MediaEngineStore.getGoLiveSource() != undefined
                                     }
                                     break;
+                                case "$conversation_shortcuts":
+                                    result = conversationShortcuts(data.action, data.id, data.pinned, data.dm_pins, data.account);
+                                    break;
                                 case "$get_last_channels":
                                     result = {}
                                     const ChannelStore = Vencord.Webpack.Common.ChannelStore;
@@ -1716,15 +1764,22 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                     break;
                                 }
                                 case "$set_status": {
-                                    // data.status: "online" | "idle" | "dnd" | "invisible"
-                                    try {
-                                        const store = getStatusProtoStore();
-                                        if (store) {
-                                            await store.updateAsync("status", (s) => { s.status.value = data.status; }, 0);
-                                            console.log("[Steamcord] status → " + data.status);
-                                        } else console.warn("[Steamcord] proto store status introuvable");
-                                    } catch (e) { console.error("[Steamcord] set_status err", e); }
-                                    return;
+                                    if (!["online", "idle", "dnd", "invisible"].includes(data.status))
+                                        throw new Error("Invalid Discord status");
+                                    const store = getStatusProtoStore();
+                                    if (!store) throw new Error("Discord status settings unavailable");
+                                    // Match Discord's manual status action: its timestamp
+                                    // arbitrates changes from other sessions, and a previous
+                                    // temporary status must not expire this manual choice.
+                                    await store.updateAsync("status", s => {
+                                        s.status = { value: data.status };
+                                        s.statusExpiresAtMs = "0";
+                                        s.statusCreatedAtMs = { value: String(Date.now()) };
+                                    }, 0);
+                                    const status = store.getCurrentValue()?.status?.status?.value;
+                                    if (status !== data.status) throw new Error("Discord status update was not applied");
+                                    result = { status };
+                                    break;
                                 }
                                 case "$get_status": {
                                     try {

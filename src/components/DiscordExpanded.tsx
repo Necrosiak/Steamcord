@@ -1,3 +1,4 @@
+import { ConversationShortcuts } from "./ConversationShortcuts";
 import { sourceOrder, useUiPreference } from "../uiPreferences";
 // Vue Discord étendue native Steam : aucune BrowserView CEF pré-Vesktop.
 import { Focusable, ModalRoot, NavEntryPositionPreferences, showModal } from "@decky/ui";
@@ -21,7 +22,7 @@ import { DmPinButton } from "./DmPinButton";
 const ModalRootAny = ModalRoot as any;
 type Recipient = { id: string; avatar: string | null; status?: string; activity?: any; custom?: any };
 type Dm = { id: string; name: string; icon: string | null; type: number; recipients: Recipient[]; active_call?: boolean; pinned?: boolean };
-type Mode = "dms" | "friends" | "servers" | "events" | "call" | "settings";
+type Mode = "conversations" | "dms" | "friends" | "servers" | "events" | "call" | "settings";
 // Une page du bloc de droite. Un chat retient la section d'où il a été ouvert,
 // pour garder la barre latérale allumée dessus.
 type PageKind = { kind: "section"; mode: Mode }
@@ -291,6 +292,7 @@ export function DiscordExpandedModal({ closeModal, serverContent, callContent, s
   const open = (id: string, name: string) => openChat(id, name, true);
   const liveEvents = (events || []).filter((ev) => ev.status === EVENT_ACTIVE).length;
   const titles: Record<Mode, [string, string]> = {
+    conversations: [t("conversations_title"), ""],
     dms: [t("xv_dms"), t("xv_dm_sub")],
     friends: [t("friends"), t("friends_sub")],
     servers: [t("tab_servers"), t("xv_servers_sub")],
@@ -326,6 +328,7 @@ export function DiscordExpandedModal({ closeModal, serverContent, callContent, s
             icon={section === "dms" ? <IcUser /> : section === "friends" ? <FaUserFriends /> : <IcChat />}
             label={t(section === "dms" ? "xv_dms" : section === "friends" ? "friends" : "tab_servers")}
             onPick={() => go(section)} />)}
+        <SidebarItem active={mode === "conversations"} icon={<IcChat />} label={t("conversations_title")} onPick={() => go("conversations")} />
         <SidebarItem active={mode === "events"} icon={<IcBell />} label={t("events")} badge={eventsBadge} onPick={() => go("events")} />
         <SidebarItem active={mode === "call"} icon={<IcPhone />} label={t("xv_call")} onPick={() => go("call")} />
         <SidebarItem active={mode === "settings"} icon={<IcGear />} label={t("xv_settings")} onPick={() => go("settings")} />
@@ -341,6 +344,7 @@ export function DiscordExpandedModal({ closeModal, serverContent, callContent, s
         <div style={{ flexShrink: 0, display: "flex", alignItems: "baseline", gap: 12, borderBottom: "1px solid rgba(255,255,255,.09)", paddingBottom: 15, marginBottom: 14 }}><div style={{ fontSize: 23, fontWeight: 800, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{head[0]}</div><div style={{ opacity: .52, fontSize: 13, flexShrink: 0 }}>{head[1]}</div>{(canBack || canForward) && <div style={{ marginLeft: "auto", opacity: .45, fontSize: 11, flexShrink: 0 }}>{canBack ? "L1 ◀" : ""}{canBack && canForward ? "  ·  " : ""}{canForward ? "▶ R1" : ""}</div>}</div>
         {page.kind === "chat" ? <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}><ChatView key={page.channelId} channelId={page.channelId} channelName={page.name} isDm={page.isDm} embedded /></div>
           : page.kind === "members" ? <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}><GuildMembers key={page.guildId} guildId={page.guildId} /></div>
+          : mode === "conversations" ? <div style={scroller}><ConversationShortcuts open={openChat} /></div>
           : mode === "friends" ? <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}><FriendsHub /></div>
           : mode === "servers" ? <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>{serverContent || <div style={{ opacity: .6 }}>{t("loading_servers")}</div>}</div>
           : mode === "events" ? (events === null ? <div style={{ opacity: .65 }}>{t("loading")}</div>

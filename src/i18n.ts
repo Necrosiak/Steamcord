@@ -34,6 +34,12 @@ let _locale: Locale | null = null;
 
 const T: Record<Locale, Dict> = {
   en: {
+    status_update_failed: "Discord did not confirm the status change. Please retry.",
+    conversations_title: "Conversations",
+    conversations_subtitle: "Direct messages, groups and server channels.",
+    conversations_recent: "Recent",
+    conversations_favorites: "Favorites",
+    conversations_empty: "Open a conversation or send a message to find it here.",
     menu_unavailable: "The Steam menu integration is unavailable on this Steam build. Open Steamcord from Decky in the Quick Access Menu.",
     overlay_pov_source: "Overlay video source",
     overlay_pov_auto: "Screen first, otherwise camera",
@@ -417,6 +423,12 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} is installed. Close and reopen the Quick Access menu to load it.",
   },
   fr: {
+    status_update_failed: "Discord n’a pas confirmé le changement de statut. Réessaie.",
+    conversations_title: "Conversations",
+    conversations_subtitle: "Messages privés, groupes et salons de serveur.",
+    conversations_recent: "Récentes",
+    conversations_favorites: "Favorites",
+    conversations_empty: "Ouvre une conversation ou envoie un message pour la retrouver ici.",
     menu_unavailable: "L’intégration au menu Steam est indisponible sur cette version de Steam. Ouvre Steamcord depuis Decky dans le menu d’accès rapide.",
     overlay_pov_source: "Source vidéo de l’overlay",
     overlay_pov_auto: "Partage en priorité, sinon caméra",
