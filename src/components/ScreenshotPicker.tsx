@@ -28,7 +28,7 @@ function urlContentToDataUri(url: string) {
 function ShotTile({ shot, busy, onClick }: { shot: Shot; busy: boolean; onClick: () => void }) {
   const [focused, setFocused] = useState(false);
   return (
-    <Btn noFocusRing
+    <Btn aria-label={t("a11y_screenshot", { game: shot.nAppID })} noFocusRing
       disabled={busy}
       onClick={onClick}
       onFocus={() => setFocused(true)}
@@ -40,7 +40,7 @@ function ShotTile({ shot, busy, onClick }: { shot: Shot; busy: boolean; onClick:
         overflow: "hidden", ...focusHalo(ACCENT, focused),
       }}
     >
-      <img
+      <img alt=""
         src={"https://steamloopback.host/" + shot.strUrl}
         style={{ width: "100%", height: 90, objectFit: "cover", display: "block", opacity: busy ? 0.4 : 1 }}
       />

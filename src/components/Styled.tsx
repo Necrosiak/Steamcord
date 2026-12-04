@@ -190,6 +190,8 @@ export function IconBtn({ color, active, disabled, title, onClick, children }: a
       disabled={disabled}
       onClick={onClick}
       title={title}
+      aria-label={title}
+      aria-pressed={active === undefined ? undefined : !!active}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onGamepadFocus={() => setFocused(true)}
@@ -204,7 +206,7 @@ export function IconBtn({ color, active, disabled, title, onClick, children }: a
         ...focusHalo(c, focused, 1.06),
       }}
     >
-      {children}
+      <span aria-hidden="true" style={{ display: "contents" }}>{children}</span>
     </Btn>
   );
 }
@@ -228,6 +230,7 @@ export function Pill({ color, children, title }: any) {
   return (
     <span
       title={title}
+      aria-label={title}
       style={{
         display: "inline-flex", alignItems: "center", gap: px(3), flexShrink: 0,
         fontSize: px(10), fontWeight: 700, lineHeight: 1.4, color: c,
@@ -350,6 +353,7 @@ export function RowBtn({
       disabled={disabled}
       onClick={onClick}
       title={title}
+      aria-label={title}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onGamepadFocus={() => setFocused(true)}
@@ -393,6 +397,8 @@ export function InlineBtn({ on, color, tone, big, disabled, onClick, title, chil
       disabled={disabled}
       onClick={onClick}
       title={title}
+      aria-label={title}
+      aria-pressed={on === undefined ? undefined : !!on}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onGamepadFocus={() => setFocused(true)}
@@ -415,7 +421,7 @@ export function InlineBtn({ on, color, tone, big, disabled, onClick, title, chil
 // Puce d'action minuscule alignée à droite d'un titre (rafraîchir, replier).
 // Reprend le halo au lieu du focus natif, qui posait un fond clair et du texte
 // sombre sur ces boutons-là aussi.
-export function MiniBtn({ onClick, disabled, title, compact, dmAction, onGamepadDirection, children }: any) {
+export function MiniBtn({ onClick, disabled, title, compact, dmAction, onGamepadDirection, pressed, children }: any) {
   const [focused, setFocused] = useState(false);
   const { px } = useQamUi();
   return (
@@ -423,7 +429,8 @@ export function MiniBtn({ onClick, disabled, title, compact, dmAction, onGamepad
       disabled={disabled}
       onClick={onClick}
       title={title}
-        aria-label={title}
+      aria-label={title}
+      aria-pressed={pressed}
       data-sc-dm-action={dmAction}
       onGamepadDirection={onGamepadDirection}
       onFocus={() => setFocused(true)}

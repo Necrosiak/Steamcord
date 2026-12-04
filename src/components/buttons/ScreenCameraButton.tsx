@@ -80,7 +80,7 @@ function ScreenCameraButtonContent() {
       {/* Bouton d'action commun (#45) : ce bloc etait la 3e copie du meme
           dessin dans le plugin, avec ses tailles en dur. */}
       <InlineBtn big on={on} color={DANGER} tone="accent" disabled={busy} onClick={toggle}>
-        {on ? <FaStop /> : <FaGamepad />}
+        {on ? <FaStop aria-hidden="true" focusable="false" /> : <FaGamepad aria-hidden="true" focusable="false" />}
         {on ? t("screen_cam_stop") : t("screen_cam_start")}
       </InlineBtn>
       {err && (

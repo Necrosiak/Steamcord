@@ -64,7 +64,7 @@ function GameAudioShareContent() {
       {/* Bouton d'action commun (#45) : ce bloc etait la 3e copie du meme
           dessin dans le plugin, avec ses tailles en dur. */}
       <InlineBtn big on={on} color={DANGER} tone="accent" disabled={busy} onClick={toggle}>
-        {on ? <FaStop /> : <FaVolumeUp />}
+        {on ? <FaStop aria-hidden="true" focusable="false" /> : <FaVolumeUp aria-hidden="true" focusable="false" />}
         {on ? t("game_audio_stop") : t("game_audio_start")}
       </InlineBtn>
       {on && (

@@ -33,13 +33,13 @@ function ServerIcon({ guild, open }: { guild: Guild; open: boolean }) {
 
 function Row({ children, onClick, active, flex }: { children: any; onClick: () => void; active?: boolean; flex?: boolean }) {
   const [focused, setFocused] = useState(false);
-  return <Focusable noFocusRing onClick={onClick} onActivate={onClick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(flex ? { flex: 1, minWidth: 0 } : {}), display: "flex", alignItems: "center", gap: 10, minHeight: 48, padding: "8px 11px", borderRadius: 9, marginBottom: 4, background: active ? "rgba(88,101,242,.45)" : focused ? "rgba(88,101,242,.24)" : "rgba(255,255,255,.045)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" noFocusRing onClick={onClick} onActivate={onClick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(flex ? { flex: 1, minWidth: 0 } : {}), display: "flex", alignItems: "center", gap: 10, minHeight: 48, padding: "8px 11px", borderRadius: 9, marginBottom: 4, background: active ? "rgba(88,101,242,.45)" : focused ? "rgba(88,101,242,.24)" : "rgba(255,255,255,.045)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
-function ToolBtn({ onClick, disabled, on, children }: { onClick: () => void; disabled?: boolean; on?: boolean; children: any }) {
+function ToolBtn({ onClick, disabled, on, title, children }: { onClick: () => void; disabled?: boolean; on?: boolean; title?: string; children: any }) {
   const [focused, setFocused] = useState(false);
   const act = () => { if (!disabled) onClick(); };
-  return <Focusable noFocusRing onClick={act} onActivate={act} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minWidth: 44, height: 40, padding: "0 12px", marginBottom: 4, borderRadius: 9, fontSize: 13, fontWeight: 600, flexShrink: 0, opacity: disabled ? .3 : 1, color: on ? "#fff" : undefined, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.35)" : "rgba(255,255,255,.06)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" aria-label={title} aria-disabled={!!disabled} aria-pressed={on === undefined ? undefined : !!on} noFocusRing onClick={act} onActivate={act} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minWidth: 44, height: 40, padding: "0 12px", marginBottom: 4, borderRadius: 9, fontSize: 13, fontWeight: 600, flexShrink: 0, opacity: disabled ? .3 : 1, color: on ? "#fff" : undefined, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.35)" : "rgba(255,255,255,.06)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
 const ellipsis = { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" } as const;
@@ -149,7 +149,7 @@ export function ServerHub() {
         {showHidden ? <><IcEyeSlash /> {t("servers_show_visible")}</> : <><IcEye /> {t("servers_hidden_count", { count: hiddenCount })}</>}
       </ToolBtn>}
       <ToolBtn on={editMode} onClick={() => setEditMode((v) => !v)}><IcReorder /> {editMode ? t("servers_edit_done") : t("servers_edit_mode")}</ToolBtn>
-      <ToolBtn onClick={refresh}><IcRefresh /></ToolBtn>
+      <ToolBtn title={t("a11y_refresh")} onClick={refresh}><IcRefresh /></ToolBtn>
     </Focusable>
     {error && <div style={{ flexShrink: 0, color: "#ff7474", marginBottom: 6 }}>{error}</div>}
     {/* flex:1 + minHeight:0 : la liste est bornée à sa colonne et défile SEULE ;
@@ -202,10 +202,10 @@ export function ServerHub() {
           {(editMode || showHidden) ? <Focusable flow-children="row" style={{ display: "flex", gap: 5 }}>
             {row}
             {editMode && !showHidden && <>
-              <ToolBtn disabled={i === 0} onClick={() => move(guild.id, -1)}><IcChevronUp /></ToolBtn>
-              <ToolBtn disabled={i === shown.length - 1} onClick={() => move(guild.id, 1)}><IcChevronDown /></ToolBtn>
+              <ToolBtn title={t("server_move_up")} disabled={i === 0} onClick={() => move(guild.id, -1)}><IcChevronUp /></ToolBtn>
+              <ToolBtn title={t("server_move_down")} disabled={i === shown.length - 1} onClick={() => move(guild.id, 1)}><IcChevronDown /></ToolBtn>
             </>}
-            <ToolBtn onClick={() => toggleHidden(guild)}>{guild.hidden ? <IcEye /> : <IcEyeSlash />}</ToolBtn>
+            <ToolBtn title={t(guild.hidden ? "server_unhide" : "server_hide")} onClick={() => toggleHidden(guild)}>{guild.hidden ? <IcEye /> : <IcEyeSlash />}</ToolBtn>
           </Focusable> : row}
           {isOpen && <div style={{ margin: "3px 0 9px 19px", padding: "6px 0 3px 15px", borderLeft: "2px solid rgba(88,101,242,.7)" }}>
             {/* Les membres du serveur, comme le panneau de droite de Discord. */}

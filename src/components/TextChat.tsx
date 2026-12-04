@@ -658,7 +658,7 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
           {(m.reactions || []).map((r) => (
             <ReactionPill key={r.emoji} r={r} disabled={busy} onClick={() => toggleReaction(r)} />
           ))}
-          <ChipBtn disabled={busy} onClick={() => setPickingEmoji((v) => !v)}>+</ChipBtn>
+          <ChipBtn label={t("a11y_add_reaction")} disabled={busy} onClick={() => setPickingEmoji((v) => !v)}>+</ChipBtn>
           {onReply && !editing && (
             <ChipBtn disabled={busy} onClick={onReply}>{t("reply")}</ChipBtn>
           )}
@@ -754,7 +754,7 @@ const CHIP_SIZING = { flex: "0 0 auto", width: "auto", minWidth: 0 } as const;
 function ReactionPill({ r, disabled, onClick }: { r: MsgReaction; disabled?: boolean; onClick: () => void }) {
   const [focused, setFocused] = useState(false);
   return (
-    <Btn noFocusRing
+    <Btn aria-label={`${r.emoji} · ${r.count}`} aria-pressed={!!r.me} noFocusRing
       disabled={disabled}
       onClick={onClick}
       onFocus={() => setFocused(true)}
@@ -778,11 +778,11 @@ function ReactionPill({ r, disabled, onClick }: { r: MsgReaction; disabled?: boo
 // recette que ReactionPill : fond + halo de focus explicites (jamais le
 // rendu natif DialogButton, blanc-sur-blanc au repos sinon — retour user) et
 // taille au contenu, pas 100% du conteneur flex.
-export function ChipBtn({ disabled, onClick, color, children }: { disabled?: boolean; onClick: () => void; color?: string; children: any }) {
+export function ChipBtn({ disabled, onClick, color, label, children }: { disabled?: boolean; onClick: () => void; color?: string; label?: string; children: any }) {
   const [focused, setFocused] = useState(false);
   const c = color || ACCENT;
   return (
-    <Btn noFocusRing
+    <Btn aria-label={label} noFocusRing
       disabled={disabled}
       onClick={onClick}
       onFocus={() => setFocused(true)}

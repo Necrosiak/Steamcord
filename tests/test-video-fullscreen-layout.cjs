@@ -2,8 +2,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(path.join(__dirname,'../src/modalLayout.ts'),'utf8');
 
 test('video dialogs remove height limits and restore borrowed Steam styles on close',()=>{
-  const tasks=[];
-  const ctx={exports:{},require:()=>({}),setTimeout:fn=>tasks.push(fn)};
+  const tasks=[];let tick;let menuOpen=false;let cleared=0;
+  const ctx={exports:{},SteamUIStore:{GetFocusedWindowInstance:()=>({MenuStore:{IsAnySideMenuVisible:()=>menuOpen}})},require:()=>({}),setTimeout:fn=>tasks.push(fn),setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{cleared++;}};
   vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React}}).outputText,ctx);
   function style(initial={}){
     const props=new Map(Object.entries(initial));
@@ -31,7 +31,14 @@ test('video dialogs remove height limits and restore borrowed Steam styles on cl
   assert.equal(outer.style.getPropertyValue('transform'),'none');
   assert.equal(layer.style.getPropertyValue('transform'),'none');
   assert.equal(layer.style.getPropertyValue('will-change'),'auto');
+  menuOpen=true;tick();
+  assert.equal(outer.style.getPropertyValue('z-index'),'','menu uses Steam native stacking');
+  assert.equal(layer.style.getPropertyValue('z-index'),'');
+  assert.equal(steam.style.getPropertyValue('max-height'),'none','menu does not resize video');
+  menuOpen=false;tick();
+  assert.equal(layer.style.getPropertyValue('z-index'),'2147483647');
   marker.isConnected=false;ctx.exports.videoFullscreenMarkerRef(null);
+  assert.equal(cleared,1,'no menu poll remains after closing fullscreen');
   while(tasks.length)tasks.shift()();
   assert.equal(steam.style.getPropertyValue('max-height'),'85vh');
   assert.equal(steam.style.getPropertyValue('padding'),'24px');

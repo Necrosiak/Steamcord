@@ -23,12 +23,12 @@ export function DmPinButton({ channel }: { channel: { id: string; pinned?: boole
   };
   return <>
     {channel.pinned && <>
-      <MiniBtn compact dmAction="up" onClick={() => move(-1)} title={t('server_move_up')}><BsArrowUp size={13} /></MiniBtn>
-      <MiniBtn compact dmAction="down" onClick={() => move(1)} title={t('server_move_down')}><BsArrowDown size={13} /></MiniBtn>
+      <MiniBtn compact dmAction="up" onClick={() => move(-1)} title={t('server_move_up')}><BsArrowUp aria-hidden="true" focusable="false" size={13} /></MiniBtn>
+      <MiniBtn compact dmAction="down" onClick={() => move(1)} title={t('server_move_down')}><BsArrowDown aria-hidden="true" focusable="false" size={13} /></MiniBtn>
     </>}
-    <MiniBtn compact dmAction="pin" onClick={toggle} title={failed ? t("dm_pin_failed") : t(channel.pinned ? "dm_unpin" : "dm_pin")}>
+    <MiniBtn compact pressed={!!channel.pinned} dmAction="pin" onClick={toggle} title={failed ? t("dm_pin_failed") : t(channel.pinned ? "dm_unpin" : "dm_pin")}>
     <span style={{ color: failed ? "#ed4245" : channel.pinned ? "#a5acff" : undefined }}>
-      {channel.pinned ? <BsPinAngleFill size={14} /> : <BsPinAngle size={14} />}
+      {channel.pinned ? <BsPinAngleFill aria-hidden="true" focusable="false" size={14} /> : <BsPinAngle aria-hidden="true" focusable="false" size={14} />}
     </span>
   </MiniBtn></>;
 }

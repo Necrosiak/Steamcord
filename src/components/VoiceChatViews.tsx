@@ -398,7 +398,7 @@ function SoundTile({ sound, playing, onClick }: { sound: SoundboardSound; playin
         ...focusHalo(ACCENT, focused),
       }}
     >
-      <span style={{ fontSize: px(16) }}>{sound.emoji || "🔊"}</span>
+      <span aria-hidden="true" style={{ fontSize: px(16) }}>{sound.emoji || "🔊"}</span>
       <span style={{ maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {sound.name}
       </span>

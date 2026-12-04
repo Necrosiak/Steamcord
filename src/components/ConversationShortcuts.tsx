@@ -28,7 +28,7 @@ function ConversationRow({ row, busy, onOpen, onPin }: { row: Conversation; busy
         <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "#959eaf", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.dm ? t("private_message") : row.guild}</span>
       </span>
     </Focusable>
-    <MiniBtn compact disabled={busy} onClick={onPin} title={t(row.pinned ? "dm_unpin" : "dm_pin")}>
+    <MiniBtn compact pressed={row.pinned} disabled={busy} onClick={onPin} title={t(row.pinned ? "dm_unpin" : "dm_pin")}>
       <span style={{ display: "flex", color: row.pinned ? "#b3baff" : "#818a9b" }}><FavoriteIcon filled={row.pinned} /></span>
     </MiniBtn>
   </Focusable>;

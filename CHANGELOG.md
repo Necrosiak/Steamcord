@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.49.1 — 2026-12-04
+
+### Accessibility
+
+- Name icon-only voice and action controls, including microphone mute, deafen, leave call, status selection, settings, refresh, screenshot and fullscreen actions (#132).
+- Expose toggle/selection states for voice controls, sharing, favorites and navigation. Hide decorative icons inside labelled controls and translate new action labels into all nine supported languages.
+- Share the changes across the QAM and expanded view. See [screen-reader scope and test instructions](docs/ACCESSIBILITY.md).
+
+### Fullscreen video
+
+- Restore Steam's normal modal stacking while the main menu or QAM is open, allowing the header/footer bars to appear above fullscreen video. Restore fullscreen stacking when the menus close, without resizing or stopping the video (#105).
+
+### Validation limits
+
+- Named voice controls and both toggle states were checked in Steam's real accessibility tree with synthetic call state on the BC250. Speech output with Linda or Steam Overlay Access remains untested.
+- A real Steam modal with synthetic fullscreen content retained viewport coverage while the header/footer became accessible above it when either side menu opened. A real Discord stream and physical-controller walkthrough remain to be confirmed.
+
+### Validation and thanks
+
+- Local build and all 32 JavaScript test scripts passed. The Python suite ran 230 tests, with 2 skipped.
+- Thanks to [@izzyjade06](https://github.com/izzyjade06) for the screen-reader audit and offer to test, and [@numeraltrace](https://github.com/numeraltrace) for the fullscreen menu-bar report.
+
 ## 1.49.0 — 2026-12-04
 
 ### Conversations

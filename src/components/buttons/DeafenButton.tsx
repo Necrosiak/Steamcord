@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { DialogButton } from "@decky/ui";
 import { useState } from "react";
 import { useSteamcordState } from "../../hooks/useSteamcordState";
@@ -12,8 +13,8 @@ export function DeafenButton() {
   const [focused, setFocused] = useState(false);
   const deafened = !!state?.me?.is_deafened;
   const icon = deafened
-    ? <><FaHeadphonesAlt size={px(20)} /><FaSlash size={px(20)} style={{ position: "absolute", left: px(16) }} /></>
-    : <FaHeadphonesAlt size={px(20)} />;
+    ? <><FaHeadphonesAlt aria-hidden="true" focusable="false" size={px(20)} /><FaSlash aria-hidden="true" focusable="false" size={px(20)} style={{ position: "absolute", left: px(16) }} /></>
+    : <FaHeadphonesAlt aria-hidden="true" focusable="false" size={px(20)} />;
   const style = {
     ...toolbarBtnStyle(px),
     display: "flex", alignItems: "center", justifyContent: "center",
@@ -26,14 +27,14 @@ export function DeafenButton() {
 
   if (!DialogButton) {
     return (
-      <button onClick={() => call("toggle_deafen")} {...fh}
+      <button aria-label={t("a11y_deafen")} aria-pressed={deafened} onClick={() => call("toggle_deafen")} {...fh}
         style={{ ...style, border: "none", cursor: "pointer" }}>
         {icon}
       </button>
     );
   }
   return (
-    <DialogButton noFocusRing onClick={() => call("toggle_deafen")} style={style} {...fh}>
+    <DialogButton aria-label={t("a11y_deafen")} aria-pressed={deafened} noFocusRing onClick={() => call("toggle_deafen")} style={style} {...fh}>
       {icon}
     </DialogButton>
   );

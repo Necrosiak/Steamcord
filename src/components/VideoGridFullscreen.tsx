@@ -59,7 +59,7 @@ function VideoTile({ user, kind, track }: { user: any; kind: string; track: Medi
     if (el && el.srcObject !== ms) { el.srcObject = ms; (el as any).play?.().catch(() => {}); }
   };
   return (
-    <Btn noFocusRing
+    <Btn aria-label={t("a11y_fullscreen", { name: user.username })} noFocusRing
       onClick={() => showModal(
         <FullscreenVideoModal track={track} userId={user.id} label={<>{kindIcon(kind)} {user.username}</>} />
       )}

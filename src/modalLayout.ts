@@ -134,9 +134,42 @@ export const chromeHideMarkerRef = (el: HTMLDivElement | null) => {
   [0, 300, 800].forEach((ms) => setTimeout(() => hideDialogChromeFrom(el), ms));
 };
 
+// A fullscreen modal outranks Steam's header/footer only while no side menu
+// is open. Keep Steam's native stacking order while Main Menu or QAM is shown.
+const videoLayers = new Map<HTMLElement, Set<HTMLElement>>();
+let videoMenuTimer: ReturnType<typeof setInterval> | null = null;
+const syncVideoMenuLayers = () => {
+  let menusVisible = false;
+  try {
+    const store = (globalThis as any).SteamUIStore;
+    const instance = store?.GetFocusedWindowInstance?.();
+    menusVisible = !!instance?.MenuStore?.IsAnySideMenuVisible?.();
+  } catch { /* Older Steam: retain the existing fullscreen behavior. */ }
+  videoLayers.forEach((layers, marker) => {
+    if (!marker.isConnected) { videoLayers.delete(marker); return; }
+    layers.forEach(layer => {
+      if (menusVisible) {
+        const original = touched.get(layer)?.saved.get("z-index");
+        if (original?.[0]) layer.style.setProperty("z-index", original[0], original[1]);
+        else layer.style.removeProperty("z-index");
+      } else setOwned(layer, marker, "z-index", "2147483647");
+    });
+  });
+  if (!videoLayers.size && videoMenuTimer !== null) {
+    clearInterval(videoMenuTimer); videoMenuTimer = null;
+  }
+};
+const trackVideoLayer = (marker: HTMLElement, layer: HTMLElement) => {
+  let layers = videoLayers.get(marker);
+  if (!layers) { layers = new Set(); videoLayers.set(marker, layers); }
+  layers.add(layer);
+  setOwned(layer, marker, "z-index", "2147483647");
+  if (videoMenuTimer === null) videoMenuTimer = setInterval(syncVideoMenuLayers, 100);
+};
+
 export const videoFullscreenMarkerRef = (el: HTMLDivElement | null) => {
   chromeHideMarkerRef(el);
-  if (!el) return;
+  if (!el) { syncVideoMenuLayers(); return; }
   [0, 300, 800].forEach(ms => setTimeout(() => {
     if (!el.isConnected) return;
     // Le cadre du dialog Steam ajoute marges et limite de hauteur. Les
@@ -161,10 +194,11 @@ export const videoFullscreenMarkerRef = (el: HTMLDivElement | null) => {
         ["will-change", "auto"], ["content-visibility", "visible"], ["container-type", "normal"]])
         setOwned(p, el, key, value);
       if (p.classList.contains("ModalOverlayContent")) {
-        setOwned(p, el, "z-index", "2147483647");
+        trackVideoLayer(el, p);
         const layer = p.parentElement;
         if (layer && layer !== el.ownerDocument.body && layer !== el.ownerDocument.documentElement)
-          setOwned(layer, el, "z-index", "2147483647");
+          trackVideoLayer(el, layer);
+        syncVideoMenuLayers();
         outsideDialog = true;
       }
     }

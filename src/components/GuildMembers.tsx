@@ -102,7 +102,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
 
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
     <Focusable flow-children="row" style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
-      <Btn onClick={() => load(0)}><IcRefresh /></Btn>
+      <Btn aria-label={t("a11y_refresh")} onClick={() => load(0)}><IcRefresh /></Btn>
     </Focusable>
     {/* Seule la liste défile (même règle que le reste de la vue). */}
     <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>

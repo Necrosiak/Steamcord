@@ -61,7 +61,7 @@ export function GoLiveButton() {
   const { px } = useQamUi();
 
   return (
-    <Btn noFocusRing
+    <Btn aria-label={t(live ? "go_live_stop" : "go_live_start")} aria-pressed={live} noFocusRing
       disabled={coolingDown}
       onClick={() => {
         if (coolingDown) return;
@@ -86,7 +86,7 @@ export function GoLiveButton() {
         ...focusHalo(live ? DANGER : ACCENT, focused),
       }}
     >
-      {live ? <FaStop /> : <FaDesktop />}
+      {live ? <FaStop aria-hidden="true" /> : <FaDesktop aria-hidden="true" />}
       {live ? t("go_live_stop") : t("go_live_start")}
     </Btn>
   );

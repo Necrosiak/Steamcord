@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { call } from "@decky/api";
 import { DialogButton } from "@decky/ui";
 import { useState } from "react";
@@ -22,15 +23,15 @@ export function DisconnectButton() {
 
   if (!DialogButton) {
     return (
-      <button onClick={() => call("disconnect_vc")} {...fh}
+      <button aria-label={t("a11y_disconnect")} onClick={() => call("disconnect_vc")} {...fh}
         style={{ ...style, border: "none", cursor: "pointer" }}>
-        <FaPhoneSlash size={px(20)} />
+        <FaPhoneSlash aria-hidden="true" focusable="false" size={px(20)} />
       </button>
     );
   }
   return (
-    <DialogButton noFocusRing onClick={() => call("disconnect_vc")} style={style} {...fh}>
-      <FaPhoneSlash size={px(20)} />
+    <DialogButton aria-label={t("a11y_disconnect")} noFocusRing onClick={() => call("disconnect_vc")} style={style} {...fh}>
+      <FaPhoneSlash aria-hidden="true" focusable="false" size={px(20)} />
     </DialogButton>
   );
 }

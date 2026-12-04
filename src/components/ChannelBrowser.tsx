@@ -51,6 +51,7 @@ export function TinyIconBtn({ onClick, disabled, title, children }: { onClick: (
       onClick={(e: any) => { e?.stopPropagation?.(); if (!disabled) onClick(); }}
       disabled={disabled}
       title={title}
+      aria-label={title}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onGamepadFocus={() => setFocused(true)}
@@ -318,7 +319,7 @@ export function ChannelBrowser() {
         >
           <span style={{ color: editMode ? "#5865f2" : undefined }}><IcReorder /></span>
         </TinyIconBtn>
-        <TinyIconBtn onClick={refresh}><IcRefresh /></TinyIconBtn>
+        <TinyIconBtn title={t("a11y_refresh")} onClick={refresh}><IcRefresh /></TinyIconBtn>
       </Focusable>
       <div ref={fill.ref} style={{ maxHeight: fill.height, overflowY: "auto", margin: "0 -3px", padding: 3, boxSizing: "border-box" }}>
         <FolderedList guilds={visibleGuilds} flat={editMode || showHidden}

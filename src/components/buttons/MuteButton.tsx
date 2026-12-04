@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { DialogButton } from "@decky/ui";
 import { useState } from "react";
 import { useSteamcordState } from "../../hooks/useSteamcordState";
@@ -11,7 +12,7 @@ export function MuteButton() {
   const { px } = useQamUi();
   const [focused, setFocused] = useState(false);
   const muted = !!state?.me?.is_muted;
-  const icon = muted ? <FaMicrophoneAltSlash size={px(20)} /> : <FaMicrophoneAlt size={px(20)} />;
+  const icon = muted ? <FaMicrophoneAltSlash aria-hidden="true" focusable="false" size={px(20)} /> : <FaMicrophoneAlt aria-hidden="true" focusable="false" size={px(20)} />;
   // Shared voice-toolbar look: white icon, solid red when active (muted),
   // SkullKey halo + glow on gamepad focus.
   const style = {
@@ -26,14 +27,14 @@ export function MuteButton() {
 
   if (!DialogButton) {
     return (
-      <button onClick={() => call("toggle_mute")} {...fh}
+      <button aria-label={t("a11y_mute")} aria-pressed={muted} onClick={() => call("toggle_mute")} {...fh}
         style={{ ...style, border: "none", cursor: "pointer" }}>
         {icon}
       </button>
     );
   }
   return (
-    <DialogButton noFocusRing onClick={() => call("toggle_mute")} style={style} {...fh}>
+    <DialogButton aria-label={t("a11y_mute")} aria-pressed={muted} noFocusRing onClick={() => call("toggle_mute")} style={style} {...fh}>
       {icon}
     </DialogButton>
   );

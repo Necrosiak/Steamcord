@@ -45,9 +45,9 @@ export function Avatar({ person }: { person: Presence & { id: string; avatar?: s
 
 // `onSecondary` = bouton Y (menu de la personne), posé sur la rangée elle-même :
 // sur un conteneur de liste, ces props cassent la navigation (cf. ChatFullscreen).
-export function Btn({ onClick, children, on, grow, onSecondary }: { onClick: () => void; children: any; on?: boolean; grow?: boolean; onSecondary?: () => void }) {
+export function Btn({ onClick, children, on, grow, onSecondary, "aria-label": ariaLabel }: { onClick: () => void; children: any; on?: boolean; grow?: boolean; onSecondary?: () => void; "aria-label"?: string }) {
   const [focused, setFocused] = useState(false);
-  return <Focusable noFocusRing onClick={onClick} onActivate={onClick} onSecondaryButton={onSecondary} onSecondaryActionDescription={onSecondary ? t("xv_more") : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(grow ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }), display: "flex", alignItems: "center", justifyContent: grow ? "flex-start" : "center", gap: 8, minHeight: 44, padding: "0 12px", borderRadius: 9, fontWeight: 600, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.3)" : "rgba(255,255,255,.05)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" aria-label={ariaLabel} aria-pressed={on === undefined ? undefined : !!on} noFocusRing onClick={onClick} onActivate={onClick} onSecondaryButton={onSecondary} onSecondaryActionDescription={onSecondary ? t("xv_more") : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(grow ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }), display: "flex", alignItems: "center", justifyContent: grow ? "flex-start" : "center", gap: 8, minHeight: 44, padding: "0 12px", borderRadius: 9, fontWeight: 600, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.3)" : "rgba(255,255,255,.05)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
 function PersonRow({ person, pending, onDone }: { person: Person; pending?: "incoming" | "outgoing"; onDone: () => void }) {
@@ -141,7 +141,7 @@ export function FriendsHub() {
       <Btn on={filter === "online"} onClick={() => setFilter("online")}>{t("friends_online")} · {online.length}</Btn>
       <Btn on={filter === "all"} onClick={() => setFilter("all")}>{t("friends_all")} · {data.friends.length}</Btn>
       <Btn on={filter === "pending"} onClick={() => setFilter("pending")}>{t("friends_pending")}{pendingCount ? ` · ${pendingCount}` : ""}</Btn>
-      <Btn onClick={refresh}><IcRefresh /></Btn>
+      <Btn aria-label={t("a11y_refresh")} onClick={refresh}><IcRefresh /></Btn>
     </Focusable>
     {/* Seule la liste défile : barre de filtres et ajout restent en place. */}
     <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>
