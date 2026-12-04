@@ -11,15 +11,16 @@ Czat głosowy, wiadomości prywatne i udostępnianie ekranu z menu szybkiego dos
 > w dużej części przepisany i podąża teraz własną drogą — nie jest powiązany z tym projektem
 > ani przez niego zatwierdzony.
 >
-> Interfejs jest w pełni przetłumaczony na 9 języków i automatycznie podąża za językiem SteamOS.
+> Interfejs jest dostępny w 9 językach i korzysta z języka Steam. Nowe etykiety mogą tymczasowo pojawiać się po angielsku.
 
 ## Nowości
 
-- **Nowość: Windows** — Steamcord działa teraz także w Steam Big Picture na Windows, z Decky zainstalowanym przez Playhub lub z Decky Loader for Windows od musika08. Zobacz [Steamcord na Windows](WINDOWS.md) (po angielsku). Dziękujemy [@SilvertongueRED](https://github.com/SilvertongueRED) za wkład!
-- **Widok rozszerzony** — Pozycja w głównym menu Steam nazywa się teraz **Steamcord**. Otwiera dotychczasowy rozszerzony widok Discorda; panel szybkiego dostępu pozostaje dostępny.
-- v1.41.4: Rozmowy prywatne odświeżają się automatycznie i są sortowane według ostatniej wysłanej/odebranej wiadomości. Przypnij rozmowę małą ikoną i zmieniaj kolejność przypiętych rozmów strzałkami. Ustawienia są zapisywane dla konta Discord i wspólne dla głosu, tekstu i Big Screen. Nawigację kontrolerem sprawdzono na Bazzite; mile widziane testy na innych urządzeniach SteamOS.
-- Eksperymentalna nakładka POV może wyświetlać wideo w SteamOS przez GStreamer VP8/WebM bez WebKitGTK, jeśli wymagane składniki systemowe są zainstalowane. Postęp testów: [issue #70](https://github.com/Necrosiak/Steamcord/issues/70).
-- Powiadomienia z innych wtyczek Decky mogą znów korzystać z pakietów dźwiękowych AudioLoader; celowo wyciszone powiadomienia pozostają ciche. Zobacz [issue #72](https://github.com/Necrosiak/Steamcord/issues/72).
+- **[1.49.0](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.0) — Conversations**: ostatnie i ulubione wiadomości prywatne, grupy oraz kanały serwerów w QAM i widoku rozszerzonym.
+- **Status Discorda**: zmiany odnawiają datę i usuwają poprzedni termin wygaśnięcia. Interfejs czeka na potwierdzenie klienta i zgłasza błędy.
+- **Awatary powiadomień**: brakujące lub uszkodzone obrazy zachowują domyślny awatar, także w powiadomieniach Clyde’a.
+- Jeden ZIP dla Linuksa i Windows. Zobacz [Windows](WINDOWS.md), [Linux](OS-NOTES.md) i [historię zmian](../CHANGELOG.md).
+
+Obsługa Windows opiera się na pracy [@SilvertongueRED](https://github.com/SilvertongueRED).
 
 ---
 
@@ -32,6 +33,8 @@ Przejście na natywność rozwiązuje trudne problemy starego podejścia z ukryt
 ---
 
 ## Funkcje
+
+Głos, wiadomości i rozmowy są wspólne dla Linuksa i Windows. Routing dźwięku Linuksa, nakładki w grze i skróty głosowe kontrolera mają wymagania zależne od platformy: zobacz [Windows](WINDOWS.md#linux-only-features) i [Linux](OS-NOTES.md).
 
 - **Jeden Discord na konto Steam (multi-sesja)** — Każdy użytkownik Steam na maszynie ma **własny profil Discorda**: zmień konto Steam, a Steamcord automatycznie przełączy Discorda w kilka sekund (za pierwszym razem pokaże logowanie QR; potem każda sesja jest zapamiętana). Nikt nie trafi na cudzego Discorda.
 - **Logowanie kodem QR** — Zeskanuj kod QR aplikacją Discord na telefonie, aby zalogować się natychmiast. Na telefonie: *Discord → Ustawienia → Skanuj kod QR*, a następnie wyceluj w kod pokazany w panelu. Bez wpisywania hasła na Decku.
@@ -59,7 +62,17 @@ Przejście na natywność rozwiązuje trudne problemy starego podejścia z ukryt
 - **🖥️ Widok rozszerzony (proof of concept)** — Discord na pełnym ekranie, otwierany ikoną obok twojej nazwy: wiadomości prywatne z aktywnością każdej osoby, **znajomi** (aktywność, pisanie do każdego, połączenia, dodawanie po nazwie użytkownika, zaproszenia), **serwery** rozwijane w **członków według ról**, wydarzenia, kanały tekstowe i głosowe z ich **czatem kanału**, wszystkie wydarzenia w jednym miejscu, bieżące połączenie i ustawienia. Czaty otwierają się w widoku; **L1 / R1** cofają i przechodzą dalej, **B** wraca o jeden poziom: wychodzi z czatu albo z listy członków serwera, a potem oddaje panel szybkiego dostępu, który pasek boczny udostępnia też jako przycisk. Ustawienia panelu decydują, co otwiera ikona Steamcord; **Y** na osobie otwiera Profil, Wiadomość, Połączenie oraz akcje znajomych i blokowania. Wyjście z widoku nigdy nie kończy połączenia. Przyciemnienie tła ustawisz w ustawieniach — aż do całkowitego zasłonięcia. *Nadal proof of concept — spodziewaj się błędów, zgłoszenia mile widziane.*
 - **Tryb streamera** — Podczas transmisji (Discord Go Live albo stream lub nagranie [BoneCast](https://github.com/Necrosiak/BoneCast)) powiadomienia są wstrzymywane, żeby nie trafiły do wideo, i pokazywane później. *Zawsze włączony* obejmuje OBS i inne programy do streamowania.
 - **Nazwa wyświetlana** — Panel pokazuje twoją nazwę wyświetlaną z Discorda zamiast loginu, a zmienisz ją w Ustawieniach.
-- 🐧 **Kompatybilność** — aktywnie pracujemy nad wsparciem każdego systemu zdolnego uruchomić Steam w trybie gry / Big Picture (na razie Linux): przenośna detekcja, dołączone zależności Pythona, brak założeń specyficznych dla dystrybucji. Notatki dla dystrybucji: [OS-NOTES.md](OS-NOTES.md).
+- 🐧 **Kompatybilność** — aktywnie pracujemy nad wsparciem każdego systemu zdolnego uruchomić Steam w trybie gry / Big Picture (Linux i Windows, zależnie od funkcji): przenośna detekcja, dołączone zależności Pythona, brak założeń specyficznych dla dystrybucji. Notatki dla dystrybucji: [OS-NOTES.md](OS-NOTES.md).
+
+---
+
+## Ostatnie i ulubione rozmowy
+
+1. **QAM:** Steamcord → zakładka tekstowa → **Conversations**, przy wiadomościach prywatnych lub serwerach.
+2. **Widok rozszerzony:** **Conversations** na pasku bocznym.
+3. **Recent** pokazuje ostatnie rozmowy, a **Favorites** ulubione. Wybierz wiersz, aby otworzyć czat; gwiazdka dodaje lub usuwa ulubioną rozmowę.
+
+Lista zapisuje czaty otwarte i wiadomości pomyślnie wysłane przez Steamcord. Wykorzystuje istniejące przypięcia wiadomości prywatnych; ulubione są na początku. Oddzielna lista wiadomości prywatnych nadal śledzi ostatnią wysłaną/odebraną wiadomość. Historia jest ograniczona i lokalna dla każdego konta Discord: przechowuje identyfikatory kanałów, nie treść wiadomości, i nie synchronizuje się między urządzeniami. Niedostępne kanały są ukrywane. Oba widoki współdzielą listy.
 
 ---
 
@@ -106,11 +119,12 @@ Udostępnianie ekranu działa od razu — wtyczka automatycznie instaluje zależ
 ```bash
 git clone https://github.com/Necrosiak/Steamcord
 cd Steamcord
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run build
-# skopiuj dist/, main.py, defaults/, plugin.json, package.json do ~/homebrew/plugins/Steamcord/
-sudo systemctl restart plugin_loader
+decky plugin build .
 ```
+
+Użyj Node.js 22, pnpm 9 i Decky Plugin CLI (0.0.8 w workflow wydania). Zainstaluj `out/Steamcord.zip` przez instalator deweloperski Decky. Pakiet umieszcza zawartość `defaults/` w katalogu głównym i dołącza `py_modules/`; skopiowanie `defaults/` jako podkatalogu nie jest równoważną instalacją.
 
 ---
 

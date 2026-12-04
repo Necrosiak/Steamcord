@@ -11,15 +11,16 @@ Voice chat, private messages and screen sharing from the Quick Access Menu, with
 > largely rewritten and now follows its own direction — it is not affiliated with or endorsed
 > by that project.
 >
-> The plugin UI is fully translated into 9 languages and follows your SteamOS language automatically.
+> The interface is available in 9 languages and follows the Steam language. Newly added labels may temporarily fall back to English.
 
 ## What's new
 
-- **New: Windows support** — Steamcord now also runs in Steam Big Picture on Windows, with Decky from Playhub or musika08's Decky Loader for Windows. See [Steamcord on Windows](docs/WINDOWS.md). Thanks to [@SilvertongueRED](https://github.com/SilvertongueRED) for their contribution!
-- **Expanded view** — The Steam main menu entry is now named **Steamcord**. It opens the existing expanded Discord view; the Quick Access panel remains available.
-- v1.41.4: Private conversations refresh automatically and follow the latest sent/received message. Pin a conversation with the small pin icon and use the arrows beside pinned chats to change their order. Pins and their order are saved per Discord account and shared between Voice, Text and Big Screen. Controller navigation fixes were tested on Bazzite; feedback from other SteamOS devices is welcome.
-- The experimental in-game POV overlay can render through GStreamer VP8/WebM on SteamOS without WebKitGTK, when the required system plugins are installed. See [issue #70](https://github.com/Necrosiak/Steamcord/issues/70) for testing progress.
-- Notifications from other Decky plugins can use AudioLoader sound packs again; toasts explicitly marked silent stay silent. See [issue #72](https://github.com/Necrosiak/Steamcord/issues/72).
+- **[1.49.0](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.0) — Conversations**: recent chats and favorites, including DMs, groups and server channels, in both the QAM and expanded view.
+- **Discord status**: changes now refresh Discord’s status timestamp and clear any previous expiry. The displayed choice updates after the client confirms it; failures are reported.
+- **Notification avatars**: missing or broken sender images retain the default avatar, including system notices such as Clyde’s.
+- Linux and Windows use the same release ZIP. See [Windows installation and feature limits](docs/WINDOWS.md), [Linux OS notes](docs/OS-NOTES.md) and the [full changelog](CHANGELOG.md).
+
+Windows support builds on the work of [@SilvertongueRED](https://github.com/SilvertongueRED).
 
 ---
 
@@ -32,6 +33,8 @@ Going native fixes the hard problems of the old hidden-browser approach: **your 
 ---
 
 ## Features
+
+Voice, chat and conversations are shared across Linux and Windows. Linux audio routing, in-game overlays and controller voice shortcuts have platform-specific requirements; see [Windows feature limits](docs/WINDOWS.md#linux-only-features) and [Linux OS notes](docs/OS-NOTES.md).
 
 - **One Discord per Steam account (multi-session)** — Every Steam user on the machine gets their **own Discord profile**: switch the Steam account and Steamcord switches Discord automatically within seconds (the first time shows the QR login; after that each session is remembered). Nobody lands in someone else's Discord.
 - **QR code login** — Scan a QR code with the Discord mobile app to log in instantly. On your phone: *Discord → Settings → Scan QR Code*, then aim at the code shown in the panel. No password typing on the Deck.
@@ -64,7 +67,25 @@ Going native fixes the hard problems of the old hidden-browser approach: **your 
 - **Streamer mode** — While you are live (Discord Go Live, or a [BoneCast](https://github.com/Necrosiak/BoneCast) stream or recording), notifications are held so they don't end up in the video, then shown afterwards. *Always on* covers OBS and other streaming software.
 - **Optional navigation settings** — General settings can open web links in the system default browser and swap DMs/Servers. Both options are off by default and shared by the QAM and expanded view.
 - **Display name** — The panel shows your Discord display name instead of your login, and you can change it from Settings.
-- 🐧 **Compatibility** — we actively work to support every OS that can run Steam in Gaming Mode / Big Picture (Linux for now): portable detection, vendored Python deps, no distro-specific assumptions. Per-distro package notes: [docs/OS-NOTES.md](docs/OS-NOTES.md).
+- 🐧 **Compatibility** — we actively work to support every OS that can run Steam in Gaming Mode / Big Picture (Linux and Windows, with platform-specific features): portable detection, vendored Python deps, no distro-specific assumptions. Per-distro package notes: [docs/OS-NOTES.md](docs/OS-NOTES.md).
+
+---
+
+## Recent and favorite conversations
+
+1. **QAM:** open Steamcord → **Text** → **Conversations**. The button is available with either DMs or Servers selected.
+2. **Expanded view:** choose **Conversations** in the sidebar.
+3. Switch between **Recent** and **Favorites**. Select a row to open its chat; use its star to add or remove a favorite.
+
+Recent conversations are recorded when you open a chat or successfully send a message through Steamcord. This is separate from the DM browser, which sorts DMs by the latest sent/received message. Favorites appear first in the recent list, and existing DM pins are reused. Server rows show the server name below the channel name.
+
+History is bounded and stored locally per Discord account. It contains channel IDs, not message contents, and is not synchronized between devices. Channels you can no longer access are omitted. An empty Favorites list needs a starred conversation; an empty Recent list fills as you use chats.
+
+The QAM and expanded view share these lists and actions. The optional DMs/Servers order setting remains unchanged.
+
+### Validation of 1.49.0
+
+The release passed Linux and Windows CI. Status and conversation queries were checked on the BC250 after installing the published ZIP. The shared list was rendered with real Steam controls and test data at narrow and wide sizes. This does not replace a physical-controller walkthrough, an independent account’s presence check, a real Clyde notification or a real Windows session for these new changes. Earlier Windows voice/share tests are described in [the Windows guide](docs/WINDOWS.md).
 
 ---
 
@@ -143,11 +164,12 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=in
 ```bash
 git clone https://github.com/Necrosiak/Steamcord
 cd Steamcord
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run build
-# copy dist/, main.py, defaults/, plugin.json, package.json to ~/homebrew/plugins/Steamcord/
-sudo systemctl restart plugin_loader
+decky plugin build .
 ```
+
+Build with Node.js 22, pnpm 9 and the Decky Plugin CLI (the release workflow uses CLI 0.0.8). Install the generated `out/Steamcord.zip` through Decky’s developer installer. Packaging places the contents of `defaults/` at the plugin root and includes `py_modules/`; copying `defaults/` as a nested folder is not an equivalent installation.
 
 ---
 

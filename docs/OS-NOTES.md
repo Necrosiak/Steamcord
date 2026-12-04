@@ -3,11 +3,19 @@
 Steamcord ships **one build for every Linux distro**. Everything external is
 detected at runtime; when something is missing, the QAM shows the **exact
 install command for the package manager it detected** (pacman / rpm-ostree /
-dnf / zypper / apt). This page sums up the system pieces each feature uses.
+dnf / zypper / apt). This page sums up the system pieces each feature uses. Windows uses the same release ZIP but has different feature availability; see [the Windows guide](WINDOWS.md).
 
 Base requirements: **Steam + [Decky Loader](https://decky.xyz/)**, a systemd
 user session and PipeWire audio — i.e. any modern distro able to run Steam in
 Gaming Mode / Big Picture.
+
+## Shared QAM and expanded-view features
+
+Conversations, recent/favorite lists, Discord status controls and notification-avatar fallback use the common Discord client path rather than distribution-specific audio or overlay services. Open **Conversations** from the QAM's Text tab or the expanded-view sidebar; see the [usage and local-history details](../README.md#recent-and-favorite-conversations).
+
+The 1.49.0 release passed Linux and Windows CI. The published package's status and conversation queries were checked on the BC250, and the shared list was rendered with real Steam controls at narrow and wide widths using test data. That is not proof of a physical-controller walkthrough or of runtime validation on every distribution or Windows.
+
+Unconfigured screen sharing defaults to **720p at 30 FPS**. Saved Steamcord quality settings remain unchanged, and higher settings are still available. Codec capability diagnostics do not prove that the active encoder uses hardware acceleration.
 
 ## Required system tools
 
@@ -40,7 +48,7 @@ not need to configure anything for this.
 
 Resolved automatically, in this order:
 
-1. **Vesktop flatpak already installed** → used as-is (your session is kept);
+1. **Vesktop flatpak already installed** → the installed application is used with Steamcord’s per-Steam-account profile;
 2. **native `vesktop` binary** in `PATH` (e.g. the AUR package on
    Arch/CachyOS) → used directly;
 3. **flatpak available** → Vesktop is installed silently (user-level, from

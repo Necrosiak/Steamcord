@@ -56,6 +56,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@Havok027](https://github.com/Havok027)
 
+- The request for recent and favorite conversations in navigation, including server chats, delivered in both the QAM and expanded view ([#131](https://github.com/Necrosiak/Steamcord/issues/131), v1.49.0).
+
 - The screen randomly dimming as if the game had gone to the background, on a Legion Go S, and the follow-up suggestion of letting people choose which notifications come through while playing — which is what shaped the setting ([#25](https://github.com/Necrosiak/Steamcord/issues/25), setting added in v1.20.0)
 - The request that became clip sending: he was exporting gameplay clips to his phone just to post them to Discord ([#40](https://github.com/Necrosiak/Steamcord/issues/40), added in v1.27.0)
 - The critique of the clip picker once it shipped: a list of file names gives no way to tell one clip from another, so it should be a grid of thumbnails filtered by game, the way a Steam library looks ([#40](https://github.com/Necrosiak/Steamcord/issues/40))
@@ -343,6 +345,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
   ([#104](https://github.com/Necrosiak/Steamcord/issues/104), fixed in v1.46.0)
 
 ### [@numeraltrace](https://github.com/numeraltrace)
+
+- Discord status changes that did not propagate, and broken avatars on Clyde notification toasts ([#129](https://github.com/Necrosiak/Steamcord/issues/129), [#130](https://github.com/Necrosiak/Steamcord/issues/130), addressed in v1.49.0; real-world follow-up remains welcome).
 
 - Fullscreen lifetime, POV restore glitches and microphone recovery after Desktop Mode ([#128](https://github.com/Necrosiak/Steamcord/issues/128), [#126](https://github.com/Necrosiak/Steamcord/issues/126), [#127](https://github.com/Necrosiak/Steamcord/issues/127), v1.48.8)
 

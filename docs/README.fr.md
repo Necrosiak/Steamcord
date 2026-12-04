@@ -11,15 +11,16 @@ Chat vocal, messages privés et partage d'écran depuis le menu d'accès rapide,
 > largement réécrit et suit désormais sa propre direction — il n'est ni affilié, ni approuvé
 > par ce projet.
 >
-> L'interface est entièrement traduite en 9 langues et suit automatiquement la langue de SteamOS.
+> L’interface est disponible en 9 langues et suit la langue de Steam. Les nouveaux libellés peuvent temporairement apparaître en anglais.
 
 ## Nouveautés
 
-- **Nouveau : Windows** — Steamcord fonctionne aussi dans Steam Big Picture sous Windows, avec le Decky de Playhub ou le Decky Loader for Windows de musika08. Voir [Steamcord sous Windows](WINDOWS.md) (en anglais). Merci à [@SilvertongueRED](https://github.com/SilvertongueRED) pour sa contribution !
-- **Vue étendue** — L’entrée du menu principal Steam porte désormais le nom **Steamcord**. Elle ouvre la vue Discord étendue existante ; le panneau d’accès rapide reste disponible.
-- v1.41.4 : Les MP s’actualisent automatiquement et suivent le dernier message envoyé/reçu. Épinglez une conversation avec la petite icône, puis utilisez les flèches des MP épinglés pour changer leur ordre. Les épingles et leur ordre sont sauvegardés par compte Discord et partagés entre Vocal, Textuel et Big Screen. Les corrections de navigation manette ont été testées sur Bazzite ; les retours d’autres appareils SteamOS sont les bienvenus.
-- L’overlay POV expérimental peut afficher la vidéo avec GStreamer VP8/WebM sur SteamOS, sans WebKitGTK, si les modules système requis sont installés. Suivi des tests : [issue #70](https://github.com/Necrosiak/Steamcord/issues/70).
-- Les notifications des autres plugins Decky peuvent de nouveau utiliser les packs de sons AudioLoader ; celles demandées silencieuses restent muettes. Voir [l’issue #72](https://github.com/Necrosiak/Steamcord/issues/72).
+- **[1.49.0](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.0) — Conversations** : retrouve tes MP, groupes et salons de serveur dans les récents et les favoris, depuis le QAM et la vue étendue.
+- **Statut Discord** : les changements renouvellent leur date et annulent une ancienne expiration. Le choix affiché change après confirmation du client ; un échec est signalé.
+- **Avatars des notifications** : une image absente ou cassée garde l’avatar par défaut, notamment pour les notifications système de Clyde.
+- Linux et Windows utilisent le même ZIP. Voir [Windows et ses limites](WINDOWS.md), les [notes Linux](OS-NOTES.md) et le [journal des versions](../CHANGELOG.md).
+
+Le support Windows s’appuie sur le travail de [@SilvertongueRED](https://github.com/SilvertongueRED).
 
 ---
 
@@ -32,6 +33,8 @@ Le passage au natif règle les problèmes difficiles de l'ancienne approche par 
 ---
 
 ## Fonctionnalités
+
+Le vocal, les messages et les conversations sont communs à Linux et Windows. Le routage audio Linux, les overlays en jeu et les raccourcis vocaux manette ont des limites propres à chaque plateforme : voir [Windows](WINDOWS.md#linux-only-features) et les [notes Linux](OS-NOTES.md).
 
 - **Un Discord par compte Steam (multi-sessions)** — Chaque utilisateur Steam de la machine a **son propre profil Discord** : changez de compte Steam et Steamcord bascule de Discord automatiquement en quelques secondes (la première fois affiche le login QR ; ensuite chaque session est mémorisée). Personne ne tombe sur le Discord de quelqu'un d'autre.
 - **Connexion par QR code** — Scanne un QR code avec l'app mobile Discord pour te connecter instantanément. Sur ton téléphone : *Discord → Réglages → Scanner le QR Code*, puis vise le code affiché dans le panneau. Aucun mot de passe à taper sur la Deck.
@@ -62,7 +65,25 @@ Le passage au natif règle les problèmes difficiles de l'ancienne approche par 
 - **🖥️ Vue agrandie (proof of concept)** — Un Discord plein écran, ouvert depuis l'icône à côté de ton pseudo : MP avec l'activité de chaque personne, **amis** (activité, écrire à n'importe qui, appeler, ajouter par pseudo, demandes), **serveurs** qui se déplient en **membres par rôle**, événements, salons texte et salons vocaux avec leur **chat du salon**, tous les événements au même endroit, l'appel en cours et les réglages. Les chats s'ouvrent dans la vue ; **L1 / R1** reculent et avancent, **B** remonte d'un niveau — il sort d'un chat ou des membres d'un serveur, puis rend la main au panneau d'accès rapide, que la barre latérale propose aussi en bouton. Les réglages du panneau choisissent lequel des deux l'icône Steamcord ouvre. **Y** sur une personne ouvre Profil, Message, Appeler et les actions ami / blocage. Quitter la vue ne coupe jamais un appel. L'assombrissement du fond derrière la vue se règle dans les réglages, jusqu'à le masquer complètement. *Encore un proof of concept — des bugs sont attendus, les retours sont bienvenus.*
 - **Mode streamer** — Pendant un live (Go Live Discord, ou stream ou enregistrement [BoneCast](https://github.com/Necrosiak/BoneCast)), les notifications sont retenues pour ne pas apparaître dans la vidéo, puis affichées après. *Toujours actif* couvre OBS et les autres logiciels de stream.
 - **Nom affiché** — Le panneau affiche ton nom d'affichage Discord au lieu de ton identifiant, et tu peux le changer depuis les Réglages.
-- 🐧 **Compatibilité** — nous faisons le nécessaire pour prendre en charge tous les OS capables de faire tourner Steam en mode jeu / Big Picture (Linux pour le moment) : détection portable, dépendances Python embarquées, aucune supposition propre à une distribution. Notes par distribution : [OS-NOTES.md](OS-NOTES.md).
+- 🐧 **Compatibilité** — nous faisons le nécessaire pour prendre en charge tous les OS capables de faire tourner Steam en mode jeu / Big Picture (Linux et Windows, selon les fonctionnalités) : détection portable, dépendances Python embarquées, aucune supposition propre à une distribution. Notes par distribution : [OS-NOTES.md](OS-NOTES.md).
+
+---
+
+## Conversations récentes et favorites
+
+1. **QAM** : ouvre Steamcord → **Textuel** → **Conversations**, avec MP ou Serveurs sélectionné.
+2. **Vue étendue** : choisis **Conversations** dans la barre latérale.
+3. Passe de **Récentes** à **Favorites**. Sélectionne une ligne pour ouvrir le chat et utilise son étoile pour ajouter ou retirer un favori.
+
+Les récents mémorisent les conversations que tu ouvres et celles où tu envoies un message avec succès dans Steamcord. La liste des MP reste distincte : elle suit le dernier message envoyé/reçu. Les favoris apparaissent en premier dans les récents et les épingles MP existantes sont réutilisées. Le nom du serveur figure sous celui du salon.
+
+L’historique est limité et enregistré localement par compte Discord. Il conserve des identifiants de salons, pas le contenu des messages, et ne se synchronise pas entre appareils. Les salons devenus inaccessibles sont masqués. Pour remplir les favoris, utilise une étoile ; pour remplir les récents, ouvre une conversation.
+
+Le QAM et la vue étendue partagent ces listes et ces actions. L’option permettant d’intervertir MP et Serveurs conserve sa valeur et son comportement par défaut.
+
+### Validation de la 1.49.0
+
+Les contrôles CI Linux et Windows sont passés. Les requêtes de statut et de conversations ont été vérifiées sur le BC250 après installation du ZIP publié. La liste commune a été affichée avec les vrais contrôles Steam et des données de test, en format étroit et large. Restent à confirmer pour ces nouveautés : un parcours avec une manette physique, la présence vue depuis un autre compte, une notification réelle de Clyde et une session Windows réelle. Les essais Windows vocaux et de partage antérieurs sont décrits dans le [guide Windows](WINDOWS.md).
 
 ---
 
@@ -109,11 +130,12 @@ Le partage d'écran fonctionne tout seul — le plugin installe automatiquement 
 ```bash
 git clone https://github.com/Necrosiak/Steamcord
 cd Steamcord
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run build
-# copier dist/, main.py, defaults/, plugin.json, package.json vers ~/homebrew/plugins/Steamcord/
-sudo systemctl restart plugin_loader
+decky plugin build .
 ```
+
+Utilise Node.js 22, pnpm 9 et le Decky Plugin CLI (version 0.0.8 dans le workflow de release). Installe le ZIP `out/Steamcord.zip` avec l’installeur développeur de Decky. Le paquet place le contenu de `defaults/` à la racine du plugin et inclut `py_modules/` ; copier `defaults/` comme sous-dossier ne produit pas une installation équivalente.
 
 ---
 

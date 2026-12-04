@@ -11,15 +11,16 @@ Spraakchat, privéberichten en schermdeling vanuit het snelmenu, zonder de spelm
 > grotendeels herschreven en volgt nu zijn eigen richting — het is niet verbonden met of
 > goedgekeurd door dat project.
 >
-> De interface is volledig vertaald in 9 talen en volgt automatisch je SteamOS-taal.
+> De interface is beschikbaar in 9 talen en volgt de Steam-taal. Nieuwe labels kunnen tijdelijk in het Engels verschijnen.
 
 ## Nieuw
 
-- **Nieuw: Windows** — Steamcord werkt nu ook in Steam Big Picture op Windows, met Decky via Playhub of met Decky Loader for Windows van musika08. Zie [Steamcord op Windows](WINDOWS.md) (Engels). Dank aan [@SilvertongueRED](https://github.com/SilvertongueRED) voor de bijdrage!
-- **Uitgebreide weergave** — Het item in het Steam-hoofdmenu heet nu **Steamcord**. Het opent de bestaande uitgebreide Discord-weergave; het sneltoegangspaneel blijft beschikbaar.
-- v1.41.4: Privégesprekken worden automatisch vernieuwd en gesorteerd op het laatste verzonden/ontvangen bericht. Zet gesprekken vast met het kleine pinpictogram en wijzig hun volgorde met de pijlen. Pins en volgorde worden per Discord-account opgeslagen en gedeeld tussen Spraak, Tekst en Big Screen. Controllernavigatie getest op Bazzite; feedback van andere SteamOS-apparaten is welkom.
-- De experimentele POV-overlay kan video op SteamOS tonen via GStreamer VP8/WebM zonder WebKitGTK, als de benodigde systeemonderdelen zijn geïnstalleerd. Teststatus: [issue #70](https://github.com/Necrosiak/Steamcord/issues/70).
-- Meldingen van andere Decky-plug-ins kunnen weer de geluidspakketten van AudioLoader gebruiken; bewust stille meldingen blijven stil. Zie [issue #72](https://github.com/Necrosiak/Steamcord/issues/72).
+- **[1.49.0](https://github.com/Necrosiak/Steamcord/releases/tag/v1.49.0) — Conversations**: recente en favoriete privégesprekken, groepen en serverkanalen in het QAM en de uitgebreide weergave.
+- **Discord-status**: wijzigingen vernieuwen de datum en wissen een eerdere vervaltijd. De interface wacht op bevestiging van de client en meldt fouten.
+- **Meldingsavatars**: bij ontbrekende of kapotte afbeeldingen blijft de standaardavatar staan, ook bij Clyde.
+- Dezelfde ZIP voor Linux en Windows. Zie [Windows](WINDOWS.md), [Linux](OS-NOTES.md) en het [wijzigingsoverzicht](../CHANGELOG.md).
+
+Windows-ondersteuning bouwt voort op het werk van [@SilvertongueRED](https://github.com/SilvertongueRED).
 
 ---
 
@@ -32,6 +33,8 @@ Overstappen op native lost de moeilijke problemen van de oude verborgen-browsera
 ---
 
 ## Functies
+
+Spraak, berichten en gesprekken worden gedeeld tussen Linux en Windows. Linux-audiorouting, in-game-overlays en controllersneltoetsen voor spraak hebben platformspecifieke vereisten: zie [Windows](WINDOWS.md#linux-only-features) en [Linux](OS-NOTES.md).
 
 - **Eén Discord per Steam-account (multi-sessie)** — Elke Steam-gebruiker op de machine krijgt **zijn eigen Discord-profiel**: wissel van Steam-account en Steamcord wisselt binnen enkele seconden automatisch van Discord (de eerste keer verschijnt de QR-login; daarna wordt elke sessie onthouden). Niemand belandt in andermans Discord.
 - **Aanmelden met QR-code** — Scan een QR-code met de Discord-app op je telefoon om direct in te loggen. Op je telefoon: *Discord → Instellingen → QR-code scannen*, richt dan op de code in het paneel. Geen wachtwoord typen op de Deck.
@@ -59,7 +62,17 @@ Overstappen op native lost de moeilijke problemen van de oude verborgen-browsera
 - **🖥️ Uitgebreide weergave (proof of concept)** — Een Discord op volledig scherm, geopend via het pictogram naast je naam: DM's met de activiteit van elke persoon, **vrienden** (activiteit, iedereen berichten, bellen, toevoegen op gebruikersnaam, verzoeken), **servers** die openklappen in **leden per rol**, evenementen, tekst- en spraakkanalen met hun **kanaalchat**, alle evenementen op één plek, het huidige gesprek en de instellingen. Chats openen in de weergave; **L1 / R1** gaan terug en vooruit, **B** gaat één niveau omhoog: uit een chat of de leden van een server, en daarna terug naar het snelmenupaneel, dat de zijbalk ook als knop aanbiedt. In de instellingen van het paneel kies je wat het Steamcord-pictogram opent; **Y** op een persoon opent Profiel, Bericht, Bellen en vriend- en blokkeeracties. De weergave verlaten beëindigt nooit een gesprek. Hoe sterk de achtergrond wordt gedimd, stel je in bij de instellingen — tot hij volledig bedekt is. *Nog een proof of concept — bugs zijn te verwachten, meldingen zijn welkom.*
 - **Streamermodus** — Terwijl je live bent (Discord Go Live, of een [BoneCast](https://github.com/Necrosiak/BoneCast)-stream of -opname) worden meldingen tegengehouden zodat ze niet in de video komen, en daarna getoond. *Altijd aan* dekt OBS en andere streamingsoftware.
 - **Weergavenaam** — Het paneel toont je Discord-weergavenaam in plaats van je login, en je kunt die wijzigen in de Instellingen.
-- 🐧 **Compatibiliteit** — we werken er actief aan om elk OS te ondersteunen dat Steam in gamemodus / Big Picture kan draaien (voorlopig Linux): portable detectie, meegeleverde Python-afhankelijkheden, geen distributiespecifieke aannames. Notities per distributie: [OS-NOTES.md](OS-NOTES.md).
+- 🐧 **Compatibiliteit** — we werken er actief aan om elk OS te ondersteunen dat Steam in gamemodus / Big Picture kan draaien (Linux en Windows, afhankelijk van de functie): portable detectie, meegeleverde Python-afhankelijkheden, geen distributiespecifieke aannames. Notities per distributie: [OS-NOTES.md](OS-NOTES.md).
+
+---
+
+## Recente en favoriete gesprekken
+
+1. **QAM:** Steamcord → teksttabblad → **Conversations**, bij privégesprekken of servers.
+2. **Uitgebreide weergave:** **Conversations** in de zijbalk.
+3. **Recent** toont recente gesprekken en **Favorites** de favorieten. Selecteer een rij om de chat te openen en gebruik de ster om een favoriet toe te voegen of te verwijderen.
+
+De lijst onthoudt chats die je in Steamcord opent en berichten die je daar met succes verstuurt. Bestaande DM-pins worden hergebruikt; favorieten staan bovenaan. De afzonderlijke DM-lijst blijft gesorteerd op het laatste verzonden/ontvangen bericht. De begrensde geschiedenis is lokaal per Discord-account, bevat kanaal-ID’s in plaats van berichten en synchroniseert niet tussen apparaten. Ontoegankelijke kanalen worden verborgen. Beide weergaven delen de lijsten.
 
 ---
 
@@ -106,11 +119,12 @@ Schermdelen werkt meteen — de plugin installeert zijn Python-afhankelijkheid (
 ```bash
 git clone https://github.com/Necrosiak/Steamcord
 cd Steamcord
-pnpm install
+pnpm install --frozen-lockfile
 pnpm run build
-# kopieer dist/, main.py, defaults/, plugin.json, package.json naar ~/homebrew/plugins/Steamcord/
-sudo systemctl restart plugin_loader
+decky plugin build .
 ```
+
+Gebruik Node.js 22, pnpm 9 en de Decky Plugin CLI (0.0.8 in de releaseworkflow). Installeer `out/Steamcord.zip` via Decky’s ontwikkelaarsinstaller. De verpakking plaatst de inhoud van `defaults/` in de pluginroot en neemt `py_modules/` mee; `defaults/` als submap kopiëren is geen gelijkwaardige installatie.
 
 ---
 
