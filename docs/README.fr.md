@@ -1,5 +1,7 @@
 # Steamcord
 
+**1.49.3** — Vesktop privé 1.7.2 sous Windows, état connecté affiché plus tôt, notifications de partage/caméra cliquables et menus placés après « Amis et chat » (repli après le Store). Les positions déjà choisies sont conservées. Sous Windows, désactivez puis réactivez Discord dans Steamcord après la mise à jour pour remplacer une ancienne copie encore en cours. La jonction et la lecture dans un véritable appel restent à confirmer.
+
 **Discord en Mode Jeu Steam** — un plugin [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) pour Steam Deck / Steam Machine / Bazzite / SteamOS et Windows (Big Picture).
 
 Chat vocal, messages privés et partage d'écran depuis le menu d'accès rapide, sans quitter le mode jeu et sans deuxième appareil.

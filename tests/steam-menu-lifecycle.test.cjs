@@ -7,7 +7,7 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const patcherCtx={exports:{},console:{debug(){}}};
 const patcherSource=fs.readFileSync(require.resolve('@decky/ui').replace(/index\.js$/, 'utils/patcher.js'),'utf8');
 vm.runInNewContext(ts.transpileModule(patcherSource,{compilerOptions:{allowJs:true,module:ts.ModuleKind.CommonJS}}).outputText,patcherCtx);
-function setup(ready = true, gamepadFocus = false, layout = "legacy") {
+function setup(ready = true, gamepadFocus = false, layout = "legacy", saved = null) {
   const intervals = new Map(); let seq = 0;
   const item = () => null;
   const items = ['Home', 'Library', 'Store', 'Settings'].map(label => ({type:item, key:label, props:{label, route:'/'+label, onFocus(){}, icon:'old'}}));
@@ -23,7 +23,7 @@ function setup(ready = true, gamepadFocus = false, layout = "legacy") {
     seen.add(value); if(pred(value)) return value;
     for (const child of Object.values(value)) { const found = find(child,pred,seen); if(found) return found; }
   };
-  const context = {window:{}, document:{getElementById:()=>available?{}:null},localStorage:{getItem:()=>null}, console,
+  const context = {window:{}, document:{getElementById:()=>available?{}:null},localStorage:{getItem:()=>saved}, console,
     setInterval:fn=>{intervals.set(++seq,fn);return seq},clearInterval:id=>intervals.delete(id),
     require:name=>name==='react'?{createElement:(type,p)=>({type, key:p.key,props:p})}:{afterPatch:patcherCtx.exports.afterPatch,findInReactTree:find,getReactRoot:()=>node}};
   vm.createContext(context);
@@ -40,10 +40,10 @@ check('three bundles share one patch and sort entries independently of load orde
  const offB=b(entry('bonecast',30));const wrapper=s.parent.type;
  const offS=a(entry('steamcord',10));const offK=c(entry('skullkey',20));
  assert.equal(s.parent.type,wrapper);
- assert.deepEqual(s.labels(),['Home','Library','steamcord','skullkey','bonecast','Store','Settings']);
+ assert.deepEqual(s.labels(),['Home','Library','Store','steamcord','skullkey','bonecast','Settings']);
  assert.deepEqual(s.labels(),s.labels());
- offS();assert.deepEqual(s.labels(),['Home','Library','skullkey','bonecast','Store','Settings']);
- offB();assert.deepEqual(s.labels(),['Home','Library','skullkey','Store','Settings']);
+ offS();assert.deepEqual(s.labels(),['Home','Library','Store','skullkey','bonecast','Settings']);
+ offB();assert.deepEqual(s.labels(),['Home','Library','Store','skullkey','Settings']);
  offK();assert.equal(s.parent.type,s.original);assert.equal(s.element.type,s.inner);
  assert.equal(s.intervals.size,0);
  assert.deepEqual(s.labels(),["Home","Library","Store","Settings"]);
@@ -67,7 +67,7 @@ check('updating the shared owner keeps sibling entries and replaces stale code',
  const s=setup();const old=s.load(compiled.replace('const REVISION = 3;', 'const REVISION = 1;'));
  const offOld=old(entry('steamcord',10));const before=s.parent.type;
  const offNew=s.load()(entry('bonecast',30));assert.notEqual(s.parent.type,before);
- assert.deepEqual(s.labels(),['Home','Library','steamcord','bonecast','Store','Settings']);
+ assert.deepEqual(s.labels(),['Home','Library','Store','steamcord','bonecast','Settings']);
  offOld();assert.equal(s.labels().includes('bonecast'),true);offNew();assert.equal(s.parent.type,s.original);
 });
 check('legacy Steamcord entries are removed without touching unrelated menu items',()=>{
@@ -95,7 +95,7 @@ check('old sibling bundles keep the new owner instead of reinstalling old patche
  const s=setup();const old=s.load(legacy);const oldOff=old(entry('skullkey',20));
  const current=s.load();const off=current(entry('steamcord',10));const owner=s.parent.type;
  const boneOff=old(entry('bonecast',30));assert.equal(s.parent.type,owner);
- assert.deepEqual(s.labels(),['Home','Library','steamcord','skullkey','bonecast','Store','Settings']);
+ assert.deepEqual(s.labels(),['Home','Library','Store','steamcord','skullkey','bonecast','Settings']);
  oldOff();off();boneOff();assert.equal(s.parent.type,s.original);
 });
 
@@ -128,3 +128,19 @@ check('foreign fiber wrappers survive menu disposal and stale render copies are 
  foreign.unpatch();assert.equal(s.parent.type,s.original);
 });
 console.log(checks+' menu lifecycle checks passed');
+
+check('friends route takes precedence over Store regardless of label',()=>{
+ const s=setup();s.items.splice(3,0,{type:s.items[0].type,props:{label:'Amis et chat',route:'/friends',onFocus(){}}});
+ const off=s.load()(entry('steamcord',10));assert.deepEqual(s.labels(),['Home','Library','Store','Amis et chat','steamcord','Settings']);off();
+});
+check('an explicit user position is preserved',()=>{
+ const s=setup(true,false,'legacy','3');const off=s.load()(entry('steamcord',10));assert.deepEqual(s.labels(),['Home','Library','steamcord','Store','Settings']);off();
+});
+
+check('current Steam Friends action and steamweb route are recognized without labels',()=>{
+ const s=setup();s.items[2].props.route='/steamweb';s.items.splice(3,0,{type:s.items[0].type,props:{label:'Freunde und Chat',onGamepadFocus(){},action(){SteamUIStore.SetQAMFriendsChatExpanded(true)}}});
+ const off=s.load()(entry('steamcord',10));assert.deepEqual(s.labels(),['Home','Library','Store','Freunde und Chat','steamcord','Settings']);off();
+});
+check('current Steam Store route is a fallback when Friends action is absent',()=>{
+ const s=setup();s.items[2].props.route='/steamweb';const off=s.load()(entry('bonecast',30));assert.deepEqual(s.labels(),['Home','Library','Store','bonecast','Settings']);off();
+});

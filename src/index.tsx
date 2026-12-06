@@ -62,6 +62,7 @@ import { initKeepAwake, releaseKeepAwake, setKeepAwakeEnabled, setKeepAwakeReaso
 import { DiscordExpandedModal } from "./components/DiscordExpanded";
 import { ChatFullscreenModal } from "./components/ChatFullscreen";
 import { openIncomingCall } from "./components/IncomingCall";
+import { openStreamNotification } from "./components/StreamNotification";
 import { EventsPanel } from "./components/EventsPanel";
 import { openCaptchaSolver } from "./components/CaptchaSolver";
 import { AccountsSection } from "./components/Accounts";
@@ -2483,7 +2484,7 @@ export default definePlugin(() => {
     .catch(() => {});
 
   window.STEAMCORD = {
-    dispatchNotification: (payload: { title: string; body: string; kind?: string; icon?: string; channel_id?: string; channel_name?: string; message_id?: string }) => {
+    dispatchNotification: (payload: { title: string; body: string; kind?: string; user_id?: string; icon?: string; channel_id?: string; channel_name?: string; message_id?: string }) => {
       console.log("Dispatching Steamcord notification: ", payload);
       // #25 — filtrage des notifications pendant qu'un jeu tourne. Il se fait
       // ICI et pas dans le backend : seul le contexte Steam sait qu'un jeu est
@@ -2529,6 +2530,8 @@ export default definePlugin(() => {
           sender: payload.body || "Discord",
           avatar: payload.icon,
           dm: true,
+          onClick: payload.user_id && payload.channel_id
+            ? () => openStreamNotification({ user_id: payload.user_id!, channel_id: payload.channel_id!, kind: payload.kind!, body: payload.body }) : undefined,
         });
       } else if (payload.kind === "plugin") {
         // Notif émise par le plugin lui-même (mise à jour disponible, erreurs) :

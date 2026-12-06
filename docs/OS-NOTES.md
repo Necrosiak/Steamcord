@@ -239,3 +239,13 @@ it suggests is wrong for your distro, that is a bug worth reporting.
 Something missing for your distro?
 [Open an issue](https://github.com/Necrosiak/Steamcord/issues) — reports from
 non-Bazzite systems are exactly what makes this page grow.
+
+## Vesktop, login and notifications (1.49.3)
+
+Windows uses a private, checksum-verified Vesktop 1.7.2. An older copy already running is kept until Discord is restarted: switch Discord off and on in Steamcord after updating, outside a call. Existing Steam-account profiles are preserved. A stalled release download now has connection, read and total time limits. Linux continues to use the installed native/Flatpak package; Steamcord does not replace that package.
+
+Authenticated state is published before optional audio/settings requests complete. Stream and camera notifications recheck that the participant is still publishing, offer an explicit join/watch action, warn when leaving another call, and reject a changed call context.
+
+Validation: backend tests passed on Linux and Windows. The native Vesktop settings component rendered without errors on Linux (installed 1.6.7) and Windows (private 1.7.2). Notification UI flows were exercised inside Steam with a simulated backend, including ended streams and calls changed after confirmation. A real Discord join-and-watch test is still pending.
+
+Menu placement was checked in Steam on the Linux host, including the native Friends & Chat action and Store's `/steamweb` route. The shared menu lifecycle tests cover old sibling bundles and saved user positions.

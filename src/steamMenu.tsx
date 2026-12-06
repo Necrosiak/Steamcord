@@ -6,7 +6,7 @@ import { afterPatch, findInReactTree, getReactRoot } from "@decky/ui";
 type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void };
 type State = { entries: Map<string, Entry>; dispose?: () => void; timer?: any; revision?: number; implementation?: string; status?: string };
 const REVISION = 3;
-const IMPLEMENTATION = "stable-types-v2";
+const IMPLEMENTATION = "stable-types-v4";
 const KEY = "__necroSteamMenuV1";
 const state = (): State => ((window as any)[KEY] ||= { entries: new Map() });
 
@@ -56,11 +56,26 @@ function install(s: State): boolean {
     const template = items.find(isItem);
     if (!template) return false;
     const entries = [...s.entries.values()].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-    let position = 3;
-    try { position = Number(localStorage.getItem("STEAMCORD_MENU_POSITION") || 3); } catch {}
-    if (!Number.isFinite(position) || position < 1 || position > 9) position = 3;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("STEAMCORD_MENU_POSITION"); } catch {}
+    const position = Number(saved);
     const indexes = items.flatMap((e: any, i: number) => isItem(e) ? [i] : []);
-    const index = position === 9 ? indexes[indexes.length - 1] + 1 : (indexes[position - 1] ?? indexes[indexes.length - 1] + 1);
+    const anchor = (route: RegExp) => items.findIndex((e: any) => isItem(e) && route.test(e.props.route));
+    const friendsRoute = anchor(/^\/friends(?:\/|$)/i);
+    // Current Steam renders Friends & Chat as an action, not a route.
+    // Inspect its stable native method name, never a translated label.
+    const friendsAction = items.findIndex((e: any) => e?.props?.label
+      && (e.props.onFocus || e.props.onGamepadFocus)
+      && typeof e.props.action === "function"
+      && /\bSetQAMFriendsChatExpanded\s*\(/.test(String(e.props.action)));
+    const friends = friendsRoute >= 0 ? friendsRoute : friendsAction;
+    const store = anchor(/^\/(?:store|steamweb)(?:\/|$)/i);
+    // Keep an explicit position chosen by the user. New installations follow
+    // Steam's semantic routes, so translated labels do not affect placement.
+    const automatic = friends >= 0 ? friends + 1 : store >= 0 ? store + 1 : indexes[indexes.length - 1] + 1;
+    const index = saved && Number.isInteger(position) && position >= 1 && position <= 9
+      ? position === 9 ? indexes[indexes.length - 1] + 1 : (indexes[position - 1] ?? indexes[indexes.length - 1] + 1)
+      : automatic;
     items.splice(index, 0, ...entries.map(entry => createElement(template.type, {
       key: "necro-menu:" + entry.id, route: entry.route, label: entry.label,
       ...(template.props.onGamepadFocus ? { onGamepadFocus: template.props.onGamepadFocus } : { onFocus: template.props.onFocus }),

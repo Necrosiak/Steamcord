@@ -34,13 +34,13 @@ from decky import logger  # type: ignore
 
 import host
 
-VERSION = "1.6.8"
+VERSION = "1.7.2"
 # Official release assets and the SHA-256 GitHub publishes for them.
 BUILDS = {
-    "x64": ("Vesktop-1.6.8-win.zip",
-            "8ffa8d3778c287551ee0b302b3396acd2fac45931282071048bb881b67c88286"),
-    "arm64": ("Vesktop-1.6.8-arm64-win.zip",
-              "09a29c4872a3f92da056d85a71d91c66b9751e6dc519c734f970d79c12411a5e"),
+    "x64": ("Vesktop-1.7.2-win.zip",
+            "31056427e964074a345a989411564f27481ae3090059e60ee5129b1ec0a996d0"),
+    "arm64": ("Vesktop-1.7.2-arm64-win.zip",
+              "3e6c07b462840cec2da2b17847e3890253c7c879ea4428650113ccc79c4174a5"),
 }
 RELEASE_URL = "https://github.com/Vencord/Vesktop/releases/download/v{version}/{asset}"
 CDP_PORT = host.CDP_PORT  # same debugging port as the Linux unit (#95)
@@ -137,7 +137,7 @@ async def install():
     checks installed() and shows the help text if this keeps failing."""
     if installed():
         return
-    from aiohttp import ClientSession  # type: ignore
+    from aiohttp import ClientSession, ClientTimeout  # type: ignore
 
     asset, expected = BUILDS[_arch()]
     url = RELEASE_URL.format(version=VERSION, asset=asset)
@@ -156,7 +156,9 @@ async def install():
     try:
         logger.info(f"[win-vesktop] downloading {asset}")
         async with ClientSession() as session:
-            async with session.get(url, timeout=None, proxy=proxy) as response:
+            # A silent/stalled GitHub connection must not hold setup forever.
+            timeout = ClientTimeout(total=600, sock_connect=30, sock_read=60)
+            async with session.get(url, timeout=timeout, proxy=proxy) as response:
                 response.raise_for_status()
                 with open(part, "wb") as f:
                     async for chunk in response.content.iter_chunked(1 << 20):

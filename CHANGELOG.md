@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.49.3 — 2026-12-06
+
+- Update the private Windows Vesktop bundle to official 1.7.2, with separate verified release SHA-256 values for x64 and ARM64 (#135). Existing account profiles are preserved. Bound stalled downloads with connection, read and total timeouts. An already-running older copy stays in use until it is restarted; Linux continues to use the installed native/Flatpak version.
+- Publish authenticated Discord state before optional audio/settings requests complete, accept CONNECTION_OPEN as proof that the client loaded, ignore invalid identities and duplicate handshakes, and discard late media responses after logout (#136).
+- Make stream/camera notifications actionable: revalidate the publishing participant, offer Watch or Join and watch, explicitly identify leaving a different call, and reject a changed call or ended stream (#137). Playback opens in the shared QAM call view.
+- Place new default Steam menu entries after Friends & Chat, falling back to Store. Preserve explicit saved positions and shared ownership with sibling plugins (#138).
+
+Validation: backend tests passed on Linux and Windows; native Vesktop settings rendered without React errors on both test hosts. Stream-notification UI flows were tested with a simulated backend. Joining and watching a real Discord call still needs user confirmation. On Windows, switch Discord off and on in Steamcord after updating to activate the new private Vesktop if an older copy is already running.
+
 ## 1.49.2 — 2026-12-05
 
 ### Stream audio

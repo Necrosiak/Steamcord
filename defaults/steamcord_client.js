@@ -2533,6 +2533,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                         mute: vs.mute || vs.selfMute || false,
                                         deaf: vs.deaf || vs.selfDeaf || false,
                                         video: vs.selfVideo || false,
+                                        live: vs.selfStream || false,
                                     }));
                                     break;
                                 }

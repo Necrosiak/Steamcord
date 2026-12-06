@@ -1,8 +1,8 @@
 {
   "name": "steamcord",
-  "version": "1.49.2",
+  "version": "1.49.3",
   "type": "module",
-  "description": "Discord in Steam Gaming Mode \u2014 voice chat, DMs, QR login",
+  "description": "Discord in Steam Gaming Mode — voice chat, DMs, QR login",
   "scripts": {
     "build": "shx rm -rf dist && rollup -c",
     "build_norm": "rollup -c",

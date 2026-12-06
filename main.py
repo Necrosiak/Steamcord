@@ -6288,6 +6288,34 @@ class Plugin:
         return True
 
     @classmethod
+    async def video_notification_target(cls, channel_id, user_id, kind):
+        """Revalidate an old notification against Discord before offering a join."""
+        h = cls.evt_handler
+        if not h.logged_in or not channel_id or not user_id or user_id == h.me.id or kind not in ("stream_start", "camera_start"):
+            return {"available": False}
+        states = await h.api.get_voice_states(channel_id)
+        field = "video" if kind == "camera_start" else "live"
+        available = isinstance(states, list) and any(
+            isinstance(v, dict) and v.get("userId") == user_id and v.get(field)
+            for v in states)
+        return {"available": bool(available), "current_channel": h.vc_channel_id}
+
+    @classmethod
+    async def join_video_notification(cls, channel_id, user_id, kind, expected_channel):
+        target = await cls.video_notification_target(channel_id, user_id, kind)
+        if not target["available"]:
+            return {"status": "ended"}
+        channel = await cls.evt_handler.api.get_channel(channel_id)
+        # Do not silently leave a call joined after the confirmation was opened.
+        if cls.evt_handler.vc_channel_id != expected_channel:
+            return {"status": "changed"}
+        if not isinstance(channel, dict) or channel.get("type") not in (1, 2, 3, 13):
+            return {"status": "ended"}
+        if expected_channel != channel_id:
+            await cls.evt_handler.api.join_vc(channel_id, channel.get("guild_id"))
+        return {"status": "ok"}
+
+    @classmethod
     async def watch_video(cls, user_id):
         # Ask the Discord tab to watch this user's stream, capture its video track
         # and offer it back to us. Correlated by user_id.

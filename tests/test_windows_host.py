@@ -102,6 +102,33 @@ class WindowsHostTest(unittest.TestCase):
             self.assertNotIn("PYTHONHOME", env)
             self.assertEqual(env["VENCORD_USER_DATA_DIR"], str(first / "vesktop"))
 
+    def test_stalled_release_download_is_bounded_and_not_installed(self):
+        captured = {}
+        class Timeout:
+            def __init__(self, **kwargs):
+                captured.update(kwargs)
+        class Response:
+            async def __aenter__(self):
+                raise TimeoutError("stalled response")
+            async def __aexit__(self, *_):
+                return False
+        class Session:
+            async def __aenter__(self):
+                return self
+            async def __aexit__(self, *_):
+                return False
+            def get(self, url, *, timeout, proxy):
+                self.assert_timeout = timeout
+                return Response()
+        aiohttp = types.SimpleNamespace(ClientSession=Session, ClientTimeout=Timeout)
+        proxy = types.SimpleNamespace(load=lambda: {}, is_active=lambda _: False)
+        with patch.object(self.win, "root", return_value=self.root), patch.dict(sys.modules, {
+                "aiohttp": aiohttp, "discord_client": types.SimpleNamespace(netproxy=proxy)}):
+            asyncio.run(self.win.install())
+            self.assertFalse(self.win.installed())
+            self.assertFalse(list(self.root.glob("*.part")))
+        self.assertEqual(captured, {"total": 600, "sock_connect": 30, "sock_read": 60})
+
     def test_steam_account_fallback_selects_most_recent(self):
         config = self.root / "config"
         config.mkdir()

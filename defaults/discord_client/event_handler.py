@@ -262,18 +262,34 @@ class EventHandler:
     async def _logged_in(self, data):
         if not getattr(self, "discord_enabled", True):
             return
+        user_data = data.get("user") if isinstance(data, dict) else None
+        if not isinstance(user_data, dict) or not user_data.get("id"):
+            return
+        # CONNECTION_OPEN itself proves that Discord is loaded. Publish it
+        # before optional audio/settings RPCs, which can wait on a busy client.
+        duplicate = self.logged_in and self.me.id == user_data["id"]
+        self.loaded = True
         self.logged_in = True
         self._qr_scanned = False
         self._captcha_needed = False
         self.remote_auth.stop()
-        user_data = data.get("user") if isinstance(data, dict) else None
-        if not user_data or not user_data.get("id"):
+        if duplicate:
+            self.state_changed_event.set()
             return
-        self.me = User(user_data)
-        s = await self.api.get_media()
-        self.me.is_muted = s["mute"]
-        self.me.is_deafened = s["deaf"]
-        self.me.is_live = s["live"]
+        me = self.me = User(user_data)
+        self.state_changed_event.set()
+        try:
+            s = await self.api.get_media()
+            if self.me is not me or not self.logged_in:
+                return
+            me.is_muted = s["mute"]
+            me.is_deafened = s["deaf"]
+            me.is_live = s["live"]
+            self.state_changed_event.set()
+        except Exception as e:
+            logger.warning(f"Initial media state unavailable: {e!r}")
+        if self.me is not me or not self.logged_in:
+            return
         if self.on_logged_in:
             try:
                 await self.on_logged_in()
@@ -635,7 +651,8 @@ class EventHandler:
         if icon and not icon.startswith("http"):
             icon = f"https://cdn.discordapp.com/avatars/{user.id}/{icon}.png?size=64"
         self.notifications.put_nowait(
-            {"title": "", "body": user.name or "", "kind": kind, "icon": icon})
+            {"title": "", "body": user.name or "", "kind": kind, "icon": icon,
+             "user_id": user.id, "channel_id": self.vc_channel_id})
 
     def reset_stream_state(self):
         """Oublier tous les Go Live connus. À appeler quand la page Discord est

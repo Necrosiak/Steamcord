@@ -1,5 +1,8 @@
 # Steamcord
 
+**1.49.3** — Windows Vesktop 1.7.2, earlier login-state updates, clickable stream/camera notifications and Steam-menu placement after Friends & Chat (Store as fallback). QAM and expanded view share the same controls. Existing menu positions are preserved. See the [validation scope](docs/OS-NOTES.md#vesktop-login-and-notifications-1493).
+
+
 **Discord in Steam Gaming Mode** — a [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) plugin for Steam Deck / Steam Machine / Bazzite / SteamOS and Windows (Big Picture).
 
 Voice chat, private messages and screen sharing from the Quick Access Menu, without leaving Game Mode and without a second device.
