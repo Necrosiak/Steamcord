@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.49.5 — 2026-12-07
+
+### Fixes
+
+- **Fullscreen video closed a few seconds after the stream ended.** Steamcord waited until a stream had been missing for three checks in a row (about 6 s) before treating it as stopped, to ride out the moments when Discord's stream lists are briefly empty. It now stops at once when Discord's voice state confirms it: the person is still in the call but no longer streaming, or has left the call. When that state is unknown (during a reconnection), the wait stays as before ([#128](https://github.com/Necrosiak/Steamcord/issues/128)).
+
+Validation: new tests cover the confirmed and unknown cases; all JavaScript tests and the Python suite (245 tests, 2 skipped) pass. A real Discord stream ending has not been tested yet.
+
 ## 1.49.4 — 2026-12-07
 
 ### Fixes

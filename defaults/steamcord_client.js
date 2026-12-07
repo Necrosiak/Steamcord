@@ -3505,6 +3505,22 @@ window.Vencord.Plugins.plugins.Steamcord = {
                 // n'émet STREAM_START qu'au DÉMARRAGE : un stream lancé avant notre
                 // connexion serait manqué. On diffe l'ensemble des streams actifs et on
                 // émet STREAM_START/STOP synthétiques sur changement (clé = call/guild:…:ownerId).
+                // BEGIN STREAM STOP EVIDENCE
+                // #128 : le débounce de 3 relevés (~6 s) protège des registres
+                // vidés un instant (#5), mais retardait la fermeture du plein
+                // écran quand l'ami coupait VRAIMENT son partage. Les voice states
+                // font foi : propriétaire présent sans selfStream, ou parti d'un
+                // salon dont on voit encore les autres → arrêt immédiat. Store
+                // vide (reconnexion) → inconnu, on garde le débounce.
+                window.__sc_streamStopConfirmed = (key, states) => {
+                    const parts = String(key || "").split(":");
+                    if (parts.length < 3 || !states || typeof states !== "object") return false;
+                    const owner = parts[parts.length - 1];
+                    if (!owner || !Object.keys(states).length) return false;
+                    const st = states[owner];
+                    return st ? !st.selfStream : true;
+                };
+                // END STREAM STOP EVIDENCE
                 let steamcordStreamKeys = new Set();
                 const steamcordStreamMisses = new Map(); // key -> polls consécutifs où le stream manque
                 setInterval(() => {
@@ -3539,7 +3555,13 @@ window.Vencord.Plugins.plugins.Steamcord = {
                         for (const key of steamcordStreamKeys) {
                             if (now.has(key)) continue;
                             const miss = (steamcordStreamMisses.get(key) || 0) + 1;
-                            if (miss >= 3) {
+                            let confirmed = false;
+                            try {
+                                const ch = key.split(":").slice(-2, -1)[0];
+                                confirmed = window.__sc_streamStopConfirmed(key,
+                                    window.__scCompat.store("VoiceStateStore")?.getVoiceStatesForChannel?.(ch));
+                            } catch (_) {}
+                            if (confirmed || miss >= 3) {
                                 steamcordStreamMisses.delete(key);
                                 window.STEAMCORD_WS.send(JSON.stringify({ type: "STREAM_STOP", streamKey: key }));
                             } else {

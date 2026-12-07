@@ -370,6 +370,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
   during a call ([#127](https://github.com/Necrosiak/Steamcord/issues/127), v1.48.7)
 - Stream and camera notifications not opening anything when clicked
   ([#137](https://github.com/Necrosiak/Steamcord/issues/137), v1.49.4)
+- Fullscreen video taking a few seconds to close after a stream ends
+  ([#128](https://github.com/Necrosiak/Steamcord/issues/128), v1.49.5)
 
 ### [@smijaa](https://github.com/smijaa)
 
