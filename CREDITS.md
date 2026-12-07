@@ -368,6 +368,8 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
   [#115](https://github.com/Necrosiak/Steamcord/issues/115), v1.48.1)
 - The microphone picking up the interface sound after a trip to Desktop Mode
   during a call ([#127](https://github.com/Necrosiak/Steamcord/issues/127), v1.48.7)
+- Stream and camera notifications not opening anything when clicked
+  ([#137](https://github.com/Necrosiak/Steamcord/issues/137), v1.49.4)
 
 ### [@smijaa](https://github.com/smijaa)
 

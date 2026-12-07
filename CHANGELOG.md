@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.49.4 — 2026-12-07
+
+### Fixes
+
+- **"Started streaming" and "turned on their camera" notifications were not clickable.** 1.49.3 added the Watch / Join and watch action, but the backend passed the notification to the Steam interface without the publishing user, so the toast was shown without a click action. The user is now passed along, and a test checks it ([#137](https://github.com/Necrosiak/Steamcord/issues/137)).
+
 ## 1.49.3 — 2026-12-06
 
 - Update the private Windows Vesktop bundle to official 1.7.2, with separate verified release SHA-256 values for x64 and ARM64 (#135). Existing account profiles are preserved. Bound stalled downloads with connection, read and total timeouts. An already-running older copy stays in use until it is restarted; Linux continues to use the installed native/Flatpak version.
