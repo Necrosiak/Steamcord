@@ -36,3 +36,25 @@ class StreamNotifications(unittest.IsolatedAsyncioTestCase):
     async def test_camera_is_separate_from_stream(self):
         self.assertFalse((await self.p.video_notification_target('target','other','camera_start'))['available'])
         self.assertFalse((await self.p.video_notification_target('target','other','invalid'))['available'])
+
+
+class NotificationRelay(unittest.IsolatedAsyncioTestCase):
+    """#137: the stream/camera notification must reach the frontend with the
+    publishing user, or the toast is shown without a click action."""
+
+    async def test_video_notification_keeps_user_and_call(self):
+        import json
+        sent = []
+        tab = types.SimpleNamespace(ensure_open=AsyncMock(), evaluate=AsyncMock(side_effect=lambda js: sent.append(js)))
+        async def notifications():
+            yield {"title": "", "body": "Friend", "kind": "stream_start", "icon": "",
+                   "user_id": "1234", "channel_id": "5678"}
+        p = methods({'_notification_dispatcher'}, dumps=json.dumps, logger=types.SimpleNamespace(info=lambda *a: None, warning=lambda *a: None))
+        p.evt_handler = types.SimpleNamespace(yield_notification=notifications)
+        p._load_overlay_settings = lambda: {"voice": {"video_notifications": True}}
+        p.shared_js_tab = tab
+        await p._notification_dispatcher()
+        self.assertEqual(len(sent), 1)
+        payload = json.loads(sent[0][len("window.STEAMCORD.dispatchNotification("):-2])
+        self.assertEqual((payload["user_id"], payload["channel_id"], payload["kind"]), ("1234", "5678", "stream_start"))
+

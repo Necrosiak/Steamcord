@@ -1399,6 +1399,9 @@ class Plugin:
                     "channel_id": notification.get("channel_id", ""),
                     "channel_name": notification.get("channel_name", ""),
                     "message_id": notification.get("message_id", ""),
+                    # #137 : sans l'auteur du partage, le frontend ne pose pas
+                    # d'action de clic sur « a commencé un stream ».
+                    "user_id": notification.get("user_id", ""),
                 }
             )
             # payload (json.dumps ASCII) est une expression JS valide telle quelle.
