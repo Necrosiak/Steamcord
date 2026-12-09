@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Accessibility
+
+- **Messages can now be read with a screen reader.** In the full chat, a message with its own controls (Reply, reactions, links, images) had no stop of its own: the controller went straight to its buttons and the text was never spoken. Each message is now a stop before its controls, read as author, time, reply target, text and attachment count. The Quick Access preview reads the same label. Reply and Add reaction now say whose message they act on ([#132](https://github.com/Necrosiak/Steamcord/issues/132)).
+- **Direct messages say who they are about.** Pin, Unpin, Move up, Move down, Call and Join now include the conversation's name, so moving down the list no longer reads only "Pin, Call, Pin, Call" ([#132](https://github.com/Necrosiak/Steamcord/issues/132)).
+- **Go Live and game audio sharing no longer send the screen reader's speech.** Streams marked as accessibility (such as Linda) and speech-dispatcher (used by Orca) stay on the real output instead of being moved into the stream ([#132](https://github.com/Necrosiak/Steamcord/issues/132)).
+
+Validation: new tests cover the message labels, the named DM controls, the nine languages and the audio routing. On a BC-250, the full chat was walked with the d-pad: each message is announced before its controls, and the layout is unchanged. Not yet tested with a screen reader or on a ROG Ally.
+
 ## 1.49.6 — 2026-12-09
 
 ### Diagnostics

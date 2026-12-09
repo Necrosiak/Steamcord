@@ -82,7 +82,8 @@ function DMRow({ ch }: { ch: DMChannel }) {
           <DmPinButton channel={ch} />
         </Focusable>
         <div style={{ marginTop: px(6) }}>
-          <InlineBtn on={ch.active_call} color={ONLINE} disabled={busy} onClick={onCall}>
+          <InlineBtn on={ch.active_call} color={ONLINE} disabled={busy} onClick={onCall}
+            title={ch.active_call ? t("a11y_dm_join", { name: ch.name }) : t("a11y_dm_call", { name: ch.name })}>
             {busy ? "…" : <><IcPhone /> {ch.active_call ? t("join") : t("call")}</>}
           </InlineBtn>
         </div>

@@ -193,6 +193,31 @@ const CUSTOM_EMOJI_RE = /<(a)?:(\w+):(\d+)>|<(@!?|@&|#)(\d+)>/g;
 // plutôt que l'identifiant brut.
 const MENTION_FALLBACK: Record<string, string> = { "@": "@?", "@!": "@?", "@&": "@?", "#": "#?" };
 
+// #132 : texte d'un message tel qu'un lecteur d'écran doit le dire. Mêmes
+// jetons que renderContent, rendus en texte : `:nom:` pour un emoji serveur,
+// le nom résolu pour une mention.
+export function spokenContent(text: string, mentions?: Record<string, string>): string {
+  return (text || "").replace(CUSTOM_EMOJI_RE, (_all, _a, emoji, _id, kind, id) => {
+    if (emoji) return `:${emoji}:`;
+    const name = mentions?.[id];
+    if (!name) return MENTION_FALLBACK[kind] ?? "";
+    return kind === "#" ? `#${name}` : `@${name}`;
+  });
+}
+
+// #132 : ce qu'annonce l'arrêt d'un message : « Sam, 14:02, réponse à Alex :
+// texte, 2 pièces jointes ».
+export function messageLabel(m: Message): string {
+  const head = [t("a11y_msg", { author: m.author || "?", time: shortTime(m.ts) }).replace(/, $/, "")];
+  if (m.reply_to?.author) head.push(t("a11y_msg_reply", { name: m.reply_to.author }));
+  const n = (m.images?.length ?? 0) + (m.videos?.length ?? 0) + (m.docs?.length ?? 0)
+    || (m.files ?? 0);
+  const text = spokenContent(m.content || "", m.mentions).trim();
+  const tail = [text, n === 1 ? t("a11y_msg_attach_one") : n > 1 ? t("a11y_msg_attach", { count: n }) : ""]
+    .filter(Boolean).join(", ");
+  return tail ? `${head.join(", ")}: ${tail}` : head.join(", ");
+}
+
 export function renderContent(text: string, mentions?: Record<string, string>, myId?: string): Array<string | JSX.Element> {
   const out: Array<string | JSX.Element> = [];
   let last = 0;
@@ -386,6 +411,8 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
       ? { kind: "video" as const, url: videos[0].url, label: videos[0].filename }
       : null;
 
+  const spoken = messageLabel(m);
+
   // Tant qu'on agit sur CE message (édition / choix d'emoji / confirmation de
   // suppression), on signale une interaction en cours : le chat plein écran
   // ne recolle plus en bas, pour ne pas arracher la vue à l'arrivée d'un
@@ -508,7 +535,7 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
     transition: "background .08s ease, box-shadow .08s ease",
   };
 
-  const body = (
+  const head = (
     <>
       {m.reply_to && (
         <div style={{ display: "flex", gap: 4, fontSize: 10, opacity: 0.6, marginBottom: 2 }}>
@@ -548,7 +575,11 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
           ? <div style={{ wordBreak: "break-word", whiteSpace: "pre-wrap", opacity: 0.92 }}>{renderContent(m.content, m.mentions, myId)}</div>
           : (!hasBody && <div style={{ opacity: 0.4, fontStyle: "italic" }}>—</div>)
       )}
+    </>
+  );
 
+  const tail = (
+    <>
       {/* Motif d'échec de la dernière action sur ce message. Reste affiché
           jusqu'à la tentative suivante : c'est la seule trace que l'utilisateur
           (et nous, via une capture) ait de ce qui a été refusé. */}
@@ -658,9 +689,9 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
           {(m.reactions || []).map((r) => (
             <ReactionPill key={r.emoji} r={r} disabled={busy} onClick={() => toggleReaction(r)} />
           ))}
-          <ChipBtn label={t("a11y_add_reaction")} disabled={busy} onClick={() => setPickingEmoji((v) => !v)}>+</ChipBtn>
+          <ChipBtn label={t("a11y_react_to", { name: m.author || "?" })} disabled={busy} onClick={() => setPickingEmoji((v) => !v)}>+</ChipBtn>
           {onReply && !editing && (
-            <ChipBtn disabled={busy} onClick={onReply}>{t("reply")}</ChipBtn>
+            <ChipBtn label={t("a11y_reply_to", { name: m.author || "?" })} disabled={busy} onClick={onReply}>{t("reply")}</ChipBtn>
           )}
           {/* Copier : le clavier Steam colle mais ne copie pas, donc récupérer
               un lien ou un code posté dans un salon était impossible (#47).
@@ -712,13 +743,24 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
     // descendant focusé.
     return (
       <div data-msg-id={m.id} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={rowStyle}>
-        {body}
+        {/* #132 : le message lui-même est un arrêt, AVANT ses puces : sans lui
+            la manette sautait directement sur Répondre / réactions et le
+            lecteur d'écran ne lisait jamais le texte. Aucune action au A ; il
+            ne contient aucun élément interactif (renderContent ne rend que du
+            texte), donc pas de bouton dans un bouton (#20). */}
+        {editing ? head : (
+          <Btn noFocusRing aria-label={spoken} preferredFocus={preferred} style={MSG_HEAD_STYLE}>
+            {head}
+          </Btn>
+        )}
+        {tail}
       </div>
     );
   }
 
   return (
     <Btn noFocusRing
+      aria-label={spoken}
       data-msg-id={m.id}
       preferredFocus={preferred}
       onClick={firstMedia ? () => openMediaLightbox(firstMedia) : undefined}
@@ -728,7 +770,8 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
       onGamepadBlur={() => setFocused(false)}
       style={rowStyle}
     >
-      {body}
+      {head}
+      {tail}
     </Btn>
   );
 }
@@ -750,6 +793,15 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
 // sur le contenu (ce qui était voulu depuis le début) tout en gardant
 // grow/shrink à 0 pour empêcher l'étirement plein-largeur.
 const CHIP_SIZING = { flex: "0 0 auto", width: "auto", minWidth: 0 } as const;
+
+// En-tête d'un message rendu comme arrêt de nav (#132) : aucun habillage de
+// DialogButton, la ligne garde exactement son rendu texte ; le halo reste
+// celui de la ligne entière (focus remonté par bubbling).
+const MSG_HEAD_STYLE = {
+  display: "block", width: "100%", textAlign: "left", margin: 0, padding: 0, minHeight: 0,
+  background: "transparent", boxShadow: "none", border: "none", color: "inherit",
+  fontSize: "inherit", lineHeight: "inherit", fontWeight: "inherit",
+} as const;
 
 function ReactionPill({ r, disabled, onClick }: { r: MsgReaction; disabled?: boolean; onClick: () => void }) {
   const [focused, setFocused] = useState(false);

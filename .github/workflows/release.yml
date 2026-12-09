@@ -42,6 +42,7 @@ jobs:
           python -m unittest discover -s tests -p test_issue102_portrait.py -v
           python -m unittest discover -s tests -p test_pov_selection.py -v
           python -m unittest discover -s tests -p test_golive_gain.py -v
+          python -m unittest discover -s tests -p test_accessibility_audio.py -v
           python -m unittest discover -s tests -p test_overlay_scaling.py -v
 
   release-plugin:
@@ -131,6 +132,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_login_ready.py -v
           python3 -m unittest discover -s tests -p test_stream_notifications.py -v
           node tests/test-accessible-controls.cjs
+          node --test tests/test-message-a11y.cjs
           node tests/test-status-shortcuts.cjs
           node tests/test-notify-avatar.cjs
           node tests/test-notify-isolation.cjs

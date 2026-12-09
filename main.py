@@ -3703,6 +3703,19 @@ class Plugin:
         blob = " ".join(str(v) for v in props.values()).lower()
         return ("vesktop" in blob) or ("discord" in blob) or ("electron" in blob)
 
+    @staticmethod
+    def _is_accessibility_stream(s):
+        """#132 : la voix d'un lecteur d'écran (Linda, Orca via speech-dispatcher…)
+        reste sur la vraie sortie : elle ne doit jamais partir dans un Go Live
+        ni dans le partage du son du jeu."""
+        props = s.get("properties", {}) or {}
+        role = str(props.get("media.role", "")).strip().lower()
+        binary = str(props.get("application.process.binary", "")).strip().lower()
+        app = str(props.get("application.name", "")).strip().lower()
+        return (role == "accessibility"
+                or binary.startswith("speech-dispatcher") or binary.startswith("sd_")
+                or "speech-dispatcher" in app)
+
     @classmethod
     async def _apply_audio_routing(cls):
         from json import loads
@@ -3731,7 +3744,12 @@ class Plugin:
                         # Tout le reste (jeu, système) joue dans le sink jeu — les
                         # nouveaux flux y vont déjà (default sink), ceci rattrape les
                         # apps qui ciblent un sink explicite. Move idempotent.
-                        await cls._pactl("move-sink-input", str(si.get("index")), game_target)
+                        # Sauf le lecteur d'écran (#132) : vraie sortie.
+                        dest = game_target
+                        if cls._is_accessibility_stream(si):
+                            dest = out_target or cls._ga_real_sink
+                        if dest:
+                            await cls._pactl("move-sink-input", str(si.get("index")), dest)
             if cls._ga_active:
                 await cls._ga_sync_game_branch(on_share)
             if in_target:
@@ -4980,12 +4998,21 @@ class Plugin:
         try:
             # Appelé aussi toutes les 4 s pendant un Go Live → ne pas re-déplacer
             # ce qui est déjà en place (pactl rend `sink` en INDEX, pas en nom).
-            target_idx = None
+            # #132 : le lecteur d'écran reste sur la vraie sortie, jamais dans
+            # le stream (ni dans steamcord_game, qui part aussi vers Discord).
+            real = cls._golive_bridge_real_sink or cls._ga_real_sink
+            target_idx = real_idx = None
             for sk in loads(await cls._pactl("list", "sinks", want_json=True) or "[]"):
                 if sk.get("name") == target:
                     target_idx = str(sk.get("index"))
+                if real and sk.get("name") == real:
+                    real_idx = str(sk.get("index"))
             for si in loads(await cls._pactl("list", "sink-inputs", want_json=True) or "[]"):
                 if cls._is_vesktop_stream(si) or str(si.get("owner_module", "")) in own:
+                    continue
+                if cls._is_accessibility_stream(si):
+                    if real and str(si.get("sink")) != real_idx:
+                        await cls._pactl("move-sink-input", str(si.get("index")), real)
                     continue
                 if target_idx is not None and str(si.get("sink")) == target_idx:
                     continue
@@ -6154,7 +6181,7 @@ class Plugin:
                     if str(si.get("owner_module", "")) in own:
                         continue
                     dest = real
-                    if share and not cls._is_vesktop_stream(si):
+                    if share and not cls._is_vesktop_stream(si) and not cls._is_accessibility_stream(si):
                         dest = "steamcord_share_sink"
                     await cls._pactl("move-sink-input", str(si.get("index")), dest)
             # Restaurer la source par défaut (le micro virtuel va être déchargé).
