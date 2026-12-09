@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.49.7 — 2026-12-09
 
 ### Accessibility
 

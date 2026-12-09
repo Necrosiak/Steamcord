@@ -385,3 +385,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@fihn14](https://github.com/fihn14)
 
 - Incoming stream audio requiring a trip to Desktop Mode to unmute, exposing the missing stream-specific mute control ([#134](https://github.com/Necrosiak/Steamcord/issues/134), addressed in v1.49.2; real-stream confirmation pending).
+
+### [@izzyjade06](https://github.com/izzyjade06)
+
+- Screen reader testing on a ROG Ally with Linda, and the detailed reports on unnamed buttons, unreadable messages, unnamed DM controls and screen reader speech in Go Live ([#132](https://github.com/Necrosiak/Steamcord/issues/132), v1.49.1, v1.49.7)
