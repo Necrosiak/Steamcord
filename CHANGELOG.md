@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.49.8 — 2026-12-09
+
+### Accessibility
+
+- **Up and down now go from message to message in the full chat; right goes to the message's controls.** Before, a message's controls (reactions, Reply, Copy…) came next in the up/down order, so reading a conversation meant stepping through every button. Now up and down always land on the next message itself, read as before; right enters that message's images, reactions and buttons, starting with the first one, and left comes back to the message ([#132](https://github.com/Necrosiak/Steamcord/issues/132)).
+
+Validation: a test checks the new layout of a message; tests, type check and build pass. On a BC-250, the full chat was walked with the d-pad, including a message with an image and a reaction: up and down move between messages, right and left move between a message and its controls, and the layout is unchanged.
+
 ## 1.49.7 — 2026-12-09
 
 ### Accessibility

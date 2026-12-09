@@ -388,4 +388,4 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@izzyjade06](https://github.com/izzyjade06)
 
-- Screen reader testing on a ROG Ally with Linda, and the detailed reports on unnamed buttons, unreadable messages, unnamed DM controls and screen reader speech in Go Live ([#132](https://github.com/Necrosiak/Steamcord/issues/132), v1.49.1, v1.49.7)
+- Screen reader testing on a ROG Ally with Linda, and the detailed reports on unnamed buttons, unreadable messages, unnamed DM controls and screen reader speech in Go Live, and the idea of separate directions for messages and their controls ([#132](https://github.com/Necrosiak/Steamcord/issues/132), v1.49.1, v1.49.7, v1.49.8)

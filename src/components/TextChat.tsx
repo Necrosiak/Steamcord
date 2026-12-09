@@ -685,7 +685,8 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
       {/* Réactions existantes (clic = ajouter/retirer la sienne) + bouton "+"
           pour en ajouter une nouvelle parmi un petit set d'émojis courants. */}
       {channelId && (
-        <Focusable flow-children="row" style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4, alignItems: "center" }}>
+        <Focusable flow-children="row" {...({ resetNavOnEntry: true } as any)}
+          style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4, alignItems: "center" }}>
           {(m.reactions || []).map((r) => (
             <ReactionPill key={r.emoji} r={r} disabled={busy} onClick={() => toggleReaction(r)} />
           ))}
@@ -741,8 +742,19 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
     // focus d'un enfant (lien/image/réaction) car React fait remonter
     // onFocus/onBlur par bubbling (focusin/focusout) depuis n'importe quel
     // descendant focusé.
+    // #132 (suite) : la ligne est un conteneur « row » avec deux enfants,
+    // l'en-tête et le groupe de puces. Droite/gauche passent de l'un à
+    // l'autre ; haut/bas ne sont pas gérés par la ligne et remontent à la
+    // liste, donc vont au message voisin, en entrant par son en-tête (FIRST).
+    // Avant, les puces suivaient l'en-tête dans l'ordre haut/bas.
+    // resetNavOnEntry (prop du Focusable de Steam, absente des types DFL) :
+    // sans elle, revenir sur un message rend le focus à la dernière puce
+    // utilisée au lieu de l'en-tête (mesuré au d-pad sur la BC-250).
     return (
-      <div data-msg-id={m.id} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={rowStyle}>
+      <Focusable data-msg-id={m.id} flow-children="row"
+        navEntryPreferPosition={NavEntryPositionPreferences.FIRST}
+        {...({ resetNavOnEntry: true } as any)}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={rowStyle}>
         {/* #132 : le message lui-même est un arrêt, AVANT ses puces : sans lui
             la manette sautait directement sur Répondre / réactions et le
             lecteur d'écran ne lisait jamais le texte. Aucune action au A ; il
@@ -753,8 +765,12 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
             {head}
           </Btn>
         )}
-        {tail}
-      </div>
+        <Focusable flow-children="column"
+          navEntryPreferPosition={NavEntryPositionPreferences.FIRST}
+          {...({ resetNavOnEntry: true } as any)}>
+          {tail}
+        </Focusable>
+      </Focusable>
     );
   }
 

@@ -41,9 +41,19 @@ test('unresolved mentions never read out raw ids', () => {
 test('messages with controls get their own labelled stop before the controls', () => {
   const src = fs.readFileSync('src/components/TextChat.tsx', 'utf8');
   assert.match(src, /<Btn noFocusRing aria-label=\{spoken\} preferredFocus=\{preferred\} style=\{MSG_HEAD_STYLE\}>/);
-  assert.ok(src.indexOf('style={MSG_HEAD_STYLE}>') < src.indexOf('        {tail}\n      </div>'));
+  assert.ok(src.indexOf('style={MSG_HEAD_STYLE}>') < src.indexOf('          {tail}\n        </Focusable>\n      </Focusable>'));
   assert.match(src, /label=\{t\("a11y_reply_to", \{ name: m.author \|\| "\?" \}\)\}/);
   assert.match(src, /label=\{t\("a11y_react_to", \{ name: m.author \|\| "\?" \}\)\}/);
+});
+
+test('right goes to a message controls, up and down go message to message', () => {
+  const src = fs.readFileSync('src/components/TextChat.tsx', 'utf8');
+  const row = src.indexOf('<Focusable data-msg-id={m.id} flow-children="row"');
+  assert.ok(row > 0);
+  assert.ok(src.indexOf('navEntryPreferPosition={NavEntryPositionPreferences.FIRST}', row) > row);
+  const head = src.indexOf('style={MSG_HEAD_STYLE}>', row);
+  const group = src.indexOf('<Focusable flow-children="column"\n', row);
+  assert.ok(head > row && group > head);
 });
 
 test('DM controls carry the conversation name', () => {
