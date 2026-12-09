@@ -380,7 +380,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@shxv0](https://github.com/shxv0)
 
-- Game performance while sharing the screen ([#125](https://github.com/Necrosiak/Steamcord/issues/125), v1.48.8)
+- Game performance while sharing the screen ([#125](https://github.com/Necrosiak/Steamcord/issues/125), v1.48.8, v1.49.6)
 
 ### [@fihn14](https://github.com/fihn14)
 

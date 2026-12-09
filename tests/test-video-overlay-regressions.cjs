@@ -43,6 +43,24 @@ test('video diagnostics never return participant/device IDs, SDP or network addr
   assert.ok(!JSON.stringify(report).includes('secret'));
 });
 
+test('relay diagnostics expose measured encoder cost, not just advertised capabilities', async () => {
+  const pc = {connectionState:'connected', getStats:async()=>new Map([
+    ['out', {type:'outbound-rtp',kind:'video',framesEncoded:300,totalEncodeTime:4.5,
+      totalPacketSendDelay:0.2,powerEfficientEncoder:false,framesPerSecond:Infinity,
+      encoderImplementation:'private implementation',remoteId:'secret'}],
+  ])};
+  const diagnose = helper('__sc_videoDiagnostics', '\n        // A second encode', {
+    window:{STEAMCORD_VIDEO:{user:{pc}}},setTimeout,clearTimeout,
+  });
+  const stats=(await diagnose()).relays[0].stats[0];
+  assert.equal(stats.totalEncodeTime,4.5);
+  assert.equal(stats.totalPacketSendDelay,0.2);
+  assert.equal(stats.powerEfficientEncoder,false);
+  assert.equal(stats.framesPerSecond,undefined);
+  assert.equal(stats.encoderImplementation,undefined);
+  assert.equal(stats.remoteId,undefined);
+});
+
 test('WebKit overlay renders centered roster, self badges and escaped names', async () => {
   const html = fs.readFileSync(path.join(__dirname, '../defaults/game_overlay/voice.html'), 'utf8');
   const roster = {style:{setProperty(){}},className:'',innerHTML:''};

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.49.6 — 2026-12-09
+
+### Diagnostics
+
+- **More detail on screen-share cost in the video diagnostics.** The diagnostics now also record how long the local video relay spends encoding and sending each frame, and whether Chromium reports a power-efficient (hardware) encoder. Invalid values are dropped. This helps tell CPU encoding cost from network congestion when sharing the screen lowers game performance ([#125](https://github.com/Necrosiak/Steamcord/issues/125)). Nothing changes in how the stream is encoded, and these figures describe the local relay only, not Discord's own Go Live encoder.
+
+Validation: a new test checks the added fields; all JavaScript tests (132) pass.
+
 ## 1.49.5 — 2026-12-07
 
 ### Fixes

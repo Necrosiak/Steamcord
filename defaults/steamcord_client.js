@@ -1010,8 +1010,14 @@ window.Vencord.Plugins.plugins.Steamcord = {
                         report.forEach(st => {
                             if (st.type !== "outbound-rtp" || (st.kind || st.mediaType) !== "video") return;
                             const data = {};
-                            for (const key of ["frameWidth", "frameHeight", "framesPerSecond", "framesEncoded", "bytesSent", "qualityLimitationReason"])
-                                if (typeof st[key] === "number" || key === "qualityLimitationReason" && ["none", "cpu", "bandwidth", "other"].includes(st[key])) data[key] = st[key];
+                            // Cumulative encode/send times help distinguish CPU
+                            // cost from congestion. These are LOCAL relay stats,
+                            // not proof of Discord's upstream Go Live encoder.
+                            for (const key of ["frameWidth", "frameHeight", "framesPerSecond", "framesEncoded", "bytesSent",
+                                "totalEncodeTime", "totalPacketSendDelay", "qualityLimitationReason"])
+                                if (Number.isFinite(st[key]) || key === "qualityLimitationReason" && ["none", "cpu", "bandwidth", "other"].includes(st[key])) data[key] = st[key];
+                            if (typeof st.powerEfficientEncoder === "boolean")
+                                data.powerEfficientEncoder = st.powerEfficientEncoder;
                             stats.push(data);
                         });
                     } catch (_) {} finally { clearTimeout(timer); }
