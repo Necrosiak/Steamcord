@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.49.9 — 2026-12-10
+
+### Fixes
+
+- **The Discord play timer no longer counts the time the device spent asleep.** Putting the Steam Deck to sleep in the middle of a game left the "playing for" timer running, so after waking up Discord showed hours of play that never happened. Steamcord now measures how long the system was suspended and moves the start of the activity forward by that amount: the timer resumes where it was when the device went to sleep. This also covers games found through a launcher such as Heroic ([#140](https://github.com/Necrosiak/Steamcord/issues/140)).
+
+Validation: new tests cover the sleep offset on the plugin side (sleep before the game, small clock differences, a new game) and on the client side (Steam game, game found through a launcher, new game); all tests, type check and build pass. Not yet tested through a real sleep on a Steam Deck.
+
 ## 1.49.8 — 2026-12-09
 
 ### Accessibility
