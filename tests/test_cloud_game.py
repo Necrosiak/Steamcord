@@ -131,8 +131,9 @@ class CloudGameTests(unittest.TestCase):
 
 class CloudRpcTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.p = methods({'_rpc_payload'}, _desktop_session=lambda:False, _running_executables=lambda:['game.exe'])
+        self.p = methods({'_rpc_payload','_rpc_paused'}, _suspended_ms=lambda:0, _desktop_session=lambda:False, _running_executables=lambda:['game.exe'])
         self.p._rpc_game, self.p._rpc_since = 'GeForce NOW', 123
+        self.p._rpc_slept0, self.p._rpc_paused_ms = 0, 0
         self.p._rpc_pref=Mock(return_value=True)
         self.p._rpc_detect_pref=Mock(return_value=True)
         self.p._rpc_override_pref=Mock(return_value='')

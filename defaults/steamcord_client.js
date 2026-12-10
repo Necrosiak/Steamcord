@@ -2230,9 +2230,19 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                         // lancé DEPUIS un lanceur (Steam ne nous en dit rien, #41).
                                         // On ne redispatche que si le résultat a VRAIMENT changé,
                                         // sinon on enverrait la même activité toutes les 20 s.
-                                        const sig = data.game ? appId + "|" + rpcName : "";
+                                        // #140 : paused_ms = temps de veille cumulé depuis le début
+                                        // du jeu. Il fait partie de la signature : au réveil, l'activité
+                                        // est renvoyée avec une date de début décalée d'autant, et le
+                                        // chrono reprend là où il était avant la veille.
+                                        const paused = Number(data.paused_ms) || 0;
+                                        const same = data.game ? appId + "|" + rpcName : "";
+                                        const sig = same + "|" + paused;
                                         if (sig === window.__sc_lastRpcSig) return;
+                                        const sameGame = same !== "" && same === window.__sc_lastRpcGame;
+                                        const pausedDelta = sameGame ? paused - (window.__sc_rpcPaused || 0) : 0;
                                         window.__sc_lastRpcSig = sig;   // passé ici = la signature A changé
+                                        window.__sc_lastRpcGame = same;
+                                        window.__sc_rpcPaused = paused;
                                         // #41 : `started_at` du backend suit le titre STEAM, qui reste
                                         // « Heroic » du début à la fin. Le compteur ne repartait donc
                                         // jamais : en fermant son jeu, @imrprogamer voyait Heroic
@@ -2241,7 +2251,11 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                         // changement de signature qui fait foi. Sinon on garde la date
                                         // du backend, qui elle survit à une reconnexion du client.
                                         const substituted = rpcName !== data.game;
-                                        if (substituted) window.__sc_rpcStartedAt = Date.now();
+                                        if (substituted) {
+                                            window.__sc_rpcStartedAt = sameGame && window.__sc_rpcStartedAt
+                                                ? window.__sc_rpcStartedAt + pausedDelta
+                                                : Date.now();
+                                        }
                                         const startAt = substituted
                                             ? (window.__sc_rpcStartedAt || Date.now())
                                             : data.started_at;

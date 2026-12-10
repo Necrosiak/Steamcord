@@ -361,6 +361,17 @@ async def watchdog(tab: Tab):
             await sleep(1)
 
 
+def _suspended_ms():
+    """Temps total passé en veille depuis le démarrage, en ms (#140).
+    CLOCK_BOOTTIME compte la veille, CLOCK_MONOTONIC non : leur écart ne
+    grandit que pendant une mise en veille. 0 là où BOOTTIME n'existe pas."""
+    try:
+        return int((time.clock_gettime(time.CLOCK_BOOTTIME)
+                    - time.clock_gettime(time.CLOCK_MONOTONIC)) * 1000)
+    except (AttributeError, OSError):
+        return 0
+
+
 def _running_executables(cap=400):
     """Exécutables en cours, du plus récemment démarré au plus ancien (#41).
 
@@ -2071,6 +2082,11 @@ class Plugin:
     # chaque reconnexion.
     _rpc_game = None
     _rpc_since = None
+    # #140 : temps passé en veille depuis le début du jeu. La date de début
+    # envoyée à Discord avance d'autant, pour que le chrono reprenne là où il
+    # était à la mise en veille au lieu de compter la nuit entière.
+    _rpc_slept0 = 0
+    _rpc_paused_ms = 0
     # Préférence « afficher le jeu en cours sur Discord » (QAM → Config).
     # Persistée en JSON comme steamcord-input.json ; None = pas encore chargée.
     _RPC_CFG = host.settings_file("steamcord-rpc.json")
@@ -2304,9 +2320,22 @@ class Plugin:
             detect, override = cls._rpc_detect_pref(), cls._rpc_override_pref()
             report = {"game": None, "reason": "not_gfn", "source": None}
         cls._rpc_cloud_status = report
-        return {"type": "$rpc", "game": game, "started_at": cls._rpc_since if game else None,
+        paused = cls._rpc_paused() if game else 0
+        return {"type": "$rpc", "game": game,
+                "started_at": cls._rpc_since + paused if game and cls._rpc_since else None,
+                "paused_ms": paused,
                 "procs": _running_executables() if game and detect and not override and not is_geforce_launcher(game) else [],
                 "detect": detect, "override": override, "cloud_game": report.get("game")}
+
+    @classmethod
+    def _rpc_paused(cls):
+        """#140 : temps de veille cumulé depuis le début du jeu, en ms.
+        Ne bouge que par paliers d'au moins 2 s, pour que les envois
+        périodiques ne redispatchent pas l'activité sur un simple arrondi."""
+        slept = max(0, _suspended_ms() - (cls._rpc_slept0 or 0))
+        if slept - (cls._rpc_paused_ms or 0) >= 2000:
+            cls._rpc_paused_ms = slept
+        return cls._rpc_paused_ms or 0
 
     @classmethod
     async def set_rpc(cls, game):
@@ -2315,6 +2344,8 @@ class Plugin:
             from time import time as _now
             cls._rpc_game = game
             cls._rpc_since = int(_now() * 1000) if game else None
+            cls._rpc_slept0 = _suspended_ms()
+            cls._rpc_paused_ms = 0
         if not cls._rpc_pref():
             return
         # #41 : on joint les exécutables vivants pour que le client puisse
