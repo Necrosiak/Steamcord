@@ -346,6 +346,9 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- Streams still playing in Game Mode without being watched
+  ([#143](https://github.com/Necrosiak/Steamcord/issues/143), addressed in v1.49.11)
+
 - Steamcord staying on "Initializing" after a restart, with the log that showed
   the lost minute ([#136](https://github.com/Necrosiak/Steamcord/issues/136), v1.49.3 and v1.49.10)
 

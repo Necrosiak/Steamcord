@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.49.11 — 2026-12-14
+
+### Fixes
+
+- **Streams nobody is watching kept playing in Game Mode.** Steamcord asked Discord only once to close a stream you aren't watching, so if Discord ignored the request or opened the stream again, its sound went on. Steamcord now checks what Discord is really receiving and asks again, after 3 seconds and then less and less often, until the stream stops. Streams you watch or keep in the POV overlay, and your own screen share, are never closed ([#143](https://github.com/Necrosiak/Steamcord/issues/143)).
+
+Validation: four new tests cover the repeated requests, stopping them once you watch the stream, the check of what Discord receives, and your own screen share. All Python and JavaScript tests, type check and build pass. It loads on a BC-250 in Game Mode. The cause was found by reading the code and is not confirmed yet: this has not been tested in a real call. If it still happens, the log now has a line that will help.
+
 ## 1.49.10 — 2026-12-14
 
 ### Fixes
