@@ -619,6 +619,42 @@ def _pick_wayland(session_env, runtime_dir, gamescope):
         return "wayland-0"
 
 
+# Lancements de suite où Vesktop s'est arrêté avant d'ouvrir son port.
+_early_exits = 0
+
+
+async def _wait_for_port(timeout=60):
+    """Attend le port CDP après un lancement ; False s'il faut relancer.
+
+    #136 : Vesktop sort tout de suite (code 1) quand l'écran n'est pas encore
+    prêt — démarrage, passage mode Jeu ↔ bureau. On attendait quand même les
+    60 s, donc « Initialisation… » pendant une minute pour rien. On rend la main
+    dès qu'il n'y a plus ni unité ni processus : l'appelant relance avec un
+    environnement relu. La patience double à chaque échec de suite (3, 6, 12 s…)
+    pour ne pas marteler une machine où Vesktop ne démarre jamais."""
+    global _early_exits
+    patience = min(timeout, 3 * 2 ** min(_early_exits, 5))
+    gone = 0
+    for i in range(timeout):
+        if await is_up():
+            logger.info(f"[launchdiag] Vesktop CDP {host.CDP_PORT} up after ~{i}s")
+            _early_exits = 0
+            return True
+        # Deux relevés de suite : systemd-run peut ne pas avoir encore créé l'unité.
+        gone = 0 if (await _unit_active(VESKTOP_UNIT) or await _running()) else gone + 1
+        if gone >= 2 and i + 1 >= patience:
+            _early_exits += 1
+            logger.warning(f"[launchdiag] Vesktop exited before opening CDP {host.CDP_PORT} "
+                           f"(after ~{i + 1}s) — launching it again")
+            return False
+        await sleep(1)
+    logger.warning(
+        f"[launchdiag] Vesktop launched but CDP {host.CDP_PORT} never opened after {timeout}s "
+        "(Electron likely got no usable display) — QAM will stay on 'Initializing'"
+    )
+    return False
+
+
 async def launch():
     # Always derive from our real uid — never trust inherited XDG_RUNTIME_DIR/DBUS,
     # which point at root's bus when spawned by the system service (see _user_env).
@@ -863,15 +899,8 @@ async def launch():
         *extra_flags,
         stdout=DEVNULL, stderr=DEVNULL, env=env,
     )
-    for i in range(60):
-        if await is_up():
-            logger.info(f"[launchdiag] Vesktop CDP {host.CDP_PORT} up after ~{i}s")
-            return True
-        await sleep(1)
-    logger.warning(
-        f"[launchdiag] Vesktop launched but CDP {host.CDP_PORT} never opened after 60s "
-        "(Electron likely got no usable display) — QAM will stay on 'Initializing'"
-    )
+    if await _wait_for_port():
+        return True
     for line in await _unit_journal_tail(VESKTOP_UNIT):
         logger.warning(f"[launchdiag] vesktop: {line[:300]}")
     return False

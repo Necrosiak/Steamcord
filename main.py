@@ -252,8 +252,12 @@ _REHANDSHAKE_JS = """
 # navigation en cours → page sans STEAMCORD_WS pour toujours, QAM figé sur
 # « Initialisation… ». STEAMCORD_IS_VESKTOP est posé en tête du script injecté :
 # son absence = document jamais injecté (pas de risque de double exécution).
+# #136 : réseau pas encore prêt au démarrage → Chromium affiche SA page d'erreur.
+# Notre script y tourne aussi (mesuré), donc elle passait pour Discord et n'était
+# jamais rechargée : « Initialisation… » jusqu'à une relance à la main.
 _CLIENT_MISSING_JS = """
-(() => (document.readyState === "complete" && !window.STEAMCORD_IS_VESKTOP) ? "missing" : "ok")()
+(() => location.protocol === "chrome-error:" ? "offline"
+  : (document.readyState === "complete" && !window.STEAMCORD_IS_VESKTOP) ? "missing" : "ok")()
 """
 
 
@@ -264,6 +268,7 @@ async def _ensure_handshake(tab: Tab):
     # (never "loaded" until the user scans) doesn't loop forever.
     reloads = 0
     tries = 30
+    offline = 0
     while tries > 0:
         if not discord_runtime.enabled or Plugin.discord_tab is not tab:
             return
@@ -273,6 +278,19 @@ async def _ensure_handshake(tab: Tab):
         try:
             res = await tab.evaluate(_CLIENT_MISSING_JS, wait=True)
             val = (((res or {}).get("result") or {}).get("result") or {}).get("value")
+            if val == "offline":
+                # Sans limite : le réseau peut revenir bien plus tard (Wi-Fi, VPN).
+                if not offline:
+                    logger.warning("[launchdiag] Discord injoignable (page d'erreur réseau) → "
+                                   "rechargement jusqu'au retour du réseau")
+                offline += 1
+                tries = 30
+                await tab._send_devtools_cmd({"method": "Page.reload", "params": {}}, False)
+                await sleep(min(30, 3 * offline))
+                continue
+            if offline:
+                logger.info(f"[launchdiag] Discord de nouveau joignable après {offline} rechargement(s)")
+                offline = 0
             if val == "missing" and reloads < 2:
                 reloads += 1
                 tries = 30

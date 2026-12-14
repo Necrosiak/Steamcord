@@ -115,6 +115,7 @@ jobs:
           node --test tests/test-cloud-rpc.cjs
           python3 -m unittest discover -s tests -p test_dbus_next_py315.py -v
           python3 -m unittest discover -s tests -p test_steam_display_env.py -v
+          python3 -m unittest discover -s tests -p test_startup_recovery.py -v
           python3 -m unittest discover -s tests -p test_issue102_portrait.py -v
           python3 -m unittest discover -s tests -p test_pov_selection.py -v
           python3 -m unittest discover -s tests -p test_pov_receiver_lifecycle.py -v
