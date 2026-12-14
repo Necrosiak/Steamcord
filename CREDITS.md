@@ -346,6 +346,9 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- Steamcord staying on "Initializing" after a restart, with the log that showed
+  the lost minute ([#136](https://github.com/Necrosiak/Steamcord/issues/136), v1.49.3 and v1.49.10)
+
 - The external POV overlay covering Steam/QAM menus outside games ([#133](https://github.com/Necrosiak/Steamcord/issues/133), addressed in v1.49.2).
 
 - Discord status changes that did not propagate, and broken avatars on Clyde notification toasts ([#129](https://github.com/Necrosiak/Steamcord/issues/129), [#130](https://github.com/Necrosiak/Steamcord/issues/130), addressed in v1.49.0; real-world follow-up remains welcome).

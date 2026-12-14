@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.49.10 — 2026-12-14
+
+### Fixes
+
+- **"Initializing" for a minute after a restart or after switching between Game Mode and Desktop Mode.** Discord quits right away when the screen isn't ready yet, but Steamcord still waited a full 60 seconds before starting it again. It now notices and starts it again after about 3 seconds, waiting longer only if it keeps failing ([#136](https://github.com/Necrosiak/Steamcord/issues/136)).
+- **"Initializing" forever when the network comes up late.** If Discord's page couldn't load at startup, Steamcord took the browser's error page for Discord and never loaded it again. It now recognises that page and reloads it until the network is back ([#136](https://github.com/Necrosiak/Steamcord/issues/136)).
+
+Validation: seven new tests cover both cases, including a Vesktop that is only slow to start, which keeps its full minute. In Chrome, the new check recognised the error page while the network address was down, and a test page loaded normally once it was back. All Python tests (258), type check and build pass. Not yet tested through a real restart.
+
 ## 1.49.9 — 2026-12-10
 
 ### Fixes
