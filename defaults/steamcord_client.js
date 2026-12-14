@@ -757,7 +757,12 @@ window.Vencord.Plugins.plugins.Steamcord = {
             let enabled = false;
             let visible = new Set();
             const suspended = new Set();
-            const closing = new Set();
+            // #143 : clé -> { tries, next }. Un seul essai ne suffisait pas : Discord
+            // ouvre parfois le stream tout seul APRÈS notre fermeture, et le son
+            // jouait alors jusqu'à la fin de l'appel. On réessaie tant qu'il est
+            // reçu, de moins en moins souvent (3, 6, 12, 24 puis 30 s).
+            const closing = new Map();
+            const now = deps.now || Date.now;
             const allowed = uid => !enabled || visible.has(uid) || deps.hasPov(uid);
             const enforce = () => {
                 if (enabled) {
@@ -766,9 +771,12 @@ window.Vencord.Plugins.plugins.Steamcord = {
                     }
                     for (const stream of deps.subscriptions()) {
                         if (!stream.viewing || allowed(stream.userId)) { closing.delete(stream.key); continue; }
-                        if (closing.has(stream.key)) continue;
-                        closing.add(stream.key);
-                        try { deps.close(stream.key); } catch (_) { closing.delete(stream.key); }
+                        const last = closing.get(stream.key);
+                        if (last && now() < last.next) continue;
+                        const tries = (last ? last.tries : 0) + 1;
+                        closing.set(stream.key, { tries, next: now() + Math.min(30000, 3000 * 2 ** (tries - 1)) });
+                        try { deps.close(stream.key); } catch (_) { closing.delete(stream.key); continue; }
+                        if (tries === 2) deps.retried?.();
                     }
                 }
                 for (const uid of [...suspended]) {
@@ -797,10 +805,23 @@ window.Vencord.Plugins.plugins.Steamcord = {
                 if (!channel || !window.__sc_streamsForChannel) return [];
                 const me = window.__scCompat.store("UserStore")?.getCurrentUser?.()?.id;
                 const streams = window.__scCompat.store("ApplicationStreamingStore");
-                return window.__sc_streamsForChannel(channel).map(({ key, s }) => ({
-                    key, userId: s.ownerId || s.userId,
-                    viewing: (s.ownerId || s.userId) !== me && (streams?.getViewerIds?.(key) || []).includes(me),
-                }));
+                // #143 : la liste des spectateurs peut ne pas nous contenir alors que
+                // le son arrive. Une connexion média « stream » vers ce propriétaire
+                // prouve qu'on le reçoit.
+                const receiving = new Set();
+                try {
+                    for (const c of window.__scCompat.store("MediaEngineStore").getMediaEngine().connections)
+                        if (c.context === "stream" && c.streamUserId) receiving.add(c.streamUserId);
+                } catch (_) {}
+                return window.__sc_streamsForChannel(channel).map(({ key, s }) => {
+                    const owner = s.ownerId || s.userId;
+                    return { key, userId: owner, viewing: !!me && owner !== me &&
+                        ((streams?.getViewerIds?.(key) || []).includes(me) || receiving.has(owner)) };
+                });
+            },
+            retried: () => {
+                try { window.STEAMCORD_WS.send(JSON.stringify({ type: "$diag",
+                    m: "[stream] stream non regardé toujours reçu après fermeture → nouvel essai" })); } catch (_) {}
             },
             close: key => {
                 const close = Vencord.Webpack.findByCode('"STREAM_CLOSE",streamKey');
