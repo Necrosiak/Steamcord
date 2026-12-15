@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.49.12 — 2026-12-15
+
+### Fixes
+
+- **"Discord did not confirm the status change" appeared for no reason.** When Steamcord copies your Steam status to Discord by itself and Discord doesn't confirm it, for example while it is reconnecting, it no longer shows an error. It now tries again, after 10 seconds and then less and less often, until Discord confirms; before, Discord could keep the old status until your Steam status changed again. A status you choose by hand still shows the error ([#145](https://github.com/Necrosiak/Steamcord/issues/145)).
+- **The warning about Steam's game recording could stay silent.** A recording started before your screen share can leave viewers with sound but no picture. Steamcord only warned if it saw Discord's screen capture running, and that capture can stop between two checks. It now also warns when Discord says you are sharing ([#144](https://github.com/Necrosiak/Steamcord/issues/144)).
+
+### Experimental
+
+- **Screen sharing with Equibop.** Steamcord's screen sharing portal refused Equibop when it was started in place of Vesktop. It now accepts it, but only when it was started with the option Steamcord adds; an Equibop you open yourself is still refused. Equibop still needs a manual setup and isn't detected automatically ([#31](https://github.com/Necrosiak/Steamcord/issues/31)).
+
+Validation: new tests cover the silent retry, the recording warning and the portal check. All Python and JavaScript tests, type check and build pass. None of the three changes has been tested in a real call yet, and Equibop was not tested by us: a report from someone using it is welcome.
+
 ## 1.49.11 — 2026-12-14
 
 ### Fixes

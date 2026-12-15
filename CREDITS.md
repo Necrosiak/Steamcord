@@ -392,8 +392,20 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 - Incoming stream audio requiring a trip to Desktop Mode to unmute, exposing the missing stream-specific mute control ([#134](https://github.com/Necrosiak/Steamcord/issues/134), addressed in v1.49.2; real-stream confirmation pending).
 
+### [@MikerMoo](https://github.com/MikerMoo)
+
+- The status error appearing on its own
+  ([#145](https://github.com/Necrosiak/Steamcord/issues/145), v1.49.12)
+
+### [@AbbyTheAbsol](https://github.com/AbbyTheAbsol)
+
+- A screen share without picture during Steam's recording, and the missing warning
+  ([#144](https://github.com/Necrosiak/Steamcord/issues/144), addressed in v1.49.12)
+
 ### [@izzyjade06](https://github.com/izzyjade06)
 
+- Testing screen sharing with Equibop in front of a real viewer, with the log that showed
+  the refused portal request ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.49.12)
 - Screen reader testing on a ROG Ally with Linda, and the detailed reports on unnamed buttons, unreadable messages, unnamed DM controls and screen reader speech in Go Live, and the idea of separate directions for messages and their controls ([#132](https://github.com/Necrosiak/Steamcord/issues/132), v1.49.1, v1.49.7, v1.49.8)
 
 ### [@ANGELROX-X](https://github.com/ANGELROX-X)
