@@ -3428,12 +3428,24 @@ class Plugin:
     @classmethod
     async def _warn_steam_recording(cls, nodes, objs=None):
         vids = [nm for nm, mc in nodes.values() if mc == "Stream/Input/Video"]
-        sharing = any("vesktop" in nm.lower() for nm in vids)
+        capturing = any("vesktop" in nm.lower() for nm in vids)
         steam_rec = any(nm == "steam" for nm in vids)
+        fmt = cls._gamescope_format(objs)
+        # #144 : en NV12, Chromium peut abandonner sa capture entre deux sondages
+        # (15 s) : le node vesktop n'est alors jamais vu et l'alerte restait
+        # muette, pendant que Discord diffusait le son sans image. Discord dit
+        # s'il partage : on s'y fie, mais seulement si NV12 est constaté.
+        try:
+            live = bool(cls.evt_handler.me.is_live)
+        except Exception:
+            live = False
+        sharing = capturing or live
         # Mesuré 06/10 : le partage ne casse QUE si l'enregistrement Steam a
         # imposé NV12 avant lui (Chromium n'en tire rien). En BGRx (partage
         # démarré d'abord), les deux cohabitent → pas d'alerte.
-        if steam_rec and sharing and cls._gamescope_format(objs) not in (None, "NV12"):
+        if steam_rec and sharing and fmt not in (None, "NV12"):
+            return
+        if steam_rec and not capturing and fmt != "NV12":
             return
         if not (sharing and steam_rec):
             if not sharing:

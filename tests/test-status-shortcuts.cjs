@@ -30,6 +30,24 @@ async function main() {
   response={status:'online'};await uiContext.apply('online');
   assert.equal(uiContext.currentDiscordStatus,'online');assert.deepEqual(seen,['online']);
 
+  // #145 : la synchro automatique échoue en silence, puis réessaie.
+  const sync=ui.slice(ui.indexOf('let _statusLastSteam'),ui.indexOf('const startStatusSync'));
+  let now=1000,auto=true,persona=3,calls=0,fail=true;const toasts=[];
+  const sc={currentDiscordStatus:'online',statusListeners:new Set(),notify:n=>toasts.push(n),t:k=>k,
+    console:{error(){},warn(){},log(){}},Date:{now:()=>now},getAutoSync:()=>auto,readSteamPersona:()=>persona,
+    steamToDiscord:s=>s===1?'online':'idle',call:async(_,id)=>{calls++;if(fail)throw new Error('discord_reconnecting');return {status:id};}};
+  vm.createContext(sc);
+  vm.runInContext(ts.transpileModule(apply+sync+';globalThis.sync=syncSteamStatus;',{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText,sc);
+  await sc.sync();assert.equal(calls,1);assert.equal(toasts.length,0,'automatic failure stays silent');
+  await sc.sync();assert.equal(calls,1,'waits before retrying');
+  now+=10001;await sc.sync();assert.equal(calls,2);
+  now+=10001;await sc.sync();assert.equal(calls,2,'delay grows');
+  auto=false;now+=600000;await sc.sync();assert.equal(calls,2,'manual status stops retries');
+  auto=true;fail=false;await sc.sync();assert.equal(calls,3);assert.equal(sc.currentDiscordStatus,'idle');
+  now+=600000;await sc.sync();assert.equal(calls,3,'confirmed status is not sent again');
+  await sc.sync(true);assert.equal(calls,4,'turning the setting on applies at once');
+  persona=1;await sc.sync();assert.equal(sc.currentDiscordStatus,'online');
+
   const db=new Map();let account='100';
   const channels={ '1':{id:'1',type:1,recipients:['200']},'2':{id:'2',type:0,name:'general',guild_id:'300'},'3':{id:'3',type:0,guild_id:'300',name:'private'},'4':{id:'4',type:2,guild_id:'300'}};
   const C={UserStore:{getCurrentUser:()=>({id:account}),getUser:()=>({globalName:'Friend'})},ChannelStore:{getChannel:id=>channels[id]},GuildStore:{getGuild:()=>({name:'Server'})}};

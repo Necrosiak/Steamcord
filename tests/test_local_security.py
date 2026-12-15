@@ -77,11 +77,12 @@ def load_portal_check():
 
 
 class PortalCallerTests(unittest.TestCase):
-    def check(self, cgroup, exe, uid=None):
+    def check(self, cgroup, exe, uid=None, cmdline=b""):
         ns = load_portal_check()
         stat = types.SimpleNamespace(st_uid=os.getuid() if uid is None else uid)
         with mock.patch.object(ns["os"], "stat", return_value=stat), \
              mock.patch.object(ns["os"], "readlink", return_value=exe), \
+             mock.patch.object(Path, "read_bytes", return_value=cmdline), \
              mock.patch.object(Path, "read_text", return_value=cgroup):
             return ns["_is_our_vesktop"](1234)
 
@@ -96,6 +97,14 @@ class PortalCallerTests(unittest.TestCase):
 
     def test_native_vesktop_binary_is_accepted(self):
         self.assertTrue(self.check("0::/user.slice/app.slice/other.scope\n", "/opt/Vesktop/vesktop"))
+
+    def test_equibop_is_accepted_only_when_steamcord_started_it(self):
+        scope = "0::/user.slice/app.slice/app-equibop-488958.scope\n"
+        self.assertTrue(self.check(scope, "/usr/lib/electron/electron",
+                                   cmdline=b"electron\0--remote-debugging-port=9223\0"))
+        self.assertFalse(self.check(scope, "/usr/lib/electron/electron", cmdline=b"electron\0app.asar\0"))
+        self.assertFalse(self.check("0::/user.slice/app.slice/app-code.scope\n", "/usr/lib/electron/electron",
+                                    cmdline=b"electron\0--remote-debugging-port=9223\0"))
 
     def test_other_electron_or_discord_named_process_is_refused(self):
         self.assertFalse(self.check("0::/user.slice/app.slice/app-code.scope\n", "/usr/lib/electron/electron"))

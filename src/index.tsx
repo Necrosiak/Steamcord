@@ -476,40 +476,65 @@ const setAutoSync = (v: boolean) => {
 
 let currentDiscordStatus = "online";
 const statusListeners = new Set<(s: string) => void>();
-const applyDiscordStatus = async (id: string) => {
+// `quiet` : changement fait par la synchro automatique, pas par l'utilisateur.
+// Un échec y est réessayé plus tard au lieu d'afficher une erreur (#145).
+const applyDiscordStatus = async (id: string, quiet = false): Promise<boolean> => {
   try {
     const result = await call<[string], { status?: string }>("set_discord_status", id);
     if (result?.status !== id) throw new Error("Discord status update was not confirmed");
     currentDiscordStatus = result.status;
     statusListeners.forEach((fn) => { try { fn(result.status!); } catch { } });
+    return true;
   } catch (e) {
-    console.error("[Steamcord] set_discord_status", e);
-    notify({ title: "Steamcord", body: t("status_update_failed") });
+    if (quiet) {
+      console.warn("[Steamcord] auto status not applied, will retry", e);
+    } else {
+      console.error("[Steamcord] set_discord_status", e);
+      notify({ title: "Steamcord", body: t("status_update_failed") });
+    }
+    return false;
   }
 };
 
 let _statusLastSteam: number | null = null;
 let _statusTimer: any = null;
+let _statusBusy = false;
+let _statusFails = 0;
+let _statusRetryAt = 0;
+// Un état Steam n'est retenu comme traité qu'une fois confirmé par Discord :
+// avant, un échec (Discord en reconnexion) le marquait quand même, et Discord
+// gardait l'ancien statut jusqu'au changement Steam suivant (#145).
+// Réessais à 10 s, 20 s, 40 s… puis toutes les 5 min. `force` : réactivation du
+// réglage, on réapplique tout de suite même si le statut paraît déjà bon.
+const syncSteamStatus = async (force = false) => {
+  if (force) { _statusLastSteam = null; _statusFails = 0; _statusRetryAt = 0; }
+  if (_statusBusy || !getAutoSync()) return; // manuel → le poll n'écrase rien
+  const s = readSteamPersona();
+  if (s === null || s === _statusLastSteam || Date.now() < _statusRetryAt) return;
+  const disc = steamToDiscord(s);
+  if (!force && disc === currentDiscordStatus) {
+    _statusLastSteam = s; _statusFails = 0;
+    return;
+  }
+  console.log("[Steamcord] auto: Steam persona " + s + " → Discord " + disc);
+  _statusBusy = true;
+  try {
+    if (await applyDiscordStatus(disc, true)) {
+      _statusLastSteam = s; _statusFails = 0; _statusRetryAt = 0;
+    } else {
+      _statusRetryAt = Date.now() + Math.min(300000, 10000 * 2 ** _statusFails);
+      _statusFails = Math.min(_statusFails + 1, 10);
+    }
+  } finally { _statusBusy = false; }
+};
 const startStatusSync = () => {
   if (_statusTimer) return;
   // Seed le statut Discord courant pour l'UI + comparaison.
   call<[], any>("get_discord_status")
     .then((r) => { if (r?.status) { currentDiscordStatus = r.status; statusListeners.forEach((fn) => fn(r.status)); } })
     .catch(() => { });
-  const tick = () => {
-    if (!getAutoSync()) return; // manuel → le poll n'écrase rien
-    const s = readSteamPersona();
-    if (s !== null && s !== _statusLastSteam) {
-      _statusLastSteam = s;
-      const disc = steamToDiscord(s);
-      if (disc !== currentDiscordStatus) {
-        console.log("[Steamcord] auto: Steam persona " + s + " → Discord " + disc);
-        applyDiscordStatus(disc);
-      }
-    }
-  };
-  tick();
-  _statusTimer = setInterval(tick, 5000);
+  syncSteamStatus();
+  _statusTimer = setInterval(() => { syncSteamStatus(); }, 5000);
 };
 const stopStatusSync = () => { if (_statusTimer) { clearInterval(_statusTimer); _statusTimer = null; } };
 
@@ -749,9 +774,7 @@ const StatusAutoToggle = () => {
     setAutoState(v);
     if (v) {
       // Réactivation → resync immédiat sur l'état Steam courant.
-      _statusLastSteam = null;
-      const s = readSteamPersona();
-      if (s !== null) { _statusLastSteam = s; applyDiscordStatus(steamToDiscord(s)); }
+      syncSteamStatus(true);
     }
   };
   return (
