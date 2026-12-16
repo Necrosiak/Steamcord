@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.50.0 — 2026-12-16
+
+### New look
+
+- **The Quick Access menu is now made of cards, like BoneCast.** Your profile, status, microphone and headphones share one card at the top, the tabs are easier to tell apart, and each settings topic has its own card. Proxy and controller shortcut settings stay folded until you open them.
+- **Calls have their own card**, with screen sharing in a separate card in the Voice tab.
+- **Direct messages take one line per person**, with favorites in their own card.
+- **Conversations use bubbles.** Yours are blue, and on the right in the Quick Access menu. Several messages sent in a row by the same person show the name and picture once. The full chat window has the same style.
+
+### Fixes
+
+- **The controller no longer loses its place when you pin, unpin or move a favorite.** The selection stays on the same person.
+- **Screen readers** are now told whether the sections of a call are open or closed, and toggles are announced as switches.
+
+Validation: all Python and JavaScript tests, type check and build pass. On a BC-250 in Game Mode, the menu was checked in nine languages, including with a simulated call and with very long names, and walked with a simulated controller; conversations were checked with made-up messages. Not yet tested: a real call or screen share with the new menu, pictures and videos inside the new bubbles, editing a message, and sliders with a physical controller.
+
 ## 1.49.12 — 2026-12-15
 
 ### Fixes

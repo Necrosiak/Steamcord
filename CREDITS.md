@@ -346,6 +346,9 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- The menu layout proposed for BoneCast, whose cards and tabs inspired the new Steamcord menu
+  ([BoneCast #32](https://github.com/Necrosiak/BoneCast/issues/32), v1.50.0)
+
 - Streams still playing in Game Mode without being watched
   ([#143](https://github.com/Necrosiak/Steamcord/issues/143), addressed in v1.49.11)
 
