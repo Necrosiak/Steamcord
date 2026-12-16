@@ -27,7 +27,7 @@ export function DiscordRuntimeControl() {
     } catch { setError(true); }
     finally { setBusy(false); setConfirm(false); }
   };
-  return <div style={{ padding: "8px 0", width: "100%", maxWidth: "100%", minWidth: 0,
+  return <div className="sc-act" style={{ padding: "2px 0", width: "100%", maxWidth: "100%", minWidth: 0,
     boxSizing: "border-box", overflowWrap: "anywhere" }}>
     <div style={{ fontWeight: 600, marginBottom: 6 }}>{t("discord_runtime_title")}</div>
     <div style={{ fontSize: 12, opacity: .75, marginBottom: 8 }}>
@@ -65,7 +65,7 @@ export function WaitingGameMode() {
       // Sinon on reste « occupé » : Discord démarre et l'écran disparaît seul.
     } catch { setError(true); setBusy(false); }
   };
-  return <div style={{ padding: "8px 0", width: "100%", maxWidth: "100%", minWidth: 0,
+  return <div className="sc-act" style={{ padding: "2px 0", width: "100%", maxWidth: "100%", minWidth: 0,
     boxSizing: "border-box", overflowWrap: "anywhere" }}>
     <div style={{ fontWeight: 600, marginBottom: 6 }}>{t("waiting_game_mode_title")}</div>
     <div style={{ fontSize: 12, opacity: .75, marginBottom: 8 }}>{t("waiting_game_mode_desc")}</div>

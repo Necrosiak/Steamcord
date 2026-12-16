@@ -45,7 +45,7 @@ export function MemberAvatars({ members }: { members: ChannelMember[] }) {
 export function TinyIconBtn({ onClick, disabled, title, children }: { onClick: () => void; disabled?: boolean; title?: string; children: any }) {
   const { px } = useQamUi();
   const [focused, setFocused] = useState(false);
-  const s = px(28);
+  const s = px(34);
   return (
     <Btn noFocusRing
       onClick={(e: any) => { e?.stopPropagation?.(); if (!disabled) onClick(); }}

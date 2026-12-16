@@ -1,14 +1,12 @@
 import { HostFeature } from "../../host";
-import { SliderField } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { useSteamcordState } from "../../hooks/useSteamcordState";
 import { FaVolumeUp, FaStop } from "react-icons/fa";
 import { IcController, IcMic } from "../Icons";
 import { call } from "@decky/api";
 import { t } from "../../i18n";
-import { DANGER, InlineBtn, Notice, useSliderClipFix } from "../Styled";
-
-const Slider = SliderField as any;
+import { DANGER, InlineBtn, Notice } from "../Styled";
+import { SliderField as Slider } from "../Kit";
 
 // Partage du SON du jeu dans le vocal : le backend mixe micro + audio du jeu dans
 // un sink virtuel que Vesktop capture à la place du micro (voir start_game_audio,
@@ -19,7 +17,6 @@ export function GameAudioShare() {
 }
 
 function GameAudioShareContent() {
-  const sliderFix = useSliderClipFix();
   const state = useSteamcordState();
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,10 +65,11 @@ function GameAudioShareContent() {
         {on ? t("game_audio_stop") : t("game_audio_start")}
       </InlineBtn>
       {on && (
-        <div ref={sliderFix} className="steamcord-slider" style={{ padding: "0 12px", boxSizing: "border-box", width: "100%", overflow: "visible" }}>
+        <div style={{ paddingTop: 10, width: "100%" }}>
           {hasMic ? (
             <Slider
-              label={<><IcMic /> {t("game_audio_voice")} {voice}%</>}
+              icon={<IcMic />}
+              label={`${t("game_audio_voice")} ${voice} %`}
               value={voice}
               min={0} max={150} step={5}
               onChange={(v: number) => { setVoice(v); call("set_game_audio_volume", "voice", v); }}
@@ -81,7 +79,8 @@ function GameAudioShareContent() {
             <Notice>{t("game_audio_nomic")}</Notice>
           )}
           <Slider
-            label={<><IcController /> {t("game_audio_game")} {game}%</>}
+            icon={<IcController />}
+            label={`${t("game_audio_game")} ${game} %`}
             value={game}
             min={0} max={150} step={5}
             onChange={(v: number) => { setGame(v); call("set_game_audio_volume", "game", v); }}

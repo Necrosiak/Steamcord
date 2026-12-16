@@ -7,18 +7,12 @@ import { HostFeature, initHost, useHost, supports } from "./host";
 import {
   definePlugin,
   PanelSection,
-  PanelSectionRow,
   staticClasses,
   Router,
   Navigation,
   sleep,
   Focusable,
   DialogButton,
-  Toggle,
-  ToggleField,
-  SliderField,
-  Dropdown,
-  TextField,
   SteamSpinner,
   showModal,
   useQuickAccessVisible,
@@ -26,9 +20,9 @@ import {
 import { Component, Suspense, useState, useEffect, useRef } from "react";
 import { FaDiscord } from "react-icons/fa";
 import {
-  IcBell, IcCameraVideo, IcCheckCircle, IcChat, IcController, IcFolder, IcGear, IcGithub,
+  IcBell, IcCameraVideo, IcCheckCircle, IcChevronDown, IcChat, IcController, IcFolder, IcGear, IcGithub,
   IcHeadphones, IcHome, IcInfo, IcJoystick, IcLogout, IcMic, IcPhone,
-  IcRefresh, IcSmartphone, IcSpeaker, IcStatus, IcUser, IcWarn,
+  IcRefresh, IcSmartphone, IcStatus, IcUser, IcWarn,
 } from "./components/Icons";
 
 class ContentErrorBoundary extends Component<{ children: any }, { hasError: boolean; msg: string }> {
@@ -48,12 +42,9 @@ class ContentErrorBoundary extends Component<{ children: any }, { hasError: bool
 
 import { menuEntryEnabled, patchMenu, setMenuEntryEnabled } from "./patches/menuPatch";
 import { notify, disposeNotifications, installClickHook, uninstallClickHook, getNativeToasts, setNativeToasts, getStreamerMode, setStreamerMode, setLiveSource, StreamerMode, NotifSound, getNotifSound, setNotifSoundCache } from "./notify";
-import { ACCENT, DANGER, ONLINE, Notice, focusHalo, setVeilAlpha } from "./components/Styled";
+import { ACCENT, DANGER, MiniBtn, ONLINE, Notice, focusHalo, setVeilAlpha } from "./components/Styled";
 
-// Même contournement que dans VoiceChatViews : les types publiés par @decky/ui
-// pour SliderField ne décrivent pas `bottomSeparator`.
-const SliderFieldAny = SliderField as any;
-
+import { ActBtn, Dropdown, Fold, KitStyle, Labeled, Note, Panel, Row as SR, SliderField, TextField, Tile, ToggleField } from "./components/Kit";
 import { QamUiRoot, useQamUi } from "./qamUi";
 import { BackNavRoot, useBackHandler } from "./backNav";
 import { startVideoVisibility, stopVideoVisibility } from "./videoVisibility";
@@ -117,7 +108,6 @@ declare global {
 
 // Safe wrappers for @decky/ui components that may be undefined after a Steam update
 const SP = PanelSection || ((p: any) => <div>{p.children}</div>);
-const SR = PanelSectionRow || ((p: any) => <div>{p.children}</div>);
 
 const CaptchaBtn = DialogButton as any;
 
@@ -182,19 +172,10 @@ const BtnTab = DialogButton as any;
 // illisible. On pilote nous-mêmes le fond actif/focus (bleu Discord + anneau).
 //
 // #43 (moi952) : « il m'a fallu du temps pour comprendre que vocal et textuel
-// étaient des onglets » — trois boutons alignés, dont un à peine plus bleu, ne
-// disent pas qu'ils sont exclusifs. On leur donne l'habillage d'onglets : coins
-// arrondis en haut seulement, actif SOULIGNÉ d'un trait d'accent qui rejoint la
-// règle sous la rangée (voir TabRow), inactifs éteints. Le soulignement est un
-// boxShadow interne, donc il faut le composer à la main avec le halo de focus
-// (focusHalo écrit boxShadow) au lieu de laisser le spread l'écraser.
-const TabBtn = ({ active, focused, onClick, onFocus, onBlur, fontSize, label, children }: any) => {
+// étaient des onglets ». Barre segmentée, comme dans BoneCast : un fond sombre
+// commun, un seul segment plein. `stacked` = icône au-dessus (catégories).
+const TabBtn = ({ active, focused, onClick, onFocus, onBlur, stacked, label, children }: any) => {
   const { px } = useQamUi();
-  const halo = focusHalo(ACCENT, focused);
-  const shadow = [
-    active ? `inset 0 -${px(3)}px 0 ${ACCENT}` : "",
-    focused ? `0 0 0 2px #fff, 0 0 8px 1px ${ACCENT}` : "",
-  ].filter(Boolean).join(", ") || "none";
   return (
   <BtnTab role="tab" aria-selected={!!active} aria-label={label} noFocusRing
     onClick={onClick}
@@ -203,17 +184,14 @@ const TabBtn = ({ active, focused, onClick, onFocus, onBlur, fontSize, label, ch
     onGamepadFocus={onFocus}
     onGamepadBlur={onBlur}
     style={{
-      flex: "1 1 0", minWidth: 0, margin: 0, padding: `${px(8)}px 0`,
-      fontSize: fontSize ?? px(13), minHeight: px(40), boxSizing: "border-box",
-      overflow: "visible", lineHeight: 1.2,
-      borderRadius: `${px(6)}px ${px(6)}px 0 0`,
-      color: active || focused ? "#fff" : "rgba(255,255,255,0.62)",
-      background: focused
-        ? "rgba(88,101,242,0.85)"
-        : active ? "rgba(88,101,242,0.28)" : "rgba(255,255,255,0.04)",
-      fontWeight: active ? 700 : 400,
-      ...halo,
-      boxShadow: shadow,
+      flex: "1 1 0", width: "auto", minWidth: 0, margin: 0, padding: `${px(stacked ? 6 : 8)}px ${px(2)}px`,
+      display: "flex", flexDirection: stacked ? "column" : "row", alignItems: "center", justifyContent: "center", gap: px(stacked ? 3 : 5),
+      fontSize: px(stacked ? 12 : 13), minHeight: px(stacked ? 46 : 36), boxSizing: "border-box",
+      overflow: "visible", lineHeight: 1.2, borderRadius: px(7), whiteSpace: "nowrap",
+      color: active || focused ? "#fff" : "rgba(255,255,255,0.7)",
+      background: active ? ACCENT : focused ? "rgba(88,101,242,0.45)" : "transparent",
+      fontWeight: active ? 700 : 500,
+      ...focusHalo(ACCENT, focused, 1),
     }}
   >
     {children}
@@ -223,20 +201,17 @@ const TabBtn = ({ active, focused, onClick, onFocus, onBlur, fontSize, label, ch
 
 // Rangée d'onglets : Focusable flow-children="row" (la rangée est UN arrêt de
 // nav vertical, gauche/droite circule entre les onglets — un <div> flex de
-// boutons bruts ne navigue que dans un sens à la manette), plus la règle qui
-// ferme la barre et donne au soulignement de l'onglet actif quelque chose à
-// interrompre.
-const TabRow = ({ children }: any) => (
-  <Focusable role="tablist"
-    flow-children="row"
-    style={{
-      display: "flex", gap: 4, marginBottom: 6, width: "100%", boxSizing: "border-box",
-      borderBottom: "1px solid rgba(255,255,255,0.14)",
-    }}
-  >
-    {children}
-  </Focusable>
-);
+// boutons bruts ne navigue que dans un sens à la manette).
+const TabBar = ({ children }: any) => {
+  const { px } = useQamUi();
+  return <div style={{ display: "flex", flexDirection: "column", gap: px(3), padding: px(3), marginBottom: px(10), width: "100%",
+    boxSizing: "border-box", borderRadius: px(10), background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.09)" }}>{children}</div>;
+};
+const TabLine = ({ children }: any) => {
+  const { px } = useQamUi();
+  return <Focusable role="tablist" flow-children="row" style={{ display: "flex", gap: px(3), width: "100%" }}>{children}</Focusable>;
+};
+const TabRow = ({ children }: any) => <TabBar><TabLine>{children}</TabLine></TabBar>;
 
 // Bouton pleine largeur (Parcourir Discord / Retour à l'appel).
 const WideBtn = ({ onClick, focused, onFocus, onBlur, children }: any) => {
@@ -249,10 +224,10 @@ const WideBtn = ({ onClick, focused, onFocus, onBlur, children }: any) => {
     onGamepadFocus={onFocus}
     onGamepadBlur={onBlur}
     style={{
-      width: "100%", margin: 0, padding: `${px(8)}px 0`, fontSize: px(13), minHeight: px(40),
-      boxSizing: "border-box", overflow: "visible", lineHeight: 1.2, color: "#fff",
-      background: focused ? "rgba(88,101,242,0.85)" : "rgba(255,255,255,0.06)",
-      ...focusHalo(ACCENT, focused),
+      width: "100%", margin: 0, padding: `${px(8)}px ${px(10)}px`, fontSize: px(13), fontWeight: 600, minHeight: px(38),
+      boxSizing: "border-box", overflow: "visible", lineHeight: 1.25, color: "#fff", borderRadius: px(8), whiteSpace: "normal",
+      background: focused ? "rgba(88,101,242,0.85)" : "rgba(255,255,255,0.08)",
+      ...focusHalo(ACCENT, focused, 1),
     }}
   >
     {children}
@@ -567,7 +542,7 @@ const ExpandDiscordBtn = ({ onClick }: { onClick: () => void }) => {
       style={{
         width: s, minWidth: s, minHeight: s, padding: 0, margin: 0, flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center",
-        boxSizing: "border-box", overflow: "visible", color: "#fff",
+        boxSizing: "border-box", overflow: "visible", color: "#fff", borderRadius: px(8),
         background: focused ? "rgba(88,101,242,0.6)" : "rgba(255,255,255,0.06)",
         ...focusHalo(ACCENT, focused),
       }}
@@ -613,7 +588,7 @@ const UserStatusButton = ({ me, onExpand }: { me: any; onExpand?: () => void }) 
           boxSizing: "border-box", overflow: "visible", lineHeight: 1,
           // Blanc forcé : le focus natif du DialogButton passe le texte en
           // sombre alors qu'on garde un fond foncé → pseudo illisible.
-          color: "#fff",
+          color: "#fff", borderRadius: px(8),
           background: focused === "name" ? "rgba(88,101,242,0.6)" : "rgba(255,255,255,0.06)",
           ...focusHalo(ACCENT, focused === "name"),
         }}
@@ -630,10 +605,15 @@ const UserStatusButton = ({ me, onExpand }: { me: any; onExpand?: () => void }) 
             style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }}
           />
         </div>
-        <span style={{ flex: 1, minWidth: 0, textAlign: "left", fontSize: px(14), fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me?.global_name || me?.username}</span>
-        {/* Statut courant (icône) à droite du pseudo. */}
-        <span aria-hidden="true" style={{ fontSize: px(16) }}><IcStatus id={cur.id} color={cur.color} size={px(16)} /></span>
-        <span aria-hidden="true" style={{ opacity: 0.4, fontSize: px(12) }}>{open ? "▲" : "▼"}</span>
+        <span style={{ flex: 1, minWidth: 0, textAlign: "left", lineHeight: 1.3 }}>
+          <span style={{ display: "block", fontSize: px(14), fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me?.global_name || me?.username}</span>
+          {/* Statut courant, en toutes lettres : l'icône seule ne se lisait pas. */}
+          <span aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: px(5), fontSize: px(11), opacity: 0.85 }}>
+            <IcStatus id={cur.id} color={cur.color} size={px(10)} />
+            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t("a11y_status_" + cur.id)}</span>
+          </span>
+        </span>
+        <span aria-hidden="true" style={{ display: "flex", opacity: 0.6, transform: open ? "rotate(180deg)" : "none" }}><IcChevronDown size={px(12)} /></span>
       </BtnTab>
       {onExpand && <ExpandDiscordBtn onClick={onExpand} />}
       </Focusable>
@@ -653,7 +633,7 @@ const UserStatusButton = ({ me, onExpand }: { me: any; onExpand?: () => void }) 
                 onBlur={() => setFocused((f) => (f === s.id ? null : f))}
                 style={{
                   flex: "1 1 0", minWidth: 0, margin: 0, padding: `${px(8)}px 0`, fontSize: px(18), minHeight: px(40),
-                  boxSizing: "border-box", overflow: "visible",
+                  boxSizing: "border-box", overflow: "visible", borderRadius: px(8),
                   background: selected ? s.color : "rgba(255,255,255,0.06)",
                   opacity: selected ? 1 : 0.5,
                   border: selected ? "2px solid #fff" : "2px solid transparent",
@@ -750,7 +730,7 @@ const NowPlayingRow = () => {
   const art = gameArtUrl(game.appid);
   return (
     <SR>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 8px", marginTop: 4, opacity: 0.85 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 4px", opacity: 0.85 }}>
         {art ? (
           <img src={art} height={18}
             style={{ display: "block", borderRadius: 2, flexShrink: 0 }}
@@ -888,21 +868,13 @@ const StreamerModeSetting = () => {
     { data: "off", label: t("streamer_off") },
   ];
   return (
-    <>
-      <SR>
-        <div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>{t("streamer_mode")}</div>
-      </SR>
-      <SR>
-        <Dropdown
-          rgOptions={opts as any}
-          selectedOption={mode}
-          onChange={(o: any) => { const v = o.data as StreamerMode; setMode(v); setStreamerMode(v); }}
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>{t("streamer_desc")}</div>
-      </SR>
-    </>
+    <Labeled label={t("streamer_mode")} note={t("streamer_desc")}>
+      <Dropdown
+        rgOptions={opts as any}
+        selectedOption={mode}
+        onChange={(o: any) => { const v = o.data as StreamerMode; setMode(v); setStreamerMode(v); }}
+      />
+    </Labeled>
   );
 };
 
@@ -921,31 +893,19 @@ const NotifModeSetting = ({ ctx }: { ctx: NotifyCtx }) => {
     { data: "off", label: t("notif_ingame_off") },
   ];
   return (
-    <>
-      <SR>
-        <div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>
-          {t(ctx === "in_game" ? "notif_ingame" : "notif_idle")}
-        </div>
-      </SR>
-      <SR>
-        <Dropdown
-          rgOptions={opts as any}
-          selectedOption={mode}
-          onChange={(o: any) => {
-            const v = o.data as NotifyInGame;
-            setNotifyModeCache(ctx, v);
-            // Un seul réglage part à la fois : le backend laisse l'autre intact.
-            const args = ctx === "in_game" ? [v, null] : [null, v];
-            call("set_notify_prefs", ...args).catch(() => {});
-          }}
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>
-          {t(ctx === "in_game" ? "notif_ingame_desc" : "notif_idle_desc")}
-        </div>
-      </SR>
-    </>
+    <Labeled label={t(ctx === "in_game" ? "notif_ingame" : "notif_idle")} note={t(ctx === "in_game" ? "notif_ingame_desc" : "notif_idle_desc")}>
+      <Dropdown
+        rgOptions={opts as any}
+        selectedOption={mode}
+        onChange={(o: any) => {
+          const v = o.data as NotifyInGame;
+          setNotifyModeCache(ctx, v);
+          // Un seul réglage part à la fois : le backend laisse l'autre intact.
+          const args = ctx === "in_game" ? [v, null] : [null, v];
+          call("set_notify_prefs", ...args).catch(() => {});
+        }}
+      />
+    </Labeled>
   );
 };
 
@@ -965,27 +925,19 @@ const NotifSoundSetting = () => {
     { data: "none", label: t("notif_sound_none") },
   ];
   return (
-    <>
-      <SR>
-        <div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>{t("notif_sound")}</div>
-      </SR>
-      <SR>
-        <Dropdown
-          rgOptions={opts as any}
-          selectedOption={mode}
-          onChange={(o: any) => {
-            const v = o.data as NotifSound;
-            setMode(v);
-            setNotifSoundCache(v);
-            // in_game et idle restent intacts : le backend ne pose que ce qu'on envoie.
-            call("set_notify_prefs", null, null, v).catch(() => {});
-          }}
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>{t("notif_sound_desc")}</div>
-      </SR>
-    </>
+    <Labeled label={t("notif_sound")} note={t("notif_sound_desc")}>
+      <Dropdown
+        rgOptions={opts as any}
+        selectedOption={mode}
+        onChange={(o: any) => {
+          const v = o.data as NotifSound;
+          setMode(v);
+          setNotifSoundCache(v);
+          // in_game et idle restent intacts : le backend ne pose que ce qu'on envoie.
+          call("set_notify_prefs", null, null, v).catch(() => {});
+        }}
+      />
+    </Labeled>
   );
 };
 
@@ -1020,36 +972,26 @@ const StreamQualitySetting = () => {
     { data: "60", label: "60 FPS" },
   ];
   return (
-    <>
-      <SR>
-        <div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>{t("stream_quality")}</div>
-      </SR>
-      <SR>
-        <Dropdown
-          rgOptions={resOpts as any}
-          selectedOption={res}
-          onChange={(o: any) => {
-            const v = o.data as string;
-            setRes(v);
-            call("set_stream_prefs", v, fps).catch(() => {});
-          }}
-        />
-      </SR>
-      <SR>
-        <Dropdown
-          rgOptions={fpsOpts as any}
-          selectedOption={fps}
-          onChange={(o: any) => {
-            const v = o.data as string;
-            setFps(v);
-            call("set_stream_prefs", res, v).catch(() => {});
-          }}
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>{t("stream_quality_desc")}</div>
-      </SR>
-    </>
+    <Labeled label={t("stream_quality")} note={t("stream_quality_desc")}>
+      <Dropdown
+        rgOptions={resOpts as any}
+        selectedOption={res}
+        onChange={(o: any) => {
+          const v = o.data as string;
+          setRes(v);
+          call("set_stream_prefs", v, fps).catch(() => {});
+        }}
+      />
+      <Dropdown
+        rgOptions={fpsOpts as any}
+        selectedOption={fps}
+        onChange={(o: any) => {
+          const v = o.data as string;
+          setFps(v);
+          call("set_stream_prefs", res, v).catch(() => {});
+        }}
+      />
+    </Labeled>
   );
 };
 
@@ -1057,7 +999,7 @@ const DiagnosticsSetting = ({ action, label, description }: { action: string; la
   const [report, setReport] = useState("");
   const [busy, setBusy] = useState(false);
   return <>
-    <SR><DialogButton disabled={busy} onClick={async () => {
+    <SR><ActBtn disabled={busy} onClick={async () => {
       setBusy(true);
       try {
         const backend: any = await call(action);
@@ -1065,8 +1007,8 @@ const DiagnosticsSetting = ({ action, label, description }: { action: string; la
       }
       catch (e) { setReport(errText(e)); }
       finally { setBusy(false); }
-    }}>{label}</DialogButton></SR>
-    <SR><div style={{fontSize: 11, opacity: 0.65}}>{description}</div></SR>
+    }}>{label}</ActBtn></SR>
+    <Note>{description}</Note>
     {report && <SR><pre style={{fontSize: 11, whiteSpace: "pre-wrap", overflowWrap: "anywhere", userSelect: "text"}}>{report}</pre></SR>}
   </>;
 };
@@ -1482,7 +1424,8 @@ const ExpandedCallPanel = () => {
     <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 12 }}>
       <MuteButton /><DeafenButton /><DisconnectButton />
     </Focusable>
-    <div style={{ textAlign: "center" }}><VoiceChatChannel /></div>
+    <div style={{ textAlign: "center", margin: "8px 0 10px" }}><VoiceChatChannel /></div>
+    <KitStyle />
     <SoundboardPanel />
     <ChatMixPanel />
     <VoiceChatMembers />
@@ -1558,10 +1501,10 @@ const ContentBody = () => {
   useBackHandler(() => { setBrowsing(false); return true; }, !!(inCall && browsing && topTab === "voice"));
 
   if (state?.discord_enabled === false) {
-    return <SP><DiscordRuntimeControl /></SP>;
+    return <SP><KitStyle /><Panel><DiscordRuntimeControl /></Panel></SP>;
   }
   if (state?.waiting_game_mode) {
-    return <SP><WaitingGameMode /></SP>;
+    return <SP><KitStyle /><Panel><WaitingGameMode /></Panel></SP>;
   }
   if (!state?.loaded) {
     // stand-alone : sans flatpak NI vesktop natif (backend === null), le spinner
@@ -1596,29 +1539,36 @@ const ContentBody = () => {
   } else if (!state?.logged_in) {
     return <NotLoggedIn qr_login={state?.qr_login} qr_scanned={state?.qr_scanned} captcha_needed={state?.captcha_needed} />;
   } else {
+    // Focusable + flow-children="row" → D-pad gauche/droite circule entre les
+    // boutons (sinon nav unidirectionnelle).
+    const voiceControls = (
+      <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", gap: 8 }}>
+        <MuteButton />
+        <DeafenButton />
+        {inCall && <DisconnectButton />}
+      </Focusable>
+    );
     return (
       <SP>
         <DeckyTitleAbove />
-        {/* Pseudo TOUJOURS en haut → changement de statut accessible en permanence. */}
-        <div style={{ marginBottom: "12px" }}>
-          <SR>
-            <UserStatusButton me={state?.me} onExpand={openExpanded} />
-          </SR>
+        <KitStyle />
+        {/* Pseudo TOUJOURS en haut → changement de statut accessible en permanence.
+            Hors appel, micro et casque restent sous la main ; en appel ils passent
+            dans la carte de l'appel, avec raccrocher. */}
+        <Panel gap={8}>
+          <UserStatusButton me={state?.me} onExpand={openExpanded} />
           <NowPlayingRow />
-        </div>
-        <hr></hr>
-        {/* Contrôles vocaux SOUS le pseudo : mute micro / casque / déconnexion.
-            Focusable + flow-children="row" → D-pad gauche/droite circule
-            entre les boutons (sinon nav unidirectionnelle). */}
-        {voiceAvailable && <div style={{ marginBottom: "12px" }}>
-          <SR>
-            <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", gap: 6 }}>
-              <MuteButton />
-              <DeafenButton />
-              <DisconnectButton />
-            </Focusable>
-          </SR>
-        </div>}
+          {voiceAvailable && !inCall && voiceControls}
+        </Panel>
+        {voiceAvailable && inCall && (
+          <Panel tint={ONLINE}>
+            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+              <Tile color={ONLINE}><IcPhone /></Tile>
+              <div style={{ flex: 1, minWidth: 0 }}><VoiceChatChannel /></div>
+            </div>
+            {voiceControls}
+          </Panel>
+        )}
         {/* Navigation Discord. Deux menus empilés, TOUJOURS visibles (même en
             appel) :
               1. Mode  : Vocal / Textuel  (en haut)
@@ -1662,7 +1612,6 @@ const ContentBody = () => {
             ) : topTab === "voice" && inCall && !browsing ? (
               // ── Onglet Vocal, en appel : vue de l'appel en cours ──
               <>
-                <VoiceChatChannel />
                 <SoundboardPanel />
                 <ChatMixPanel />
                 <VoiceChatMembers />
@@ -1670,17 +1619,11 @@ const ContentBody = () => {
                     Bureau/Big Picture, portal_shim (node gamescope) en console
                     → toujours affiché. « Mode jeu » (v4l2) reste le fallback
                     console pour les OS où le shim échouerait. */}
-                <div style={{ marginTop: 8 }}>
+                <Panel gap={8}>
                   <GoLiveButton />
-                </div>
-                {shareEnv !== "desktop" && screenCam.visible && (
-                  <div style={{ marginTop: 8 }}>
-                    <ScreenCameraButton />
-                  </div>
-                )}
-                <div style={{ marginTop: 8 }}>
+                  {shareEnv !== "desktop" && screenCam.visible && <ScreenCameraButton />}
                   <GameAudioShare />
-                </div>
+                </Panel>
                 {/* Rejoindre un AUTRE vocal sans quitter l'appel courant. */}
                 <div style={{ marginTop: 8 }}>
                   <WideBtn
@@ -1697,7 +1640,7 @@ const ContentBody = () => {
               // ── Vue navigation (Vocal hors-appel/parcourir OU Textuel) ──
               <>
                 {/* En appel : revenir à la vue de l'appel sans raccrocher. */}
-                {topTab === "text" && <ConversationShortcutsLauncher />}
+                {topTab === "text" && <div style={{ marginBottom: 10 }}><ConversationShortcutsLauncher /></div>}
                 {topTab === "voice" && inCall && (
                   <div style={{ marginBottom: 6 }}>
                     <WideBtn
@@ -1729,7 +1672,6 @@ const ContentBody = () => {
                     ouvrir la vraie vue plein écran (nav historique + réponse +
                     partage de capture, cf. ChatFullscreen.tsx) — retour user
                     #20 : le panneau QAM est trop étroit pour ça. */}
-                {topTab === "text" && <ConversationShortcutsLauncher />}
                 {topTab === "voice"
                   ? (srcTab === "servers" ? <ChannelBrowser /> : <DMBrowser />)
                   : <TextChat key={srcTab} source={srcTab} />}
@@ -1781,21 +1723,15 @@ const AudioDevicesConfig = () => {
 
   return (
     <>
-      <SR><div style={{ fontSize: 12, opacity: 0.85, margin: "2px 0" }}><IcSpeaker /> {t("audio_output")}</div></SR>
-      <SR>
+      <Labeled label={t("audio_output")}>
         <Dropdown rgOptions={opt(dev.outputs) as any} selectedOption={outSel}
           onChange={(e: any) => { setOutSel(e.data); call("set_audio_output", e.data).catch(() => {}); }} />
-      </SR>
-      <SR><div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}><IcMic /> {t("audio_input")}</div></SR>
-      <SR>
+      </Labeled>
+      <Labeled label={t("audio_input")}>
         <Dropdown rgOptions={opt(dev.inputs) as any} selectedOption={inSel}
           onChange={(e: any) => { setInSel(e.data); call("set_audio_input", e.data).catch(() => {}); }} />
-      </SR>
-      <SR>
-        <DialogButton onClick={reload} disabled={reloading} style={{ fontSize: 13, marginTop: 6 }}>
-          <IcRefresh /> {t("audio_reload")}
-        </DialogButton>
-      </SR>
+      </Labeled>
+      <ActBtn onClick={reload} disabled={reloading}><IcRefresh /> {t("audio_reload")}</ActBtn>
     </>
   );
 };
@@ -1820,9 +1756,7 @@ const MicProcessingConfig = () => {
 
   return (
     <>
-      <SR><div style={{ fontSize: 12, opacity: 0.85, margin: "2px 0" }}><IcMic /> {t("mic_noise_reduction")}</div></SR>
-      <SR><div style={{ fontSize: 11, opacity: 0.65, marginBottom: 6 }}>{t("mic_speaker_hint")}</div></SR>
-      <SR>
+      <Labeled label={t("mic_noise_reduction")} note={t("mic_speaker_hint")}>
         <Dropdown rgOptions={noiseOpts as any} selectedOption={cfg.noise}
           onChange={(e: any) => {
             setCfg({ ...cfg, noise: e.data });
@@ -1832,7 +1766,7 @@ const MicProcessingConfig = () => {
               .then((r) => { if (r && r.noise && r.noise !== e.data) setCfg((c: any) => ({ ...c, noise: r.noise })); })
               .catch(() => {});
           }} />
-      </SR>
+      </Labeled>
       <SR>
         <ToggleField
           label={t("mic_echo_cancellation")}
@@ -1873,16 +1807,12 @@ const AboutSection = () => {
   return (
     <>
       <SR>
-        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}><IcInfo /> {t("about")}</div>
-      </SR>
-      <SR>
         <div style={{ fontSize: 11, color: "#aaa", lineHeight: 1.6 }}>
           <div><b style={{ color: "#fff" }}>Steamcord</b>{version ? ` v${version}` : ""}</div>
           <div>{t("about_by")} <span style={{ color: "#67a3ff" }}>Necrosiak</span></div>
         </div>
       </SR>
       <SR>
-        <div style={{ height: 8 }} />
         <WideBtn focused={ghFocused} onFocus={() => setGhFocused(true)} onBlur={() => setGhFocused(false)} onClick={() => open("https://github.com/Necrosiak/Steamcord")}><IcGithub /> GitHub</WideBtn>
       </SR>
     </>
@@ -1900,18 +1830,14 @@ const LogoutSection = () => {
     onFocus: () => setFocused(key),
     onBlur: () => setFocused((f: string | null) => (f === key ? null : f)),
     style: {
-      margin: 0, padding: "5px 0", minHeight: 0, fontSize: 11, fontWeight: 600,
-      borderRadius: 6, color: "#fff", background: bg,
-      ...focusHalo(DANGER, focused === key),
+      margin: 0, padding: "9px 10px", minHeight: 38, minWidth: 0, fontSize: 13, fontWeight: 600, lineHeight: 1.25, whiteSpace: "normal",
+      borderRadius: 8, color: "#fff", background: bg,
+      ...focusHalo(DANGER, focused === key, 1),
       ...extra,
     },
   });
   return (
     <>
-      <hr />
-      <SR>
-        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}><IcLogout /> {t("config_account")}</div>
-      </SR>
       <SR>
         {!confirm ? (
           <Btn onClick={() => setConfirm(true)} {...btn("out", "rgba(237,66,69,0.6)", { width: "100%" })}>
@@ -2039,7 +1965,7 @@ const VoiceShortcutConfig = () => {
             return (
               <SR key={kind}>
                 <div style={{
-                  display: "grid", gridTemplateColumns: "68px 1fr 66px",
+                  display: "grid", gridTemplateColumns: "68px minmax(0, 1fr) 74px",
                   alignItems: "center", columnGap: 8, fontSize: 12, margin: "4px 0",
                 }}>
                   <span style={{ opacity: 0.7 }}>{label}</span>
@@ -2051,10 +1977,7 @@ const VoiceShortcutConfig = () => {
                   </b>
                   <span style={{ justifySelf: "end" }}>
                     {b && (
-                      <DialogButton onClick={() => clearBinding(kind)}
-                        style={{ fontSize: 11, minWidth: 0, padding: "2px 8px" }}>
-                        {t("shortcut_clear")}
-                      </DialogButton>
+                      <MiniBtn onClick={() => clearBinding(kind)}>{t("shortcut_clear")}</MiniBtn>
                     )}
                   </span>
                 </div>
@@ -2072,16 +1995,12 @@ const VoiceShortcutConfig = () => {
               <SR>
                 {/* Annuler doit rester atteignable À LA MANETTE : l'utilisateur
                     regarde l'écran du Deck, le clavier peut être hors de portée. */}
-                <DialogButton onClick={() => capRef.current?.cancel()} style={{ fontSize: 13 }}>
-                  {t("shortcut_cancel")}
-                </DialogButton>
+                <ActBtn onClick={() => capRef.current?.cancel()}>{t("shortcut_cancel")}</ActBtn>
               </SR>
             </>
           ) : (
             <SR>
-              <DialogButton onClick={onCapture} style={{ fontSize: 13 }}>
-                {t("shortcut_capture")}
-              </DialogButton>
+              <ActBtn onClick={onCapture}>{t("shortcut_capture")}</ActBtn>
             </SR>
           )}
 
@@ -2134,54 +2053,22 @@ const OpenViewConfig = () => {
   ];
   return (
     <>
-      <SR><div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>{t("open_lbl_tab")}</div></SR>
-      <SR>
-        <Dropdown
-          rgOptions={topOpts as any}
-          selectedOption={top}
-          onChange={(o: any) => { setOpenTop(o.data); setTop(o.data); }}
-        />
-      </SR>
-      <SR><div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>{t("open_lbl_list")}</div></SR>
-      <SR>
-        <Dropdown
-          rgOptions={srcOpts as any}
-          selectedOption={src}
-          onChange={(o: any) => { setOpenSrc(o.data); setSrc(o.data); }}
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>
-          {t("config_open_on_desc")}
-        </div>
-      </SR>
-      <SR><div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 2px" }}>{t("open_lbl_icon")}</div></SR>
-      <SR>
-        <Dropdown
-          rgOptions={bigOpts as any}
-          selectedOption={big}
-          onChange={(o: any) => { setOpenBig(o.data); setBig(o.data); }}
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>
-          {t("config_open_xv_desc")}
-        </div>
-      </SR>
-      <SR>
-        <SliderFieldAny
-          label={t("config_veil", { v: veil })}
-          value={veil}
-          min={60} max={100} step={2}
-          onChange={(v: number) => { setVeil(v); setVeilState(clampVeil(v)); }}
-          bottomSeparator="none"
-        />
-      </SR>
-      <SR>
-        <div style={{ fontSize: 11, opacity: 0.6, margin: "2px 0 4px" }}>
-          {t("config_veil_desc")}
-        </div>
-      </SR>
+      <Labeled label={t("open_lbl_tab")}>
+        <Dropdown rgOptions={topOpts as any} selectedOption={top}
+          onChange={(o: any) => { setOpenTop(o.data); setTop(o.data); }} />
+      </Labeled>
+      <Labeled label={t("open_lbl_list")} note={t("config_open_on_desc")}>
+        <Dropdown rgOptions={srcOpts as any} selectedOption={src}
+          onChange={(o: any) => { setOpenSrc(o.data); setSrc(o.data); }} />
+      </Labeled>
+      <Labeled label={t("open_lbl_icon")} note={t("config_open_xv_desc")}>
+        <Dropdown rgOptions={bigOpts as any} selectedOption={big}
+          onChange={(o: any) => { setOpenBig(o.data); setBig(o.data); }} />
+      </Labeled>
+      <Labeled note={t("config_veil_desc")}>
+        <SliderField label={t("config_veil", { v: veil })} value={veil} min={60} max={100} step={2}
+          onChange={(v: number) => { setVeil(v); setVeilState(clampVeil(v)); }} />
+      </Labeled>
     </>
   );
 };
@@ -2213,7 +2100,6 @@ const DisplayNameConfig = () => {
     <>
       <SR>
         <TextField
-          label={t("config_display_name")}
           description={t("display_name_desc", { login: state?.me?.username || "" })}
           value={draft}
           onChange={(e: any) => setDraft(String(e?.target?.value ?? "").slice(0, 32))}
@@ -2330,18 +2216,6 @@ const VoiceDesktopModeSetting = () => {
   );
 };
 
-// #43 (moi952) : les rangées de réglages n'ont aucune marge propre — deux
-// contrôles se touchaient (menus déroulants à 1 px, interrupteurs collés au
-// champ de texte). On espace deux rangées interactives qui se suivent ; une note
-// sous son contrôle reste collée. Même écart après la note d'un contrôle
-// (contrôle, note en 11 px, contrôle suivant) ; un libellé posé au-dessus de son
-// menu (12 px) ne bouge pas. Posé ici et plus dans la vue agrandie seule : le
-// QAM montre les mêmes réglages et avait le même défaut (retour moi952 24/09).
-const CTL = ":has(button, input, .Focusable)";
-const NOTE = `:not(${CTL}):has(> div[style*="font-size: 11px"])`;
-const SETTINGS_GAPS = `.sc-settings > *${CTL} + *${CTL},
-.sc-settings > *${CTL} + *${NOTE} + *${CTL} { margin-top: 8px; }`;
-
 // #86 : l'entrée « Steamcord » du menu principal Steam est facultative ;
 // le panneau d'accès rapide reste disponible quand elle est retirée.
 const LinkAndTabSettings = () => {
@@ -2386,73 +2260,61 @@ const readCfgCat = (): CfgCat => {
   try { const v = localStorage.getItem(CFG_CAT_KEY) as CfgCat; if (CFG_CATS.includes(v)) return v; } catch {}
   return "account";
 };
-const CfgHead = ({ icon, children }: any) => (
-  <SR><div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>{icon} {children}</div></SR>
-);
+// Une carte par sujet (Kit.tsx) : plus de titres nus ni de traits de séparation.
 const CfgCatContent = ({ cat }: { cat: CfgCat }) => {
   switch (cat) {
     case "account": return <>
-      <SR><DiscordRuntimeControl /></SR>
-      <hr />
-      <CfgHead icon={<IcUser />}>{t("config_display_name")}</CfgHead>
-      <DisplayNameConfig />
-      <hr />
-      <CfgHead icon={<IcUser />}>{t("accounts_title")}</CfgHead>
-      <AccountsSection />
-      <LogoutSection />
+      <Panel title={t("accounts_title")} icon={<IcUser />}><AccountsSection /></Panel>
+      <Panel title={t("config_display_name")} icon={<IcChat />}><DisplayNameConfig /></Panel>
+      <Panel><DiscordRuntimeControl /></Panel>
+      <Panel title={t("config_account")} icon={<IcLogout />}><LogoutSection /></Panel>
     </>;
     case "status": return <>
-      <CfgHead icon={<IcController />}>{t("config_status")}</CfgHead>
-      <StatusAutoToggle />
-      <RpcToggle />
-      <RpcDetectToggle />
-      <RpcOverrideField />
-      <SR><div style={{fontSize: 11, opacity: 0.65}}>{t("rpc_gfn_native_desc")}</div></SR>
-      <DiagnosticsSetting action="get_game_diagnostics" label={t("game_diagnostics")} description={t("game_diagnostics_desc")} />
+      <Panel title={t("config_status")} icon={<IcController />}>
+        <StatusAutoToggle />
+        <RpcToggle />
+        <RpcDetectToggle />
+        <RpcOverrideField />
+        <Note>{t("rpc_gfn_native_desc")}</Note>
+      </Panel>
+      <Panel>
+        <DiagnosticsSetting action="get_game_diagnostics" label={t("game_diagnostics")} description={t("game_diagnostics_desc")} />
+      </Panel>
     </>;
     case "sound": return <>
       <HostFeature name="audio_routing">
-        <CfgHead icon={<IcHeadphones />}>{t("config_audio")}</CfgHead>
-        <VoiceDesktopModeSetting />
-        <AudioDevicesConfig />
-        <hr />
+        <Panel title={t("config_audio")} icon={<IcHeadphones />}><AudioDevicesConfig /></Panel>
       </HostFeature>
-      <CfgHead icon={<IcMic />}>{t("config_mic")}</CfgHead>
-      <MicProcessingConfig />
+      <Panel title={t("config_mic")} icon={<IcMic />}><MicProcessingConfig /></Panel>
       <HostFeature name="controller_shortcut">
-        <hr />
-        <CfgHead icon={<IcJoystick />}>{t("config_shortcut")}</CfgHead>
-        <VoiceShortcutConfig />
+        <Fold title={t("config_shortcut")} icon={<IcJoystick />}><VoiceShortcutConfig /></Fold>
       </HostFeature>
+      <HostFeature name="audio_routing"><Panel><VoiceDesktopModeSetting /></Panel></HostFeature>
     </>;
     case "notifs": return <>
-      <CfgHead icon={<IcBell />}>{t("config_notifs")}</CfgHead>
-      <NotifStyleToggle />
-      <NotifModeSetting ctx="in_game" />
-      <NotifModeSetting ctx="idle" />
-      <NotifSoundSetting />
-      <StreamerModeSetting />
+      <Panel title={t("config_notifs")} icon={<IcBell />}>
+        <NotifModeSetting ctx="in_game" />
+        <NotifModeSetting ctx="idle" />
+        <NotifSoundSetting />
+      </Panel>
+      <Panel><NotifStyleToggle /><StreamerModeSetting /></Panel>
     </>;
     case "video": return <>
-      <CfgHead icon={<IcCameraVideo />}>{t("cfg_cat_video_title")}</CfgHead>
-      <StreamQualitySetting />
-      <HostFeature name="audio_routing"><ScreenCamSetting /></HostFeature>
-      <HostFeature name="keep_awake"><KeepAwakeSetting /></HostFeature>
-      <DiagnosticsSetting action="get_video_diagnostics" label={t("video_diagnostics")} description={t("video_diagnostics_desc")} />
+      <Panel title={t("cfg_cat_video_title")} icon={<IcCameraVideo />}>
+        <StreamQualitySetting />
+        <HostFeature name="audio_routing"><ScreenCamSetting /></HostFeature>
+        <HostFeature name="keep_awake"><KeepAwakeSetting /></HostFeature>
+      </Panel>
+      <Panel>
+        <DiagnosticsSetting action="get_video_diagnostics" label={t("video_diagnostics")} description={t("video_diagnostics_desc")} />
+      </Panel>
     </>;
     default: return <>
-      <CfgHead icon={<IcChat />}>{t("config_open_on")}</CfgHead>
-      <OpenViewConfig />
-      <MenuEntryToggle />
-      <LinkAndTabSettings />
-      <hr />
-      <CfgHead icon={<IcGear />}>{t("proxy_section")}</CfgHead>
-      <ProxySection />
-      <hr />
-      <CfgHead icon={<IcRefresh />}>{t("config_updates")}</CfgHead>
-      <UpdaterSection />
-      <hr />
-      <AboutSection />
+      <Panel title={t("config_open_on")} icon={<IcChat />}><OpenViewConfig /></Panel>
+      <Panel><MenuEntryToggle /><LinkAndTabSettings /></Panel>
+      <Fold title={t("proxy_section")} icon={<IcGear />}><ProxySection /></Fold>
+      <Panel title={t("config_updates")} icon={<IcRefresh />}><UpdaterSection /></Panel>
+      <Panel title={t("about")} icon={<IcInfo />}><AboutSection /></Panel>
     </>;
   }
 };
@@ -2462,21 +2324,24 @@ const ConfigPanel = () => {
   const [focus, setFocus] = useState<string | null>(null);
   const setCat = (c: CfgCat) => { setCatState(c); try { localStorage.setItem(CFG_CAT_KEY, c); } catch {} };
   const icons: Record<CfgCat, any> = {
-    account: <IcUser />, status: <IcController />, sound: <IcHeadphones />,
-    notifs: <IcBell />, video: <IcCameraVideo />, general: <IcGear />,
+    account: <IcUser size="1.35em" />, status: <IcController size="1.35em" />, sound: <IcHeadphones size="1.35em" />,
+    notifs: <IcBell size="1.35em" />, video: <IcCameraVideo size="1.35em" />, general: <IcGear size="1.35em" />,
   };
   const btn = (c: CfgCat) => (
-    <TabBtn key={c} active={cat === c} focused={focus === c} fontSize={12}
+    <TabBtn key={c} stacked active={cat === c} focused={focus === c}
       onClick={() => setCat(c)} onFocus={() => setFocus(c)}
       onBlur={() => setFocus((f) => (f === c ? null : f))}>
-      {icons[c]} {t("cfg_cat_" + c)}
+      {icons[c]}<span>{t("cfg_cat_" + c)}</span>
     </TabBtn>
   );
   return (
     <div className="sc-settings">
-      <style>{SETTINGS_GAPS}</style>
-      <TabRow>{CFG_CATS.slice(0, 3).map(btn)}</TabRow>
-      <TabRow>{CFG_CATS.slice(3).map(btn)}</TabRow>
+      {/* Aussi posé par le menu rapide : la vue agrandie vit dans une autre fenêtre. */}
+      <KitStyle />
+      <TabBar>
+        <TabLine>{CFG_CATS.slice(0, 3).map(btn)}</TabLine>
+        <TabLine>{CFG_CATS.slice(3).map(btn)}</TabLine>
+      </TabBar>
       <CfgCatContent key={cat} cat={cat} />
     </div>
   );
@@ -2487,9 +2352,7 @@ export default definePlugin(() => {
   // Do not unwrap its components or lock shared React/JSX factory properties.
 
   // Diagnostic: which @decky/ui components are defined after Steam update?
-  console.log('[Steamcord] PanelSection=' + !!PanelSection + ' PanelSectionRow=' + !!PanelSectionRow +
-    ' Focusable=' + !!Focusable + ' DialogButton=' + !!DialogButton +
-    ' Toggle=' + !!Toggle + ' SliderField=' + !!SliderField + ' Dropdown=' + !!Dropdown);
+  console.log('[Steamcord] PanelSection=' + !!PanelSection + ' Focusable=' + !!Focusable + ' DialogButton=' + !!DialogButton);
 
   // #25 — on charge le mode de notification en jeu AVANT que la première notif
   // puisse tomber. En cas d'échec on reste sur "all", c'est-à-dire le

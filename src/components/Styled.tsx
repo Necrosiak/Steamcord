@@ -137,7 +137,7 @@ export function CardBtn({ active, focused, color, disabled, center, big, onClick
         padding: big ? `${px(12)}px ${px(14)}px` : `${px(8)}px ${px(10)}px`,
         margin: 0, minHeight: px(big ? 44 : 36), boxSizing: "border-box",
         overflow: "visible", lineHeight: 1.2,
-        borderRadius: px(6), color: "#fff", fontSize: px(big ? 14 : 13), fontWeight: active ? 700 : 400,
+        borderRadius: px(8), color: "#fff", fontSize: px(big ? 14 : 13), fontWeight: active ? 700 : 400,
         background: active ? c : "rgba(255,255,255,0.05)",
         border: active ? "1px solid " + c : "1px solid transparent",
         opacity: disabled ? 0.5 : 1,
@@ -173,10 +173,11 @@ export function ActionCard({ color, active, disabled, center, big, onClick, chil
 
 // Square icon button (voice toolbar) with the same halo treatment. `active`
 // paints the accent as a solid background (e.g. muted/live state).
+// Les boutons vocaux se partagent la largeur de leur carte.
 export function toolbarBtnStyle(px: (n: number) => number) {
   return {
-    height: px(48), width: px(52), minWidth: px(52), minHeight: px(48),
-    padding: 0, marginRight: px(6), boxSizing: "border-box" as const,
+    height: px(42), minHeight: px(42), flex: "1 1 0", width: "auto", minWidth: 0, maxWidth: px(160),
+    margin: 0, padding: 0, boxSizing: "border-box" as const,
     overflow: "visible" as const, lineHeight: 1, fontSize: px(20),
   };
 }
@@ -197,8 +198,8 @@ export function IconBtn({ color, active, disabled, title, onClick, children }: a
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-        ...toolbarBtnStyle(px),
-        marginRight: 0,
+        height: px(48), width: px(52), minWidth: px(52), minHeight: px(48), padding: 0, margin: 0,
+        boxSizing: "border-box", overflow: "visible", lineHeight: 1, fontSize: px(20),
         display: "flex", alignItems: "center", justifyContent: "center",
         borderRadius: px(6), color: "#fff",
         background: active ? c : "rgba(255,255,255,0.06)",
@@ -404,10 +405,10 @@ export function InlineBtn({ on, color, tone, big, disabled, onClick, title, chil
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-        width: "100%", margin: 0, padding: `${px(big ? 7 : 5)}px 0`, minHeight: px(big ? 34 : 28),
-        boxSizing: "border-box", borderRadius: px(big ? 10 : 8),
+        width: "100%", margin: 0, padding: `${px(big ? 7 : 5)}px 0`, minHeight: px(big ? 38 : 32),
+        boxSizing: "border-box", borderRadius: px(8),
         display: "flex", alignItems: "center", justifyContent: "center", gap: px(big ? 8 : 6),
-        fontSize: px(big ? 12 : 11), fontWeight: 600, lineHeight: 1.2, color: "#fff",
+        fontSize: px(big ? 13 : 12), fontWeight: 600, lineHeight: 1.2, color: "#fff",
         overflow: "visible", opacity: disabled ? 0.5 : 1,
         background: on ? c : focused ? hexA(ACCENT, 0.85) : rest,
         ...focusHalo(on ? c : ACCENT, focused),
@@ -438,8 +439,8 @@ export function MiniBtn({ onClick, disabled, title, compact, dmAction, onGamepad
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-          margin: 0, padding: compact ? px(4) : `${px(3)}px ${px(9)}px`, minHeight: px(compact ? 28 : 26), minWidth: compact ? px(28) : 0,
-          width: compact ? px(28) : undefined, flex: compact ? `0 0 ${px(28)}px` : undefined,
+          margin: 0, padding: compact ? px(4) : `${px(3)}px ${px(9)}px`, minHeight: px(compact ? 34 : 32), minWidth: compact ? px(34) : 0,
+          width: compact ? px(34) : undefined, flex: compact ? `0 0 ${px(34)}px` : undefined,
         boxSizing: "border-box", borderRadius: px(8), fontSize: px(11), lineHeight: 1.2,
         color: "#fff", overflow: "visible", opacity: disabled ? 0.5 : 1,
           display: "flex", alignItems: "center", justifyContent: compact ? "center" : undefined, flexShrink: compact ? 0 : undefined, gap: px(5),
@@ -498,7 +499,7 @@ export function CollapseHeader({ open, icon, right, onClick, children }: any) {
   }, []);
   return (
     <div ref={measure} style={{ width: "100%" }}>
-    <Btn noFocusRing
+    <Btn noFocusRing aria-expanded={!!open}
       onClick={onClick}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -515,7 +516,7 @@ export function CollapseHeader({ open, icon, right, onClick, children }: any) {
       }}
     >
       {icon}
-      <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <span style={{ flex: 1, minWidth: 0, textAlign: "left", whiteSpace: "normal" }}>
         {children}
       </span>
       {right}

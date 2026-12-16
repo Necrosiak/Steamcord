@@ -2,10 +2,12 @@ import { Focusable, ModalRoot, NavEntryPositionPreferences, TextField } from "@d
 import { addEventListener, call, removeEventListener } from "@decky/api";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { errText, t } from "../i18n";
-import { Btn, ChipBtn, Message, MessageRow, draftByChannel, failReason, notifyTypingThrottled, isInteractingWithMessage, lastMessageInteractionAt, onMessageFocus, qamWatchedChannel } from "./TextChat";
+import { Btn, ChipBtn, Message, MessageRow, continuesPrevious, draftByChannel, failReason, notifyTypingThrottled, isInteractingWithMessage, lastMessageInteractionAt, onMessageFocus, qamWatchedChannel } from "./TextChat";
 import { ScreenshotPickerButton } from "./ScreenshotPicker";
 import { ClipPickerButton } from "./ClipPicker";
 import { ActionCard, ACCENT, focusHalo, SteamcordModalFrame } from "./Styled";
+import { KitStyle, Note } from "./Kit";
+import { useQamUi } from "../qamUi";
 import { useSteamcordState } from "../hooks/useSteamcordState";
 
 const ModalRootAny = ModalRoot as any;
@@ -16,7 +18,9 @@ const ModalRootAny = ModalRoot as any;
 // Focusable flow-children="row" attend ses enfants focusables en
 // contact direct, un wrapper intermédiaire casse la navigation de toute la
 // rangée, pas seulement de l'enfant enveloppé.
-export function SendBtn({ disabled, onClick, children }: { disabled?: boolean; onClick: () => void; children: any }) {
+// `secondary` : le bouton voisin, plus large et sans la couleur de l'action.
+export function SendBtn({ disabled, secondary, onClick, children }: { disabled?: boolean; secondary?: boolean; onClick: () => void; children: any }) {
+  const { px } = useQamUi();
   const [focused, setFocused] = useState(false);
   return (
     <Btn noFocusRing
@@ -27,12 +31,14 @@ export function SendBtn({ disabled, onClick, children }: { disabled?: boolean; o
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-        flex: "1 1 0", minWidth: 0, padding: "6px 0", fontSize: 13, minHeight: 0,
+        flex: secondary ? "1.5 1 0" : "1 1 0", width: 0, minWidth: 0, padding: `${px(6)}px ${px(6)}px`, fontSize: px(13), fontWeight: 600,
+        minHeight: px(38), height: "auto", lineHeight: 1.2, whiteSpace: "normal",
+        display: "flex", alignItems: "center", justifyContent: "center", gap: px(6),
         color: "#fff", textAlign: "center", boxSizing: "border-box",
-        borderRadius: 8, margin: 0, overflow: "visible",
-        background: focused ? "rgba(88,101,242,0.85)" : "rgba(255,255,255,0.08)",
+        borderRadius: px(8), margin: 0, overflow: "visible",
+        background: focused || !(disabled || secondary) ? ACCENT : "rgba(255,255,255,0.08)",
         opacity: disabled ? 0.5 : 1,
-        ...focusHalo(ACCENT, focused),
+        ...focusHalo(ACCENT, focused, 1),
       }}
     >
       {children}
@@ -651,7 +657,7 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
         <div
           id={FS_MSG_LIST_ID}
           ref={attachShortcutList}
-          style={{ flex: 1, overflowY: "auto", /* #43 : 3 px à gauche, sinon l'anneau du message focalisé est rogné */ padding: "0 4px 0 3px", display: "flex", flexDirection: "column-reverse", overflowAnchor: "none" }}
+          style={{ flex: 1, overflowY: "auto", /* #43 : 3 px à gauche, sinon l'anneau du message focalisé est rogné */ padding: "3px 4px 3px 3px", display: "flex", flexDirection: "column-reverse", overflowAnchor: "none" }}
           onScroll={(e: any) => {
             // Un scroll qui n'est PAS le nôtre (stick manette, gâchette) veut
             // dire que l'utilisateur reprend la main : l'ancre posée sur ce
@@ -667,19 +673,20 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
             navEntryPreferPosition={NavEntryPositionPreferences.LAST}
             style={{ flexShrink: 0 }}
           >
-            {messages === null && <div style={{ padding: 8, opacity: 0.6, fontSize: 13 }}>{t("loading_messages")}</div>}
-            {messages !== null && messages.length === 0 && <div style={{ padding: 8, opacity: 0.5, fontSize: 13 }}>{t("no_messages")}</div>}
+            {messages === null && <Note>{t("loading_messages")}</Note>}
+            {messages !== null && messages.length === 0 && <Note>{t("no_messages")}</Note>}
             {messages !== null && messages.length > 0 && hasMore && (
               <ActionCard disabled={loadingOlder} onClick={loadOlder} center>
                 {loadingOlder ? t("loading_older") : t("load_older")}
               </ActionCard>
             )}
-            {messages?.map((m) => (
+            {messages?.map((m, i) => (
               <MessageRow
                 key={m.id}
                 m={m}
                 channelId={channelId}
                 isMine={!!myId && m.author_id === myId}
+                grouped={continuesPrevious(messages[i - 1], m)}
                 onLocalUpdate={(patch) => setMessages((prev) => prev?.map((x) => x.id === m.id ? { ...x, ...patch } : x) ?? prev)}
                 onLocalDelete={() => setMessages((prev) => prev?.filter((x) => x.id !== m.id) ?? prev)}
                 onReply={() => setReplyTarget({ id: m.id, author: m.author })}
@@ -696,8 +703,8 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
 
         {replyTarget && (
           <div style={{
-            display: "flex", alignItems: "center", gap: 6, marginTop: 8, padding: "4px 8px",
-            borderRadius: 6, background: "rgba(255,255,255,0.06)", fontSize: 11,
+            display: "flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 10px",
+            borderRadius: 8, background: "rgba(255,255,255,0.06)", fontSize: 11,
           }}>
             <span style={{ flex: 1, opacity: 0.85, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               ↩ {t("replying_to", { name: replyTarget.author })}
@@ -706,7 +713,7 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
           </div>
         )}
 
-        <div id={FS_COMPOSER_ID} ref={attachShortcutComposer} style={{ marginTop: 8 }}>
+        <div id={FS_COMPOSER_ID} className="sc-text" ref={attachShortcutComposer} style={{ marginTop: 8 }}>
           <TextField
             value={draft}
             placeholder={t("message_placeholder")}
@@ -738,7 +745,6 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
                 send();
               }
             }}
-            style={{ fontSize: 13, width: "100%" }}
           />
           {/* Envoyer + capture d'écran sur la même rangée (retour user #20 :
               le gros bloc d'origine — titre/vignette/ligne cible — prenait
@@ -751,14 +757,14 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
               récurrent qui empêchait même les nouveaux messages de s'afficher —
               bug très probablement présent partout ailleurs dans ce plugin
               (et les 3 autres) depuis une mise à jour du client Steam). */}
-          <Focusable flow-children="row" style={{ display: "flex", gap: 6, marginTop: 4 }}>
+          <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
             <SendBtn disabled={sending || !draft.trim()} onClick={send}>
               {sending ? "…" : t("send")}
             </SendBtn>
             <ScreenshotPickerButton channelId={channelId} />
             <ClipPickerButton channelId={channelId} />
           </Focusable>
-          {error && <div style={{ color: "#ff6b6b", fontSize: 11, marginTop: 4 }}>{error}</div>}
+          {error && <Note color="#ff8a8c">{error}</Note>}
         </div>
       </Focusable>
     </>
@@ -775,7 +781,7 @@ export function ChatFullscreenModal({ closeModal, ...props }:
       onCancelActionDescription={t("video_exit_fullscreen")}
       bAllowFullSize
     >
-      <SteamcordModalFrame><ChatView {...props} /></SteamcordModalFrame>
+      <SteamcordModalFrame><KitStyle /><ChatView {...props} /></SteamcordModalFrame>
     </ModalRootAny>
   );
 }

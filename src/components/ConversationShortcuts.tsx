@@ -5,6 +5,7 @@ import { useSteamcordState } from "../hooks/useSteamcordState";
 import { MiniBtn, Notice, RowBtn, SteamcordModalFrame, listHalo } from "./Styled";
 import { ChatFullscreenModal } from "./ChatFullscreen";
 import { errText, t } from "../i18n";
+import { IcChat } from "./Icons";
 
 type Conversation = { id: string; name: string; dm: boolean; guild: string; pinned: boolean };
 function FavoriteIcon({ filled }: { filled: boolean }) {
@@ -98,5 +99,5 @@ export function ConversationShortcutsLauncher() {
       </div>
     </SteamcordModalFrame></ModalRoot>);
   };
-  return <RowBtn onClick={launch}>{t("conversations_title")}</RowBtn>;
+  return <RowBtn radius={8} minHeight={38} onClick={launch}><IcChat /><span style={{ fontWeight: 600 }}>{t("conversations_title")}</span></RowBtn>;
 }

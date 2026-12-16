@@ -2,7 +2,8 @@ import { DialogButton, Focusable, NavEntryPositionPreferences, showModal, TextFi
 import { addEventListener, call, removeEventListener } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { t, errText } from "../i18n";
-import { useFillHeight, focusHalo, ACCENT, InlineBtn, MiniBtn, Notice, Rail, RowBtn } from "./Styled";
+import { useFillHeight, focusHalo, listHalo, hexA, ACCENT, InlineBtn, MiniBtn, Notice, Rail, RowBtn } from "./Styled";
+import { Note, PANEL_BG, PANEL_BORDER, Tile } from "./Kit";
 import { useChatPanelHeight } from "../chatPanelLayout";
 import { useQamUi } from "../qamUi";
 import { useBackHandler } from "../backNav";
@@ -17,6 +18,7 @@ import { openForward } from "./ForwardModal";
 import { useSteamcordState } from "../hooks/useSteamcordState";
 import { useDmChannels } from "../hooks/useDmChannels";
 import { DmPinButton } from "./DmPinButton";
+import { DmSections } from "./DmSections";
 
 // Intervalle de polling au niveau module (évite useRef — déconseillé dans le
 // QAM DeckyLoader). Une seule instance de TextChat à la fois (le parent monte
@@ -152,6 +154,14 @@ export { openUrl } from "../openLink";
 export const thumbUrl = (img: MsgImage) => {
   const base = img.proxy_url || img.url;
   return base + (base.includes("?") ? "&" : "?") + "width=240&height=240";
+};
+
+// Message qui prolonge le précédent (même auteur, moins de cinq minutes, pas une
+// réponse) : on ne répète ni la photo ni le pseudo, comme dans Discord.
+export const continuesPrevious = (prev: Message | undefined, m: Message): boolean => {
+  if (!prev || m.reply_to || prev.author_id !== m.author_id || prev.author !== m.author) return false;
+  const gap = new Date(m.ts ?? "").getTime() - new Date(prev.ts ?? "").getTime();
+  return gap >= 0 && gap < 5 * 60_000;
 };
 
 // Extrait les liens http(s) du texte (dédupliqués, sans la ponctuation finale).
@@ -366,8 +376,10 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUpdate, onLocalDelete, onReply }: {
+export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, onLocalUpdate, onLocalDelete, onReply }: {
   m: Message; channelId?: string; isMine?: boolean;
+  // Prolonge le message du dessus : voir continuesPrevious.
+  grouped?: boolean;
   // `passive` : la ligne reste un arrêt de nav (on doit pouvoir remonter le fil
   // depuis le QAM) mais ne contient AUCUN arrêt interne — ni lien ni image
   // focusable. Un seul cran = un message, jamais un sous-élément, ce qui rend
@@ -526,53 +538,60 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
   const hasInteractiveChild = !passive && (!!channelId || links.length > 0
     || (m.images?.length ?? 0) > 0 || videos.length > 0 || docs.length > 0);
 
+  // Bulle. Dans le menu rapide elle épouse son texte, les miennes à droite ; en
+  // grand, pleine largeur, car chaque message porte sa rangée d'actions.
+  const mine = !!isMine;
   const rowStyle = {
-    display: "block", textAlign: "left" as const, width: "100%", color: "#fff",
-    marginBottom: 8, marginTop: 0, fontSize: px(14), lineHeight: 1.35, minHeight: 0,
-    borderRadius: 6, padding: `${px(4)}px ${px(6)}px`, boxSizing: "border-box" as const,
-    background: focused ? "rgba(88,101,242,0.22)" : "transparent",
-    boxShadow: focused ? "0 0 0 1px rgba(88,101,242,0.7)" : "none",
-    transition: "background .08s ease, box-shadow .08s ease",
+    display: "block", textAlign: "left" as const, color: "#fff",
+    width: passive ? "fit-content" : "100%", maxWidth: passive ? "90%" : "100%", minWidth: 0,
+    margin: `${px(grouped ? 3 : 8)}px 0 0 ${passive && mine ? "auto" : "0"}`,
+    fontSize: px(14), lineHeight: 1.35, minHeight: 0, height: "auto",
+    borderRadius: px(12), padding: `${px(6)}px ${px(10)}px`, boxSizing: "border-box" as const,
+    background: mine ? hexA(ACCENT, focused ? 0.5 : 0.3) : focused ? "rgba(255,255,255,0.12)" : PANEL_BG,
+    border: mine ? `1px solid ${hexA(ACCENT, 0.5)}` : PANEL_BORDER,
+    ...listHalo(focused),
+    // En grand, le blanc est pris par la puce ou l'en-tête qui a le focus.
+    ...(focused && hasInteractiveChild ? { boxShadow: `0 0 0 2px ${ACCENT}` } : {}),
   };
 
   const head = (
     <>
       {m.reply_to && (
-        <div style={{ display: "flex", gap: 4, fontSize: 10, opacity: 0.6, marginBottom: 2 }}>
-          <span>↩</span>
-          <span style={{ fontWeight: 600 }}>{m.reply_to.author}</span>
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{renderContent(m.reply_to.content, m.mentions, myId)}</span>
+        <div style={{ display: "flex", gap: px(5), fontSize: px(11), opacity: 0.7, marginBottom: px(4),
+          paddingLeft: px(7), borderLeft: `${px(2)}px solid rgba(255,255,255,0.35)` }}>
+          <span style={{ fontWeight: 600, flexShrink: 0, maxWidth: "50%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.reply_to.author}</span>
+          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{renderContent(m.reply_to.content, m.mentions, myId)}</span>
         </div>
       )}
-      {/* Avatar en taille FIXE (16px, rond) + verticalAlign négatif pour
-          s'asseoir sur la ligne du pseudo sans changer la hauteur de ligne —
-          demande user : la miniature ne doit rien déformer. size=32 CDN pour
-          rester net sur écran haute densité. */}
-      <img
+      {/* Mes bulles du menu rapide se reconnaissent à leur côté et à leur
+          couleur : l'heure suffit. */}
+      {!grouped && <div style={{ display: "flex", alignItems: "center", gap: px(6), marginBottom: px(3), minWidth: 0 }}>
+      {!(passive && mine) && <><img
         src={m.avatar
           ? `https://cdn.discordapp.com/avatars/${m.author_id}/${m.avatar}.webp?size=64`
           : `https://cdn.discordapp.com/embed/avatars/0.png`}
         width={av} height={av}
         style={{
-          width: av, height: av, borderRadius: "50%", verticalAlign: "-4px",
-          marginRight: 6, objectFit: "cover", objectPosition: "center",
+          width: av, height: av, borderRadius: "50%", flexShrink: 0, objectFit: "cover", objectPosition: "center",
         }}
       />
-      <span style={{ color: colorFor(m.author_id), fontWeight: 600 }}>{m.author}</span>
-      {m.bot && <span style={{ fontSize: 8, background: "#5865f2", color: "#fff", borderRadius: 3, padding: "0 3px", marginLeft: 4 }}>BOT</span>}
-      <span style={{ opacity: 0.4, fontSize: 9, marginLeft: 5 }}>{shortTime(m.ts)}</span>
+      <span style={{ color: mine ? "#fff" : colorFor(m.author_id), fontSize: px(13), fontWeight: 700, minWidth: 0,
+        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.author}</span>
+      {m.bot && <span style={{ fontSize: px(9), background: ACCENT, color: "#fff", borderRadius: px(4), padding: `0 ${px(4)}px`, flexShrink: 0 }}>BOT</span>}</>}
+      <span style={{ opacity: 0.6, fontSize: px(10), flexShrink: 0 }}>{shortTime(m.ts)}</span>
+      </div>}
 
       {editing ? (
-        <div style={{ marginTop: 3 }}>
-          <TextField value={editDraft} onChange={(e: any) => setEditDraft(e?.target?.value ?? "")} style={{ fontSize: 12, width: "100%" }} />
-          <Focusable flow-children="row" style={{ display: "flex", gap: 4, marginTop: 3 }}>
-            <Btn disabled={busy || !editDraft.trim()} onClick={saveEdit} style={{ flex: 1, padding: "3px 0", fontSize: 11, minHeight: 0 }}>{t("save")}</Btn>
-            <Btn disabled={busy} onClick={() => { setEditing(false); setEditDraft(m.content); }} style={{ flex: 1, padding: "3px 0", fontSize: 11, minHeight: 0 }}>{t("cancel")}</Btn>
+        <div className="sc-text">
+          <TextField value={editDraft} onChange={(e: any) => setEditDraft(e?.target?.value ?? "")} />
+          <Focusable className="sc-act" flow-children="row" style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
+            <Btn disabled={busy || !editDraft.trim()} onClick={saveEdit} style={{ flex: 1, minWidth: 0 }}>{t("save")}</Btn>
+            <Btn disabled={busy} onClick={() => { setEditing(false); setEditDraft(m.content); }} style={{ flex: 1, minWidth: 0 }}>{t("cancel")}</Btn>
           </Focusable>
         </div>
       ) : (
         m.content
-          ? <div style={{ wordBreak: "break-word", whiteSpace: "pre-wrap", opacity: 0.92 }}>{renderContent(m.content, m.mentions, myId)}</div>
+          ? <div style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>{renderContent(m.content, m.mentions, myId)}</div>
           : (!hasBody && <div style={{ opacity: 0.4, fontStyle: "italic" }}>—</div>)
       )}
     </>
@@ -584,7 +603,7 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
           jusqu'à la tentative suivante : c'est la seule trace que l'utilisateur
           (et nous, via une capture) ait de ce qui a été refusé. */}
       {actionError && (
-        <div style={{ marginTop: 3, fontSize: 10, color: "#f23f43", wordBreak: "break-word" }}>{actionError}</div>
+        <div style={{ marginTop: px(4), fontSize: px(11), color: "#ff8a8c", overflowWrap: "anywhere" }}>{actionError}</div>
       )}
 
       {/* Miniatures : clic → même modale plein écran que les flux live. */}
@@ -594,7 +613,7 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
             const thumb = (
               <img
                 src={thumbUrl(img)}
-                style={{ width: px(160), height: "auto", maxHeight: px(200), display: "block", borderRadius: 6, objectFit: "cover" }}
+                style={{ width: px(160), maxWidth: "100%", height: "auto", maxHeight: px(200), display: "block", borderRadius: px(8), objectFit: "cover" }}
               />
             );
             const open = () => openMediaLightbox({ kind: "image", url: img.url });
@@ -620,8 +639,8 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
             const open = () => openMediaLightbox({ kind: "video", url: v.url, label: v.filename });
             const tile = (
               <div style={{
-                position: "relative", width: px(180), height: px(102),
-                background: "#000", borderRadius: 6, overflow: "hidden",
+                position: "relative", width: px(180), maxWidth: "100%", height: px(102),
+                background: "#000", borderRadius: px(8), overflow: "hidden",
               }}>
                 <video
                   src={v.url}
@@ -658,13 +677,14 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
       {links.map((u, i) => {
         const label = (
           <>
-            <span><IcLink /></span><span style={{ flex: 1, textAlign: "left", color: "#00a8fc", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{shortLink(u)}</span>
+            <span><IcLink /></span><span style={{ flex: 1, textAlign: "left", color: "#7cc8ff", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{shortLink(u)}</span>
           </>
         );
-        const linkStyle = { width: "100%", padding: "3px 8px", marginTop: 3, fontSize: 11, display: "flex", gap: 6, alignItems: "center" } as const;
+        const linkStyle = { width: "100%", minWidth: 0, minHeight: 0, boxSizing: "border-box", padding: `${px(5)}px ${px(8)}px`, fontSize: px(11),
+          display: "flex", gap: px(6), alignItems: "center", borderRadius: px(8), background: "rgba(0,0,0,0.25)" } as const;
         return passive
-          ? <div key={`l${i}`} style={{ ...linkStyle, opacity: 0.85 }}>{label}</div>
-          : <Btn key={`l${i}`} onClick={() => openUrl(u)} style={linkStyle}>{label}</Btn>;
+          ? <div key={`l${i}`} style={{ ...linkStyle, marginTop: px(5) }}>{label}</div>
+          : <div key={`l${i}`} className="sc-act" style={{ marginTop: px(5) }}><Btn noFocusRing onClick={() => openUrl(u)} style={linkStyle}>{label}</Btn></div>;
       })}
 
       {/* Pièces jointes ni image ni vidéo : une ligne PAR fichier, activable
@@ -679,7 +699,7 @@ export function MessageRow({ m, channelId, isMine, passive, preferred, onLocalUp
           ))}
         </div>
       ) : m.files > 0 ? (
-        <div style={{ opacity: 0.55, fontSize: 10, marginTop: 2 }}><IcPaperclip /> {m.files}</div>
+        <div style={{ opacity: 0.7, fontSize: px(11), marginTop: px(3) }}><IcPaperclip /> {m.files}</div>
       ) : null}
 
       {/* Réactions existantes (clic = ajouter/retirer la sienne) + bouton "+"
@@ -877,7 +897,7 @@ export function ChipBtn({ disabled, onClick, color, label, children }: { disable
 // Avatar d'une conversation privée (DM/GroupDM), même logique que DMBrowser.
 function DMAvatar({ ch }: { ch: DMChannel }) {
   const { px } = useQamUi();
-  const s = px(24);
+  const s = px(30);
   const imgStyle = { width: s, height: s, borderRadius: "50%", flexShrink: 0, objectFit: "cover" as const };
   if (ch.type === 3 && ch.icon) {
     return <img src={`https://cdn.discordapp.com/channel-icons/${ch.id}/${ch.icon}.webp?size=64`} width={s} height={s} style={imgStyle} />;
@@ -917,6 +937,7 @@ const scrollPreviewBottom = (el: HTMLElement | null) => setTimeout(() => {
 }, 50);
 
 export function TextChat({ source }: { source: "servers" | "dms" }) {
+  const myId = useSteamcordState()?.me?.id;
   const fillList = useFillHeight();
   const { px } = useQamUi();
   // Borner le panneau entier : seule la liste rétrécit/défile, pas la saisie.
@@ -1150,11 +1171,19 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
   if (channel) {
     const chId = channel.id;
     const preview = (messages ?? []).slice(-15);
+    const dm = channel.dm ? dms?.find((d) => d.id === chId) : undefined;
     return (
-      <div data-sc-chat-panel ref={chatPanel.ref} style={{ height: chatPanel.height, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <Btn onClick={closeChannel} style={{ flexShrink: 0, width: "100%", padding: `${px(6)}px ${px(8)}px`, fontSize: px(13), marginBottom: 6, display: "flex", gap: 6, minHeight: px(36) }}>
-          <span>←</span><span style={{ flex: 1, textAlign: "left" }}>{channel.dm ? channel.name : `#${channel.name}`}</span>
-        </Btn>
+      <div data-sc-chat-panel ref={chatPanel.ref} style={{ height: chatPanel.height, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", margin: "0 -3px", padding: "0 3px" }}>
+        {/* 3 px de chaque côté et en bas : place de l'anneau de focus, que le
+            panneau rognerait. En marges des enfants, seules comptées par
+            chatPanelHeight. */}
+        <div style={{ flexShrink: 0, marginTop: 3, marginBottom: px(6) }}>
+          <RowBtn radius={12} minHeight={44} onClick={closeChannel}>
+            <span aria-hidden="true" style={{ display: "flex", flexShrink: 0, opacity: 0.8, transform: "rotate(90deg)" }}><IcChevronDown size={px(13)} /></span>
+            {dm ? <DMAvatar ch={dm} /> : <Tile>{channel.dm ? <IcChat /> : "#"}</Tile>}
+            <span style={{ flex: 1, textAlign: "left", fontSize: px(14), fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{channel.name}</span>
+          </RowBtn>
+        </div>
 
         {/* Même ancrage bas que la liste plein écran (#20), pour les mêmes
             raisons : le scroller est en column-reverse, donc le navigateur
@@ -1175,7 +1204,7 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
           data-sc-chat-messages
           ref={previewRef}
           style={{
-            flex: "1 1 0", minHeight: 0, overflowY: "auto", marginBottom: 6,
+            flex: "1 1 0", minHeight: 0, overflowY: "auto", margin: "0 -3px", padding: 3,
             overscrollBehavior: "contain",
             display: "flex", flexDirection: "column-reverse", overflowAnchor: "none",
             WebkitOverflowScrolling: "touch" as any,
@@ -1195,21 +1224,22 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
             navEntryPreferPosition={NavEntryPositionPreferences.PREFERRED_CHILD}
             style={{ flexShrink: 0 }}
           >
-            {messages === null && <div style={{ padding: 8, opacity: 0.6, fontSize: 12 }}>{t("loading_messages")}</div>}
-            {messages !== null && messages.length === 0 && <div style={{ padding: 8, opacity: 0.5, fontSize: 12 }}>{t("no_messages")}</div>}
+            {messages === null && <Note>{t("loading_messages")}</Note>}
+            {messages !== null && messages.length === 0 && <Note>{t("no_messages")}</Note>}
             {preview.map((m, i) => (
-              <MessageRow key={m.id} m={m} passive preferred={i === preview.length - 1} />
+              <MessageRow key={m.id} m={m} passive isMine={!!myId && m.author_id === myId}
+                grouped={continuesPrevious(preview[i - 1], m)} preferred={i === preview.length - 1} />
             ))}
           </Focusable>
         </div>
 
         {typingUser && (
-          <div style={{ fontSize: 10, opacity: 0.7, fontStyle: "italic", marginBottom: 4 }}>
+          <div style={{ flexShrink: 0, fontSize: px(11), opacity: 0.7, fontStyle: "italic", marginTop: px(4) }}>
             {t("typing_indicator", { name: typingUser })}
           </div>
         )}
 
-        <div data-sc-chat-composer style={{ flexShrink: 0 }}>
+        <div data-sc-chat-composer className="sc-text" style={{ flexShrink: 0, marginTop: px(6), paddingBottom: 3 }}>
         <TextField
           value={draft}
           placeholder={t("message_placeholder")}
@@ -1227,26 +1257,25 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
               sendQuick(chId);
             }
           }}
-          style={{ fontSize: px(14), width: "100%" }}
         />
-        <Focusable flow-children="row" style={{ display: "flex", gap: 6, marginTop: 4 }}>
+        <Focusable flow-children="row" style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
           <SendBtn disabled={sending || !draft.trim()} onClick={() => sendQuick(chId)}>
             {sending ? "…" : t("send")}
           </SendBtn>
-          <Btn
+          <SendBtn
+            secondary
             onClick={() => showModal(
               <ChatFullscreenModal
                 channelId={chId} channelName={channel.name} isDm={channel.dm}
                 onClosed={() => setDraft(draftByChannel[chId] || "")}
               />
             )}
-            style={{ flex: "0 0 auto", width: "auto", minWidth: 0, padding: "6px 10px", fontSize: 12, minHeight: 0, display: "flex", gap: 5, alignItems: "center" }}
           >
             <IcChat /> {t("open_chat")}
-          </Btn>
+          </SendBtn>
         </Focusable>
-        {sendError && <div style={{ color: "#ff6b6b", fontSize: 10, marginTop: 4 }}>{sendError}</div>}
-        {error && <div style={{ color: "#ff6b6b", fontSize: 10, marginTop: 4 }}>{error}</div>}
+        {sendError && <Note color="#ff8a8c">{sendError}</Note>}
+        {error && <Note color="#ff8a8c">{error}</Note>}
         </div>
       </div>
     );
@@ -1264,15 +1293,15 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
             // 3 px intérieurs pour l'anneau de focus des rangées (sinon rogné par le
             // défilement), rendus par la marge négative : la liste reste alignée.
             margin: "4px -3px 0", padding: 3, boxSizing: "border-box", WebkitOverflowScrolling: "touch" } as any}>
-            {dms.map((ch) => (
-              <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", alignItems: "center", paddingRight: px(5), borderRadius: px(10), background: "rgba(255,255,255,0.05)", marginBottom: px(4) }}>
-                <RowBtn flex embedded onClick={() => openChannel(ch.id, ch.name, true)}>
+            <DmSections channels={dms} render={(ch, organize) => (
+              <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", alignItems: "center", gap: px(4), margin: `0 -${px(4)}px`, borderRadius: px(8) }}>
+                <RowBtn flex embedded radius={8} minHeight={40} onClick={() => openChannel(ch.id, ch.name, true)}>
                   <DMAvatar ch={ch} />
-                  <span style={{ flex: 1, textAlign: "left", fontSize: px(13), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ch.name}</span>
+                  <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ch.name}</span>
                 </RowBtn>
-                <DmPinButton channel={ch} />
+                <DmPinButton channel={ch} organize={organize} />
               </Focusable>
-            ))}
+            )} />
           </div>
         )}
       </div>

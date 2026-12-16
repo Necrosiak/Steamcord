@@ -5,15 +5,15 @@
 // plugin ne fait que lister (id, pseudo, avatar), demander la bascule, retirer
 // un compte et ouvrir la fenêtre native « Ajouter un compte », dont on recopie
 // le QR ici : Vesktop est caché en mode Jeu, sa fenêtre ne s'afficherait pas.
-import { ModalRoot, PanelSectionRow, showModal } from "@decky/ui";
+import { ModalRoot, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import { Notice, RowBtn, DANGER } from "./Styled";
+import { Note, Row as SR } from "./Kit";
 import { openCaptchaSolver } from "./CaptchaSolver";
 import { useSteamcordState } from "../hooks/useSteamcordState";
 
-const SR = PanelSectionRow || ((p: any) => <div>{p.children}</div>);
 const ModalRootAny = ModalRoot as any;
 
 type Account = { id: string; username: string; avatar: string | null; valid: boolean; current: boolean };
@@ -112,7 +112,7 @@ export const AccountsSection = () => {
 
   return (
     <>
-      <SR><div style={{ fontSize: 11, opacity: 0.65, lineHeight: 1.35 }}>{t("accounts_hint")}</div></SR>
+      <SR><Note>{t("accounts_hint")}</Note></SR>
       {error && <SR><Notice tone="error">{t("accounts_error")}</Notice></SR>}
       {(accounts || []).map((a) => (
         <SR key={a.id}>

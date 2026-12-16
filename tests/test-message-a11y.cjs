@@ -69,3 +69,13 @@ test('new labels exist in all nine languages', () => {
     'a11y_react_to', 'a11y_dm_call', 'a11y_dm_join', 'a11y_dm_pin', 'a11y_dm_unpin', 'a11y_dm_up', 'a11y_dm_down'])
     assert.equal((i18n.match(new RegExp('    ' + key + ':', 'g')) || []).length, 9, key);
 });
+
+test('a message only continues the previous one for the same author, soon after, outside a reply', () => {
+  const at = (min, extra) => ({ author: 'Sam', author_id: '1', ts: new Date(Date.UTC(2026, 0, 1, 10, min)).toISOString(), ...extra });
+  assert.equal(chat.continuesPrevious(at(0), at(2)), true);
+  assert.equal(chat.continuesPrevious(undefined, at(2)), false);
+  assert.equal(chat.continuesPrevious(at(0), at(6)), false);
+  assert.equal(chat.continuesPrevious(at(0), at(2, { author_id: '2' })), false);
+  assert.equal(chat.continuesPrevious(at(0), at(2, { reply_to: { author: 'Alex', content: 'hi' } })), false);
+  assert.equal(chat.continuesPrevious(at(0), at(2, { ts: null })), false);
+});

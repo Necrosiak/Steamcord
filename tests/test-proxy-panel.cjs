@@ -40,8 +40,8 @@ function fixture(answer) {
           if (!mounted.has(key)) { mounted.add(key); fn(); }
         },
       };
-      if (name === '@decky/ui') return {
-        PanelSectionRow: 'row', ToggleField: 'toggle', Dropdown: 'dropdown', TextField: 'textfield',
+      if (name === './Kit') return {
+        Row: 'row', ToggleField: 'toggle', Dropdown: 'dropdown', TextField: 'textfield',
       };
       if (name === '@decky/api') return {
         call: async (...args) => { calls.push(args); return answer(...args); },

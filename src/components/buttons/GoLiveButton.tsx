@@ -76,11 +76,11 @@ export function GoLiveButton() {
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-        width: "100%", margin: 0, padding: `${px(8)}px 0`, minHeight: px(40),
+        width: "100%", margin: 0, padding: `${px(8)}px 0`, minHeight: px(38),
         boxSizing: "border-box", overflow: "visible",
         display: "flex", alignItems: "center", justifyContent: "center", gap: px(8),
         fontSize: px(13), fontWeight: 600,
-        color: "#fff", borderRadius: px(6),
+        color: "#fff", borderRadius: px(8),
         background: live ? DANGER : (focused ? "rgba(88,101,242,0.85)" : "rgba(88,101,242,0.35)"),
         opacity: coolingDown ? 0.5 : 1,
         ...focusHalo(live ? DANGER : ACCENT, focused),

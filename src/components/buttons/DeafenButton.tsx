@@ -13,12 +13,12 @@ export function DeafenButton() {
   const [focused, setFocused] = useState(false);
   const deafened = !!state?.me?.is_deafened;
   const icon = deafened
-    ? <><FaHeadphonesAlt aria-hidden="true" focusable="false" size={px(20)} /><FaSlash aria-hidden="true" focusable="false" size={px(20)} style={{ position: "absolute", left: px(16) }} /></>
+    ? <span style={{ position: "relative", display: "flex" }}><FaHeadphonesAlt aria-hidden="true" focusable="false" size={px(20)} /><FaSlash aria-hidden="true" focusable="false" size={px(20)} style={{ position: "absolute", left: 0, top: 0 }} /></span>
     : <FaHeadphonesAlt aria-hidden="true" focusable="false" size={px(20)} />;
   const style = {
     ...toolbarBtnStyle(px),
     display: "flex", alignItems: "center", justifyContent: "center",
-    borderRadius: px(6), color: "#fff",
+    borderRadius: px(8), color: "#fff",
     background: deafened ? DANGER : "rgba(255,255,255,0.06)",
     ...focusHalo(DANGER, focused, 1.06),
   };

@@ -13,15 +13,11 @@
 // restait seul, sans un seul contrôle à l'écran (retour utilisateur). On
 // affiche donc toujours les contrôles, avec les valeurs par défaut, et un
 // message explicite quand le backend ne répond pas.
-import { Dropdown, PanelSectionRow, TextField, ToggleField } from "@decky/ui";
+import { Dropdown, Row as SR, TextField, ToggleField } from "./Kit";
 import { call } from "@decky/api";
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
 import { Notice, RowBtn } from "./Styled";
-
-// Même repli que dans index.tsx : un @decky/ui cassé après une mise à jour de
-// Steam ne doit pas emporter la section entière.
-const SR = PanelSectionRow || ((p: any) => <div>{p.children}</div>);
 
 interface ProxyCfg {
   enabled: boolean;
