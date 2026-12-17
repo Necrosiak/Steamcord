@@ -620,17 +620,34 @@ BTN_SOUTH = 0x130
 STEAM_VIRTUAL_GAMEPAD = 0x11FF
 EV_ABS = 0x03
 ABS_HAT0X, ABS_HAT0Y = 0x10, 0x11
+# Le noyau nomme X/Y de deux façons (BoneCast #30 : A+X lu comme A+Y). xpad, les
+# manettes HID génériques (8BitDo…) et la manette virtuelle de Steam envoient
+# BTN_X (0x133, alias BTN_NORTH) pour X. hid-playstation et hid-nintendo suivent
+# la position : BTN_WEST (0x134) à gauche, BTN_NORTH (0x133) en haut.
 EVDEV_TO_STEAM = {
     0x130: 0,     # BTN_SOUTH = A
     0x131: 1,     # BTN_EAST  = B
-    0x134: 2,     # BTN_WEST  = X
-    0x133: 3,     # BTN_NORTH = Y
+    0x133: 2,     # BTN_X
+    0x134: 3,     # BTN_Y
     0x220: 20,    # BTN_DPAD_UP
     0x221: 21,    # BTN_DPAD_DOWN
     0x222: 22,    # BTN_DPAD_LEFT
     0x223: 23,    # BTN_DPAD_RIGHT
 }
 _EVENT = struct.Struct("llHHi")
+POSITIONAL_VENDORS = {0x054C, 0x057E}       # Sony, Nintendo
+# Palettes arrière de la 8BitDo Ultimate 2C (Bluetooth, USB), d'après la table
+# de manettes de SDL : BTN_C et BTN_Z, sans ce sens sur d'autres manettes.
+PADDLES = {(0x2DC8, 0x301B): {0x132: 44, 0x135: 45}, (0x2DC8, 0x301D): {0x132: 44, 0x135: 45}}
+
+
+def evdev_table(vendor, product):
+    """Code evdev -> bouton Steam pour cette manette."""
+    table = dict(EVDEV_TO_STEAM)
+    if vendor in POSITIONAL_VENDORS:
+        table[0x134], table[0x133] = 2, 3
+    table.update(PADDLES.get((vendor, product), {}))
+    return table
 
 
 def list_evdev_gamepads():
@@ -701,6 +718,7 @@ class HidControllerWatcher:
         self._log = log
         self._fds = {}                   # fd -> node
         self._masks = {}                 # fd -> boutons Steam tenus (frozenset)
+        self._tables = {}                # fd -> codes evdev de cette manette
         self._held = frozenset()
         self._closed = False
         self._last_count = -1
@@ -724,6 +742,12 @@ class HidControllerWatcher:
                 continue
             self._fds[fd] = node
             self._masks[fd] = frozenset()
+            if node.startswith("input/"):
+                try:
+                    _bus, vendor, product = _ident(fd)
+                    self._tables[fd] = evdev_table(vendor, product)
+                except OSError:
+                    pass                 # débranchée entre-temps : table commune
             try:
                 self._loop.add_reader(fd, self._readable, fd)
             except Exception:
@@ -746,6 +770,7 @@ class HidControllerWatcher:
             pass
         self._fds.pop(fd, None)
         self._masks.pop(fd, None)
+        self._tables.pop(fd, None)
 
     def close(self):
         self._closed = True
@@ -776,10 +801,11 @@ class HidControllerWatcher:
             if node.startswith("input/"):
                 # evdev : suite d'input_event ; on suit les boutons tenus.
                 held = set(self._masks.get(fd, frozenset()))
+                table = self._tables.get(fd, EVDEV_TO_STEAM)
                 for i in range(0, len(data) - _EVENT.size + 1, _EVENT.size):
                     _s, _us, etype, code, value = _EVENT.unpack_from(data, i)
-                    if etype == EV_KEY and code in EVDEV_TO_STEAM:
-                        (held.add if value else held.discard)(EVDEV_TO_STEAM[code])
+                    if etype == EV_KEY and code in table:
+                        (held.add if value else held.discard)(table[code])
                     elif etype == EV_ABS and code in (ABS_HAT0X, ABS_HAT0Y):
                         neg, pos = (22, 23) if code == ABS_HAT0X else (20, 21)
                         held.discard(neg)

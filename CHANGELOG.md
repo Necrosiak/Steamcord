@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.51.1 — 2026-12-17
+
+### Fixes
+
+- **Controller shortcuts mixed up X and Y in game** on Xbox-style controllers, including 8BitDo ones and the virtual controller Steam creates. If you worked around this by choosing the other button, set your shortcut again. Found through [BoneCast #30](https://github.com/Necrosiak/BoneCast/issues/30).
+- **The back paddles of the 8BitDo Ultimate 2C** are now read in game as L4 and R4.
+
+Validation: all tests and the build pass. Not yet tested with a real 8BitDo controller; its button layout comes from the SDL controller database.
+
 ## 1.51.0 — 2026-12-17
 
 ### Simpler navigation ([#146](https://github.com/Necrosiak/Steamcord/issues/146))

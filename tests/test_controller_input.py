@@ -52,8 +52,23 @@ class ControllerInputTest(unittest.TestCase):
         self.feed("input/event99",
                   ev(1, 0x130, 1) + ev(3, iw.ABS_HAT0Y, -1),   # A + up
                   ev(1, 0x130, 0) + ev(3, iw.ABS_HAT0Y, 0),    # release
-                  ev(1, 0x133, 1))                             # Y (BTN_NORTH)
-        self.assertEqual(self.seen[:3], [[0, 20], [], [3]])
+                  ev(1, 0x133, 1))                             # X (BTN_X)
+        self.assertEqual(self.seen[:3], [[0, 20], [], [2]])
+
+    def test_x_and_y_depend_on_the_controller(self):
+        # xpad, generic HID pads and Steam's virtual pad: X = BTN_X (0x133).
+        # PlayStation and Nintendo drivers name buttons by position instead.
+        for vendor, product, x, y in (
+                (0x28DE, iw.STEAM_VIRTUAL_GAMEPAD, 0x133, 0x134), (0x045E, 0x028E, 0x133, 0x134),
+                (0x2DC8, 0x301B, 0x133, 0x134), (0x054C, 0x0CE6, 0x134, 0x133),
+                (0x057E, 0x2009, 0x134, 0x133)):
+            table = iw.evdev_table(vendor, product)
+            self.assertEqual((table[x], table[y]), (2, 3), hex(vendor))
+
+    def test_8bitdo_ultimate_2c_back_buttons(self):
+        table = iw.evdev_table(0x2DC8, 0x301B)
+        self.assertEqual((table[0x132], table[0x135]), (44, 45))  # L4, R4
+        self.assertNotIn(0x132, iw.evdev_table(0x045E, 0x028E))
 
     def test_same_button_from_two_sources_counts_once(self):
         ev = lambda t, c, v: iw._EVENT.pack(0, 0, t, c, v)

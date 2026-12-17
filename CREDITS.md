@@ -419,3 +419,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@zany130](https://github.com/zany130)
 
 - The idea of using the Discord client already installed, such as Equibop ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.51.0)
+
+### [@th3tricster](https://github.com/th3tricster)
+
+- The controller shortcut that never answered, with the log that led to the X and Y mix-up ([BoneCast #30](https://github.com/Necrosiak/BoneCast/issues/30), v1.51.1)
