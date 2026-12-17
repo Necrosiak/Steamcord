@@ -1492,10 +1492,11 @@ window.Vencord.Plugins.plugins.Steamcord = {
                 if (!readable(channel)) return null;
                 const dm = !channel.guild_id;
                 const guild = channel.guild_id ? C.GuildStore.getGuild(channel.guild_id) : null;
-                const names = (channel.recipients || []).map(id => C.UserStore.getUser(id))
-                    .filter(Boolean).map(u => u.globalName || u.username);
-                const name = channel.name || names.join(", ") || "Discord";
-                return { id, name, dm, guild: guild?.name || "", pinned: favorites.includes(id) };
+                const people = (channel.recipients || []).map(id => C.UserStore.getUser(id)).filter(Boolean);
+                const name = channel.name || people.map(u => window.__scCompat.store("RelationshipStore")?.getNickname?.(u.id)
+                    || u.globalName || u.username).join(", ") || "Discord";
+                const account_name = channel.name || people.map(u => u.username).join(", ") || name;
+                return { id, name, account_name, dm, guild: guild?.name || "", pinned: favorites.includes(id) };
             }).filter(Boolean);
         }
         // END CONVERSATION SHORTCUTS
@@ -1657,7 +1658,9 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                     // Server nickname of a voice participant: Discord shows it
                                     // before the display name in a server's voice channel.
                                     const GMS = window.__scCompat.store("GuildMemberStore");
-                                    result = (data.guild_id && GMS?.getNick?.(data.guild_id, data.id)) || "";
+                                    // Then the nickname given to a friend, also in DM calls (#148).
+                                    result = (data.guild_id && GMS?.getNick?.(data.guild_id, data.id))
+                                        || window.__scCompat.store("RelationshipStore")?.getNickname?.(data.id) || "";
                                     break;
                                 }
                                 case "$getchannel":
@@ -2313,13 +2316,14 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                             : [];
                                         const recipients = recipientIds.map(id => {
                                             const u = US?.getUser?.(id);
-                                            return { id: String(id), username: u?.username ?? String(id), global_name: u?.globalName ?? null, avatar: u?.avatar ?? null, relationship: window.__scCompat.store("RelationshipStore")?.getRelationshipType?.(id) ?? 0, ...scPresenceOf(id) };
+                                            return { id: String(id), username: u?.username ?? String(id), global_name: u?.globalName ?? null, nick: window.__scCompat.store("RelationshipStore")?.getNickname?.(id) || null, avatar: u?.avatar ?? null, relationship: window.__scCompat.store("RelationshipStore")?.getRelationshipType?.(id) ?? 0, ...scPresenceOf(id) };
                                         });
                                         const name = ch.name || (recipients.length === 1 ? recipients[0].username : `Group (${recipients.length + 1})`);
                                         return {
                                             id: String(ch.id),
                                             type: ch.type ?? 1,
                                             name,
+                                            unnamed: !ch.name,
                                             icon: ch.icon ?? null,
                                             recipients,
                                             active_call: activeCall,
@@ -3386,7 +3390,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                               (ch.recipients && ch.recipients[0]);
                                     const u = (r && typeof r === "object") ? r
                                             : Vencord.Webpack.Common.UserStore.getUser(r);
-                                    if (!caller) caller = u?.global_name || u?.username || "Discord";
+                                    if (!caller) caller = u?.globalName || u?.global_name || u?.username || "Discord";
                                     if (u?.id && u?.avatar)
                                         caller_avatar = "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=64";
                                     window.STEAMCORD_WS.send(JSON.stringify({ type: "CALL_RING", caller, caller_avatar, channel_id: String(e.channelId) }));
@@ -3402,7 +3406,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                 window.STEAMCORD_WS.send(JSON.stringify({
                                     type: "TYPING_START",
                                     channel_id: String(e.channelId),
-                                    username: u?.global_name || u?.username || "…",
+                                    username: u?.globalName || u?.global_name || u?.username || "…",
                                 }));
                             }
                         } else if ((e.type === "MESSAGE_CREATE" || e.type === "MESSAGE_UPDATE")

@@ -328,7 +328,7 @@ export function VoiceChatChannel() {
   const inGuild = !!state.vc.guild_name;
   const others = (state.vc.users || [])
     .filter((u: any) => u && u.id !== state.me?.id)
-    .map((u: any) => u.username)
+    .map((u: any) => u.shown_name || u.username)
     .filter(Boolean);
   const subtitle = inGuild
     ? state.vc.guild_name
@@ -640,7 +640,7 @@ function UserRow({ user, isSelf }: { user: any; isSelf?: boolean }) {
           )}
         </div>
         <span style={{ flex: 1, fontSize: px(13), fontWeight: 600, color: "#fff", opacity: muted ? 0.6 : 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {user?.username}
+          {user?.shown_name || user?.username}
         </span>
         {user?.is_live && <Pill color={DANGER}>LIVE</Pill>}
         {/* Toujours monté (jamais ajouté/retiré du DOM) : la pastille "en train

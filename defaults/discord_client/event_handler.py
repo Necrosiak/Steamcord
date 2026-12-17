@@ -1,5 +1,6 @@
 from discord_client.remote_auth import RemoteAuth
 from discord_client.store_access import StoreAccess, User
+from steamcord_lib.names import person_name
 from aiohttp.web import WebSocketResponse  # type: ignore
 from asyncio import Task, create_task, Event, Queue
 from json import loads
@@ -90,6 +91,9 @@ class EventHandler:
         self.on_own_stream_stop = None
         # Posé par Plugin : le client retarde un Go Live relancé trop tôt (#57).
         self.on_golive_wait = None
+        # Posé par Plugin : montrer les identifiants de compte au lieu des noms
+        # affichés, dans les MP et les appels (#148).
+        self.account_names = False
 
     def build_state_dict(self):
         # #99 : en attente du mode Jeu, Vesktop est arrêté. `loaded` peut rester
@@ -139,7 +143,8 @@ class EventHandler:
             "channel_id": self.vc_channel_id,
             "channel_name": self.api._channel_name,
             "guild_name": self.api._guild_name,
-            "users": [u.to_dict() for u in users],
+            "users": [{**row, "shown_name": person_name(row, getattr(self, "account_names", False))}
+                      for row in (u.to_dict() for u in users)],
         }
 
     async def send_client(self, payload):
@@ -357,10 +362,10 @@ class EventHandler:
                 if recips:
                     r0 = recips[0]
                     if isinstance(r0, dict):
-                        name = r0.get("global_name") or r0.get("username")
+                        name = person_name(r0, self.account_names)
                     elif isinstance(r0, str):
                         u = await self.api.get_user(r0)
-                        name = u.get("username") if isinstance(u, dict) else None
+                        name = person_name(u, self.account_names) if isinstance(u, dict) else None
             # Leave names neutral — the frontend localizes the "private message"
             # label so it follows the SteamOS language.
             self.api._channel_name = name or None
@@ -651,7 +656,9 @@ class EventHandler:
         if icon and not icon.startswith("http"):
             icon = f"https://cdn.discordapp.com/avatars/{user.id}/{icon}.png?size=64"
         self.notifications.put_nowait(
-            {"title": "", "body": user.name or "", "kind": kind, "icon": icon,
+            {"title": "", "body": person_name(
+                {"username": user.name, "global_name": user.global_name, "nick": user.nick},
+                getattr(self, "account_names", False)), "kind": kind, "icon": icon,
              "user_id": user.id, "channel_id": self.vc_channel_id})
 
     def reset_stream_state(self):

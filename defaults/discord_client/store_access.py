@@ -37,8 +37,8 @@ class User:
         self.discriminator = r["discriminator"]
         self.avatar = r["avatar"]
         self.global_name = r.get("globalName") or r.get("global_name") or ""
-        if guild_id:
-            self.nick = await api.get_nick(guild_id, self.id)
+        # Surnom de serveur, sinon celui qu'on a donné à un ami (MP compris).
+        self.nick = await api.get_nick(guild_id, self.id)
 
     def to_dict(self):
         return {

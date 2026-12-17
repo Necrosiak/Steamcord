@@ -10,6 +10,9 @@ import unittest
 from unittest.mock import AsyncMock, Mock
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / 'py_modules'))
+from steamcord_lib.names import person_name
 
 
 def methods(names, source='main.py', klass='Plugin', **namespace):
@@ -273,11 +276,12 @@ class OverlayTests(unittest.IsolatedAsyncioTestCase):
         api.get_nick.assert_awaited_once_with('guild', '1')
         self.assertEqual((member.to_dict()['username'], member.global_name, member.to_dict()['nick']),
                          ('login', 'Display', 'Server'))
-        api.get_nick.reset_mock()
+        # In a DM call, no server: only the nickname given to a friend (#148).
+        api.get_nick = AsyncMock(return_value='Pal')
         dm = mod.User({'id': '2', 'username': '', 'discriminator': None, 'avatar': ''})
         asyncio.run(dm.populate(api))
-        api.get_nick.assert_not_awaited()
-        self.assertEqual((dm.global_name, dm.nick), ('Display', ''))
+        api.get_nick.assert_awaited_once_with(None, '2')
+        self.assertEqual((dm.global_name, dm.nick), ('Display', 'Pal'))
 
         access = mod.StoreAccess()
         access._store_access_request = AsyncMock(side_effect=Exception('discord_reconnecting'))
@@ -286,7 +290,7 @@ class OverlayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(asyncio.run(access.get_nick('guild', '1')), '')
 
     def test_self_member_uses_current_media_flags_without_losing_camera(self):
-        handler = methods({'_build_vc_dict'}, source='defaults/discord_client/event_handler.py', klass='EventHandler')()
+        handler = methods({'_build_vc_dict'}, source='defaults/discord_client/event_handler.py', klass='EventHandler', person_name=person_name)()
         handler.me = types.SimpleNamespace(id='self', is_muted=True, is_deafened=True, is_speaking=True, is_live=True)
         cached = types.SimpleNamespace(id='self', is_muted=False, is_deafened=False, is_video=True)
         cached.to_dict = lambda: vars(cached)
@@ -302,7 +306,7 @@ class OverlayTests(unittest.IsolatedAsyncioTestCase):
     def test_viewers_of_my_stream_are_flagged_only_while_i_stream(self):
         # #92 : l'overlay vocal montre qui regarde mon Go Live.
         handler = methods({'_build_vc_dict', '_stream_viewers'}, source='defaults/discord_client/event_handler.py',
-                          klass='EventHandler')()
+                          klass='EventHandler', person_name=person_name)()
         handler.me = types.SimpleNamespace(id='self', is_muted=False, is_deafened=False, is_speaking=False, is_live=True)
         members = {}
         for uid in ('self', 'a', 'b'):

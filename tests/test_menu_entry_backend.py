@@ -13,6 +13,7 @@ class MenuEntryBackendTests(unittest.IsolatedAsyncioTestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.p._VIEW_CFG = os.path.join(self.tmp.name, 'steamcord-view.json')
         self.p._VIEW_TOPS, self.p._VIEW_SRCS = ('voice', 'text'), ('servers', 'dms')
+        self.p._VIEW_NAMES = ('display', 'account')
         self.p._VIEW_BIGS, self.p._VIEW_MENUS, self.p._VEIL_MIN = ('qam', 'big'), ('on', 'off'), 60
 
     def tearDown(self):

@@ -1064,6 +1064,7 @@ class Plugin:
         create_task(cls._autoupdate_check())
         cls._load_audio_cfg()
         cls.evt_handler.on_logged_in = cls._on_logged_in
+        cls.evt_handler.account_names = (await cls.get_open_view())["names"] == "account"
         cls.evt_handler.on_own_stream_stop = cls._golive_ended
         cls.evt_handler.on_golive_wait = cls._golive_wait_toast
         create_task(cls.apply_stream_prefs())
@@ -1490,6 +1491,8 @@ class Plugin:
     # mode Jeu, Steam peut s'arrêter sans écrire son localStorage sur le disque,
     # et l'interrupteur revenait alors à son ancienne valeur au redémarrage.
     _VIEW_MENUS = ("on", "off")
+    # Nom des gens dans les MP et les appels (#148) : nom affiché ou identifiant.
+    _VIEW_NAMES = ("display", "account")
     # Plancher de l'opacité du voile (#52) : en dessous, l'UI Steam et le jeu
     # transparaissent au point de rendre la vue illisible.
     _VEIL_MIN = 60
@@ -1510,18 +1513,20 @@ class Plugin:
             "src": cfg.get("src") if cfg.get("src") in cls._VIEW_SRCS else None,
             "big": cfg.get("big") if cfg.get("big") in cls._VIEW_BIGS else None,
             "menu": cfg.get("menu") if cfg.get("menu") in cls._VIEW_MENUS else None,
+            "names": cfg.get("names") if cfg.get("names") in cls._VIEW_NAMES else None,
             # Opacité du voile en pourcent (#52). Bornée ici aussi : ce fichier
             # est éditable à la main, et un 0 y ferait disparaître le fond.
             "veil": veil if isinstance(veil, int) and cls._VEIL_MIN <= veil <= 100 else None,
         }
 
     @classmethod
-    async def set_open_view(cls, top=None, src=None, big=None, veil=None, menu=None):
+    async def set_open_view(cls, top=None, src=None, big=None, veil=None, menu=None, names=None):
         """Chaque valeur se pose seule : le front envoie celle qui change."""
         from json import dump as _dump
         cfg = {k: v for k, v in (await cls.get_open_view()).items() if v is not None}
         for key, val, allowed in (("top", top, cls._VIEW_TOPS), ("src", src, cls._VIEW_SRCS),
-                                  ("big", big, cls._VIEW_BIGS), ("menu", menu, cls._VIEW_MENUS)):
+                                  ("big", big, cls._VIEW_BIGS), ("menu", menu, cls._VIEW_MENUS),
+                                  ("names", names, cls._VIEW_NAMES)):
             if val is None:
                 continue
             if val not in allowed:
@@ -1544,6 +1549,12 @@ class Plugin:
         except Exception as e:
             logger.warning(f"save {cls._VIEW_CFG} failed: {e!r}")
             return {"ok": False, "error": str(e)}
+        if names is not None:
+            # Listes et appel en cours à jour tout de suite, sans réouverture.
+            cls.evt_handler.account_names = names == "account"
+            cls.evt_handler.state_changed_event.set()
+            await emit("dm_channels_changed", {})
+            await emit("conversation_shortcuts_changed", {})
         return {"ok": True, **cfg}
 
     # ── Notifications en jeu (#25) ────────────────────────────────────────────
@@ -2440,9 +2451,12 @@ class Plugin:
     @classmethod
     async def get_conversation_shortcuts(cls):
         from discord_client.dm_preferences import load_pins
-        return await cls.evt_handler.api._store_access_request(
+        rows = await cls.evt_handler.api._store_access_request(
             "$conversation_shortcuts", action="list", dm_pins=load_pins(cls.evt_handler.me.id),
             account=str(cls.evt_handler.me.id))
+        if isinstance(rows, list) and getattr(cls.evt_handler, "account_names", False):
+            rows = [{**r, "name": r.get("account_name") or r.get("name")} for r in rows]
+        return rows
 
     @classmethod
     async def visit_conversation(cls, channel_id):
@@ -2921,6 +2935,8 @@ class Plugin:
         channels = await cls.evt_handler.api.get_dm_channels()
         if not isinstance(channels, list):
             return channels
+        from steamcord_lib.names import name_channels
+        channels = name_channels(channels, getattr(cls.evt_handler, "account_names", False))
         return order_channels(channels, load_pins(cls.evt_handler.me.id))
 
     @classmethod

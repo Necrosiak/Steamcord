@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+
+- **DMs and calls show display names** instead of account names: in the conversation lists, the call, the video grid, the forward window, incoming calls, the typing line, and the notices when someone starts a camera or a stream. As in Discord, a nickname comes first: yours for a friend, or the server's. A new switch in the general settings, "Show account names", brings the account names back ([#148](https://github.com/Necrosiak/Steamcord/issues/148)).
+- **A group without a name shows its members**, as in Discord, instead of "Group (3)".
+
 ## 1.51.1 — 2026-12-17
 
 ### Fixes

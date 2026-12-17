@@ -2149,7 +2149,20 @@ const VoiceDesktopModeSetting = () => {
 const LinkAndTabSettings = () => {
   const [external, setExternal] = useUiPreference("external_links");
   const [serversFirst, setServersFirst] = useUiPreference("servers_first");
+  // #148 : choix gardé par le backend, qui nomme les gens dans les MP et les appels.
+  const [accountNames, setAccountNames] = useState(false);
+  useEffect(() => {
+    call<[], { names?: string | null }>("get_open_view")
+      .then((v) => setAccountNames(v?.names === "account")).catch(() => {});
+  }, []);
+  const pushAccountNames = (on: boolean) => {
+    setAccountNames(on);
+    call<any[], { ok?: boolean }>("set_open_view", null, null, null, null, null, on ? "account" : "display")
+      .then((r) => { if (!r?.ok) setAccountNames(!on); }).catch(() => setAccountNames(!on));
+  };
   return <>
+    <SR><ToggleField label={t("account_names")} description={t("account_names_desc")}
+      checked={accountNames} onChange={pushAccountNames} bottomSeparator="none" /></SR>
     <SR><ToggleField label={t("external_links")} description={t("external_links_desc")}
       checked={external} onChange={setExternal} bottomSeparator="none" /></SR>
     <SR><ToggleField label={t("servers_first")} description={t("servers_first_desc")}
