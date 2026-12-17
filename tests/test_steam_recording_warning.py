@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 from test_audio_overlay_regressions import methods
 
 STEAM = ("steam", "Stream/Input/Video")
@@ -14,8 +14,10 @@ def gamescope(fmt):
 
 class SteamRecordingWarningTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.p = methods({"_warn_steam_recording", "_gamescope_format"})
+        self.p = methods({"_warn_steam_recording", "_is_client_node", "_gamescope_format"})
         self.p._steam_rec_warned = False
+        self.p._steam_rec_seen = ""
+        self.log = self.p._warn_steam_recording.__func__.__globals__["logger"] = Mock()
         self.p._toast = AsyncMock()
         self.live(False)
 
@@ -45,6 +47,13 @@ class SteamRecordingWarningTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.run_once(VESKTOP), 0)                      # no recording
         self.assertEqual(await self.run_once(STEAM, VESKTOP, fmt="BGRx"), 0)   # both work
         self.assertEqual(await self.run_once(STEAM, fmt=None), 0)              # desktop, no gamescope
+
+    async def test_the_log_says_why_there_is_no_warning(self):          # 144
+        self.live(True)
+        await self.run_once(STEAM, VESKTOP, fmt="BGRx")
+        await self.run_once(STEAM, VESKTOP, fmt="BGRx")                  # same state: one line
+        line, = [c.args[0] for c in self.log.info.call_args_list if "[screendiag]" in c.args[0]]
+        self.assertIn("format=BGRx capture=True discord_live=True", line)
 
 
 if __name__ == "__main__":

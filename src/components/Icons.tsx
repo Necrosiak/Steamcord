@@ -5,7 +5,7 @@
 import {
   BsArrowDownUp, BsArrowRepeat, BsBell, BsBoxArrowRight, BsCamera, BsCameraVideo,
   BsChatDots, BsChatLeftText, BsChatSquareText, BsCheckCircle, BsChevronDown, BsChevronUp, BsCircle, BsCircleFill, BsController,
-  BsDisplay, BsExclamationTriangle, BsEye, BsEyeSlash, BsFilm, BsFolder2Open, BsGear,
+  BsDisplay, BsEnvelope, BsExclamationTriangle, BsEye, BsEyeSlash, BsFilm, BsFolder2Open, BsGear,
   BsGithub, BsHeadphones, BsHouseDoor, BsInfoCircle, BsJoystick,
   BsLayoutSidebarInsetReverse, BsLink45Deg, BsMic, BsMicMute, BsMicMuteFill, BsMoon, BsPaperclip,
   BsPerson, BsPhone, BsSlashCircle, BsSoundwave, BsTelephone,
@@ -74,6 +74,7 @@ export const IcFolder = mk(BsFolder2Open);
 export const IcThread = mk(BsChatLeftText);
 export const IcForum = mk(BsChatSquareText);
 export const IcChat = mk(BsChatDots);
+export const IcEnvelope = mk(BsEnvelope);
 export const IcUser = mk(BsPerson);
 export const IcHome = mk(BsHouseDoor);
 export const IcLogout = mk(BsBoxArrowRight);
@@ -100,5 +101,5 @@ const statusIcons: Record<string, any> = {
 };
 export const IcStatus = ({ id, color, size, style }: IcProps & { id: string }) => {
   const C = statusIcons[id] || statusIcons.online;
-  return <C color={color} size={size} style={style} />;
+  return <C aria-hidden="true" focusable="false" color={color} size={size} style={style} />;
 };

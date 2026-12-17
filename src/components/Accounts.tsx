@@ -67,7 +67,7 @@ const AddAccountModal = ({ closeModal, onDone }: { closeModal?: () => void; onDo
           <Notice tone="error">{t("accounts_error")}</Notice>
         ) : qr ? (
           <>
-            <img src={qr} style={{ width: 200, height: 200, borderRadius: 8, background: "#fff", padding: 6 }} />
+            <img src={qr} alt={t("accounts_add_scan")} style={{ width: 200, height: 200, borderRadius: 8, background: "#fff", padding: 6 }} />
             <p style={{ fontSize: 13, opacity: 0.75, margin: "10px 0 0", lineHeight: 1.4 }}>{t("accounts_add_scan")}</p>
           </>
         ) : (
@@ -118,7 +118,7 @@ export const AccountsSection = () => {
         <SR key={a.id}>
           <div style={{ width: "100%" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 32 }}>
-              <img src={avatarOf(a)} style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0 }} />
+              <img alt="" src={avatarOf(a)} style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13, fontWeight: 600 }}>
                 {a.username}
               </div>

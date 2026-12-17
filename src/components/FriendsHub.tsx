@@ -38,7 +38,7 @@ export function Avatar({ person }: { person: Presence & { id: string; avatar?: s
   const url = person.avatar ? `https://cdn.discordapp.com/avatars/${person.id}/${person.avatar}.webp?size=64` : "https://cdn.discordapp.com/embed/avatars/0.png";
   const dot = STATUS_COLOR[person.status || ""];
   return <span style={{ position: "relative", width: 38, height: 38, flexShrink: 0 }}>
-    <img src={url} width={38} height={38} style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover" }} />
+    <img alt="" src={url} width={38} height={38} style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover" }} />
     {dot && <span style={{ position: "absolute", right: -1, bottom: -1, width: 12, height: 12, borderRadius: "50%", background: dot, border: "2px solid #11151d" }} />}
   </span>;
 }

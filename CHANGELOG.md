@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.51.0 — 2026-12-17
+
+### Simpler navigation ([#146](https://github.com/Necrosiak/Steamcord/issues/146))
+
+- **One row of tabs** in the Quick Access menu: Servers, DMs and settings. The separate Voice and Text tabs are gone.
+- **A server shows its voice and text channels together**, with the number of people in voice.
+- **Calling someone is a button on their line** in DMs.
+- **A green Call tab appears while you are in a call**, with the soundboard, volumes, members and screen sharing. It opens by itself; a switch in the settings turns that off.
+- **An open conversation uses the whole menu.** The header and the tabs step aside, and B brings them back.
+- **Status dots** on profile pictures: online, idle, do not disturb or offline.
+- **Conversations** opens from the envelope next to your name.
+
+### New
+
+- **Equibop.** If Vesktop is not installed and Equibop is, as a Flatpak or a system package, Steamcord uses it instead of installing Vesktop. Nothing changes if you have Vesktop ([#31](https://github.com/Necrosiak/Steamcord/issues/31)).
+
+### Fixes
+
+- **Leftover background processes.** The process that listens to sound changes could pile up over time and use up the sound system's connections. There is now only one.
+- **The expanded view no longer stays open, frozen, when the plugin reloads.**
+
+### Improvements
+
+- **Accessibility**: clearer names for screen readers, pictures described or skipped, and the menu follows Steam's high contrast and reduced motion settings.
+- **The log now says why the warning about Steam's game recording stays silent** ([#144](https://github.com/Necrosiak/Steamcord/issues/144)).
+- **Decky 4**: checked with Decky 4.0.0 and the Steam update of December 17.
+
+Validation: all Python and JavaScript tests, type check and build pass. On a BC-250 in Game Mode with Decky 4.0.0, the menu was checked on screen with real and made-up servers, conversations and a simulated call, in normal and high contrast, and walked with a simulated controller. Not yet tested: Equibop itself, and a real call or screen share with the new navigation.
+
 ## 1.50.0 — 2026-12-16
 
 ### New look

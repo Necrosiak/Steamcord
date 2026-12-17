@@ -67,7 +67,7 @@ function IncomingCallModal({ channelId, caller, avatar, closeModal }:
           <div style={{ color: ended ? "#aeb6c4" : ONLINE, display: "flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 700 }}>
             <IcPhone /> {ended ? t("call_ended") : t("incoming_call")}
           </div>
-          <img src={avatar || DEFAULT_AVATAR} width={88} height={88} style={{ borderRadius: "50%", border: "3px solid rgba(88,101,242,.7)", objectFit: "cover" }} />
+          <img alt="" src={avatar || DEFAULT_AVATAR} width={88} height={88} style={{ borderRadius: "50%", border: "3px solid rgba(88,101,242,.7)", objectFit: "cover" }} />
           <div style={{ fontSize: 21, fontWeight: 700, textAlign: "center", overflowWrap: "anywhere" }}>{caller}</div>
           {error && <div style={{ color: "#ff6b6b", fontSize: 12, textAlign: "center" }}>{error}</div>}
           <Focusable flow-children="row" style={{ display: "flex", gap: 10, width: "100%", marginTop: 8 }}>

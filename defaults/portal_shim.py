@@ -175,6 +175,13 @@ def _runtime_dir():
 _VESKTOP_CGROUPS = ("app-flatpak-dev.vencord.vesktop-", "steamcord-vesktop.service")
 
 
+def _has_debug_port(pid):
+    try:
+        return b"--remote-debugging-port=" in Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return False
+
+
 def _is_our_vesktop(pid):
     try:
         if os.stat(f"/proc/{pid}").st_uid != os.getuid():
@@ -183,8 +190,12 @@ def _is_our_vesktop(pid):
         if any(k in cg for k in _VESKTOP_CGROUPS):
             return True
         if "/app-equibop-" in cg:
-            args = Path(f"/proc/{pid}/cmdline").read_bytes()
-            return b"--remote-debugging-port=" in args
+            return _has_debug_port(pid)
+        if "app-flatpak-io.github.equicord.equibop-" in cg:
+            # Flatpak : l'appelant est le xdg-dbus-proxy, l'option est sur ses voisins.
+            path = Path(f"/proc/{pid}/cgroup").read_text(errors="replace").strip().split("::", 1)[-1]
+            procs = Path(f"/sys/fs/cgroup{path}/cgroup.procs").read_text().split()
+            return any(_has_debug_port(p) for p in procs)
         exe = os.path.basename(os.readlink(f"/proc/{pid}/exe")).lower()
         return exe in ("vesktop", "vesktop.bin")
     except Exception:

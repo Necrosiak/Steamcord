@@ -2,10 +2,9 @@ import { addEventListener, call, removeEventListener } from "@decky/api";
 import { Focusable, ModalRoot, showModal } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { useSteamcordState } from "../hooks/useSteamcordState";
-import { MiniBtn, Notice, RowBtn, SteamcordModalFrame, listHalo } from "./Styled";
+import { MiniBtn, Notice, SteamcordModalFrame, listHalo } from "./Styled";
 import { ChatFullscreenModal } from "./ChatFullscreen";
 import { errText, t } from "../i18n";
-import { IcChat } from "./Icons";
 
 type Conversation = { id: string; name: string; dm: boolean; guild: string; pinned: boolean };
 function FavoriteIcon({ filled }: { filled: boolean }) {
@@ -85,8 +84,8 @@ export function ConversationShortcuts({ open }: { open: (id: string, name: strin
   </div>;
 }
 
-export function ConversationShortcutsLauncher() {
-  const launch = () => {
+// Ouvert par l'enveloppe de l'en-tête (#146).
+export function openConversationShortcuts() {
     const modal = showModal(<ModalRoot><SteamcordModalFrame maxWidth={720}>
       <div style={{ padding: "20px 22px 18px" }}>
         <h2 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 750 }}>{t("conversations_title")}</h2>
@@ -98,6 +97,4 @@ export function ConversationShortcutsLauncher() {
         </div>
       </div>
     </SteamcordModalFrame></ModalRoot>);
-  };
-  return <RowBtn radius={8} minHeight={38} onClick={launch}><IcChat /><span style={{ fontWeight: 600 }}>{t("conversations_title")}</span></RowBtn>;
 }

@@ -19,7 +19,7 @@ export function SteamcordModalFrame({ children, maxWidth = 720 }:
   { children: ReactNode; maxWidth?: number }) {
   return <>
     <div ref={chromeHideMarkerRef} style={{ display: "none" }} />
-    <div style={{
+    <div className="sc-ui" style={{
       width: "100%", maxWidth, margin: "0 auto", boxSizing: "border-box",
       borderRadius: 12, overflow: "hidden", color: "#f4f5f7",
       background: "#11151d", border: "1px solid rgba(255,255,255,.10)",
@@ -234,8 +234,10 @@ export function Pill({ color, children, title }: any) {
       aria-label={title}
       style={{
         display: "inline-flex", alignItems: "center", gap: px(3), flexShrink: 0,
-        fontSize: px(10), fontWeight: 700, lineHeight: 1.4, color: c,
-        background: hexA(c, 0.16), borderRadius: px(8),
+        // Mélangée à du blanc, sur fond sombre : la couleur pleine ne se lisait
+        // plus sur une rangée choisie à la manette (contraste mesuré à 1,7).
+        fontSize: px(10), fontWeight: 700, lineHeight: 1.4, color: `color-mix(in srgb, ${c} 45%, #fff)`,
+        background: `color-mix(in srgb, ${c} 25%, #10151c)`, borderRadius: px(8),
         padding: `${px(1)}px ${px(6)}px`,
       }}
     >
@@ -243,6 +245,11 @@ export function Pill({ color, children, title }: any) {
     </span>
   );
 }
+
+// Nom d'une rangée : deux lignes avant de couper, pour les noms longs et les
+// polices agrandies.
+export const TWO_LINES = { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+  whiteSpace: "normal", overflowWrap: "anywhere", lineHeight: 1.25 } as const;
 
 // `#rrggbb` + alpha → `rgba(...)`. Les couleurs sémantiques sont des hex
 // (ACCENT/DANGER/ONLINE) et les fonds teintés en ont besoin en rgba.
@@ -344,7 +351,7 @@ export function Rail({ children, color }: any) {
 // l'accent en fond, le focus manette reprend le halo commun. C'est la
 // généralisation de GuildRowBtn, qui était le seul à l'avoir.
 export function RowBtn({
-  active, color, disabled, sub, flex, gap, minHeight, radius, embedded, onClick, title, children,
+  active, color, disabled, sub, flex, gap, minHeight, radius, embedded, expanded, label, onClick, title, children,
 }: any) {
   const [focused, setFocused] = useState(false);
   const { px } = useQamUi();
@@ -354,7 +361,8 @@ export function RowBtn({
       disabled={disabled}
       onClick={onClick}
       title={title}
-      aria-label={title}
+      aria-label={label ?? title}
+      aria-expanded={expanded}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onGamepadFocus={() => setFocused(true)}
@@ -460,7 +468,7 @@ export function SectionLabel({ children, style }: any) {
   return (
     <div style={{
       fontSize: px(10), fontWeight: 700, letterSpacing: 0.4, textTransform: "uppercase",
-      opacity: 0.55, marginBottom: px(3), display: "flex", alignItems: "center", gap: px(5),
+      opacity: 0.75, marginBottom: px(3), display: "flex", alignItems: "center", gap: px(5),
       ...(style || {}),
     }}>
       {children}

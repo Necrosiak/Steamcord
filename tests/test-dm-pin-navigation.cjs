@@ -11,7 +11,4 @@ assert.ok(source.includes('move(1)'));
 const text = fs.readFileSync('src/components/TextChat.tsx', 'utf8');
 assert.ok(text.includes('resetNavOnEntry: true'));
 assert.match(text, /key=\{ch.id\} flow-children="row" navEntryPreferPosition=\{NavEntryPositionPreferences.FIRST\}/);
-const vocal = fs.readFileSync('src/components/DMBrowser.tsx', 'utf8');
-assert.ok(vocal.includes('flow-children="column"'));
-assert.ok(vocal.includes('navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X}'));
 console.log('Native navigation unblocked; pinned-only reorder controls present');

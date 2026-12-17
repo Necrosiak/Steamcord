@@ -48,6 +48,9 @@ export function useChatPanelHeight() {
     win.addEventListener("resize", measure);
     win.visualViewport?.addEventListener("resize", measure);
     const timer = win.setInterval(measure, 1500);
+    // #146 : le panneau masque ses onglets juste après l'ouverture ; sans ces
+    // deux mesures, la conversation gardait sa petite hauteur jusqu'à 1,5 s.
+    for (const ms of [0, 120]) win.setTimeout(measure, ms);
     cleanup.current = () => {
       observer?.disconnect(); win.clearInterval(timer);
       win.removeEventListener("resize", measure);

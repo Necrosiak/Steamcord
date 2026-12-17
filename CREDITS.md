@@ -346,6 +346,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- The simpler navigation: one row of tabs, text and voice channels together, calls from the DM line and status dots ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.51.0)
 - The menu layout proposed for BoneCast, whose cards and tabs inspired the new Steamcord menu
   ([BoneCast #32](https://github.com/Necrosiak/BoneCast/issues/32), v1.50.0)
 
@@ -408,9 +409,13 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@izzyjade06](https://github.com/izzyjade06)
 
 - Testing screen sharing with Equibop in front of a real viewer, with the log that showed
-  the refused portal request ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.49.12)
+  the refused portal request ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.49.12, v1.51.0)
 - Screen reader testing on a ROG Ally with Linda, and the detailed reports on unnamed buttons, unreadable messages, unnamed DM controls and screen reader speech in Go Live, and the idea of separate directions for messages and their controls ([#132](https://github.com/Necrosiak/Steamcord/issues/132), v1.49.1, v1.49.7, v1.49.8)
 
 ### [@ANGELROX-X](https://github.com/ANGELROX-X)
 
 - The Discord play timer counting the time spent in sleep mode, with a clear proposal for pausing it ([#140](https://github.com/Necrosiak/Steamcord/issues/140), v1.49.9)
+
+### [@zany130](https://github.com/zany130)
+
+- The idea of using the Discord client already installed, such as Equibop ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.51.0)

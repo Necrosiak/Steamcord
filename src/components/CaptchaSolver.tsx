@@ -212,7 +212,7 @@ function CaptchaSolverModal({ closeModal, context }: { closeModal?: () => void; 
 
         <div style={{ position: "relative", lineHeight: 0, maxWidth: "92vw" }}>
           {frame && (
-            <img
+            <img alt={t("captcha_needed")}
               ref={imgRef}
               src={frame.img}
               onLoad={() => forceRender((n) => n + 1)}

@@ -54,7 +54,7 @@ function TargetRow({ target, busy, onPick }: { target: Target; busy: boolean; on
         {target.label}
       </span>
       {target.guild ? (
-        <span style={{ fontSize: 10, opacity: 0.5, flexShrink: 0, maxWidth: "40%",
+        <span style={{ fontSize: 10, opacity: 0.7, flexShrink: 0, maxWidth: "40%",
                        overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {target.guild}
         </span>

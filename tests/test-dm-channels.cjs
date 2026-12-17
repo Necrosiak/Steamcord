@@ -55,12 +55,12 @@ async function main() {
   assert.equal(sent.length,2,'DM and group messages refresh lists, guild messages do not');
   eventBridge({type:'MESSAGE_CREATE',message:{channel_id:'dm',id:'9007199254740992'}},liveWindow,client);
   assert.equal(sent.length,2,'late/duplicate messages cannot demote activity');
-  for(const file of ['DMBrowser','TextChat','DiscordExpanded']) {
+  for(const file of ['TextChat','DiscordExpanded']) {
     const frontend=fs.readFileSync(`src/components/${file}.tsx`,'utf8');
     assert.match(frontend,/useDmChannels/);
     assert.match(frontend,/DmPinButton/);
     assert.doesNotMatch(frontend,/sort\(\(a, b\) => \(b.active_call/);
   }
-  console.log('DM refresh, retained lists, cleanup, bridge metadata and all three shared views: OK');
+  console.log('DM refresh, retained lists, cleanup, bridge metadata and both shared views: OK');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,18 +1,20 @@
 import { DialogButton, Focusable, NavEntryPositionPreferences, showModal, TextField } from "@decky/ui";
 import { addEventListener, call, removeEventListener } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
-import { t, errText } from "../i18n";
-import { useFillHeight, focusHalo, listHalo, hexA, ACCENT, InlineBtn, MiniBtn, Notice, Rail, RowBtn } from "./Styled";
+import { t, errCode, errText } from "../i18n";
+import { useFillHeight, focusHalo, listHalo, hexA, ACCENT, InlineBtn, MiniBtn, Notice, ONLINE, Pill, Rail, RowBtn, TWO_LINES } from "./Styled";
 import { Note, PANEL_BG, PANEL_BORDER, Tile } from "./Kit";
 import { useChatPanelHeight } from "../chatPanelLayout";
 import { useQamUi } from "../qamUi";
 import { useBackHandler } from "../backNav";
-import { IcChat, IcLink, IcPaperclip, IcChevronUp, IcChevronDown, IcEye, IcEyeSlash, IcReorder, IcForum, IcThread } from "./Icons";
+import { IcChat, IcLink, IcPaperclip, IcChevronUp, IcChevronDown, IcEye, IcEyeSlash, IcRefresh, IcReorder, IcForum, IcThread } from "./Icons";
 import { GuildFolder } from "../guildFolders";
 import { ThreadInfo, isForumChannel } from "../threads";
 import { BtnComp, RowComp, ThreadBrowser } from "./ThreadBrowser";
 import { ChatFullscreenModal, SendBtn } from "./ChatFullscreen";
-import { FolderedList, GuildIcon, TinyIconBtn } from "./ChannelBrowser";
+import { ChannelRowBtn, FolderedList, GuildIcon, TinyIconBtn, VoiceChannel } from "./ChannelBrowser";
+import { DMAvatar, DMChannel, DmCallBtn, dmStatus, statusLabel } from "./DmRow";
+import { mergeGuilds } from "../guildMerge";
 import { openMediaLightbox, saveAttachment, humanSize } from "./MediaLightbox";
 import { openForward } from "./ForwardModal";
 import { useSteamcordState } from "../hooks/useSteamcordState";
@@ -103,7 +105,7 @@ export const notifyTypingThrottled = (channelId: string) => {
 };
 
 interface TextChannel { id: string; name: string; type: number; threads?: ThreadInfo[]; }
-interface Guild { id: string; name: string; icon: string | null; folder?: GuildFolder | null; channels: TextChannel[]; hidden?: boolean; }
+interface Guild { id: string; name: string; icon: string | null; folder?: GuildFolder | null; channels: TextChannel[]; voice: VoiceChannel[]; hidden?: boolean; }
 
 // Fil sous son salon dans le QAM (#100) : rangée `sub`, décalée.
 function QamThreadRow({ thread, onOpen }: { thread: ThreadInfo; onOpen: (t: ThreadInfo) => void }) {
@@ -126,11 +128,6 @@ const QamBtn: BtnComp = ({ onClick, on, disabled, children }) => <div style={{ f
 function QamThreadList({ channelId, channelName, forum, onOpen }: { channelId: string; channelName: string; forum: boolean; onOpen: (t: ThreadInfo) => void }) {
   const { px } = useQamUi();
   return <div style={{ marginLeft: px(14) }}><ThreadBrowser channelId={channelId} channelName={channelName} forum={forum} onOpen={onOpen} Row={QamRow} Btn={QamBtn} size={px(12)} /></div>;
-}
-interface DMRecipient { id: string; username: string; avatar: string | null; }
-interface DMChannel {
-  id: string; type: number; name: string; icon: string | null;
-  recipients: DMRecipient[]; active_call: boolean; pinned?: boolean;
 }
 export interface MsgImage { url: string; proxy_url: string; w: number; h: number; }
 export interface MsgVideo { url: string; proxy_url: string; w: number; h: number; filename?: string; }
@@ -566,7 +563,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
       {/* Mes bulles du menu rapide se reconnaissent à leur côté et à leur
           couleur : l'heure suffit. */}
       {!grouped && <div style={{ display: "flex", alignItems: "center", gap: px(6), marginBottom: px(3), minWidth: 0 }}>
-      {!(passive && mine) && <><img
+      {!(passive && mine) && <><img alt=""
         src={m.avatar
           ? `https://cdn.discordapp.com/avatars/${m.author_id}/${m.avatar}.webp?size=64`
           : `https://cdn.discordapp.com/embed/avatars/0.png`}
@@ -583,7 +580,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
 
       {editing ? (
         <div className="sc-text">
-          <TextField value={editDraft} onChange={(e: any) => setEditDraft(e?.target?.value ?? "")} />
+          <TextField {...{ "aria-label": t("message_placeholder") } as any} value={editDraft} onChange={(e: any) => setEditDraft(e?.target?.value ?? "")} />
           <Focusable className="sc-act" flow-children="row" style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
             <Btn disabled={busy || !editDraft.trim()} onClick={saveEdit} style={{ flex: 1, minWidth: 0 }}>{t("save")}</Btn>
             <Btn disabled={busy} onClick={() => { setEditing(false); setEditDraft(m.content); }} style={{ flex: 1, minWidth: 0 }}>{t("cancel")}</Btn>
@@ -612,7 +609,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
           {m.images.map((img, i) => {
             const thumb = (
               <img
-                src={thumbUrl(img)}
+                src={thumbUrl(img)} alt={t("a11y_msg_attach_one")}
                 style={{ width: px(160), maxWidth: "100%", height: "auto", maxHeight: px(200), display: "block", borderRadius: px(8), objectFit: "cover" }}
               />
             );
@@ -894,27 +891,10 @@ export function ChipBtn({ disabled, onClick, color, label, children }: { disable
   );
 }
 
-// Avatar d'une conversation privée (DM/GroupDM), même logique que DMBrowser.
-function DMAvatar({ ch }: { ch: DMChannel }) {
-  const { px } = useQamUi();
-  const s = px(30);
-  const imgStyle = { width: s, height: s, borderRadius: "50%", flexShrink: 0, objectFit: "cover" as const };
-  if (ch.type === 3 && ch.icon) {
-    return <img src={`https://cdn.discordapp.com/channel-icons/${ch.id}/${ch.icon}.webp?size=64`} width={s} height={s} style={imgStyle} />;
-  }
-  if (ch.recipients.length >= 1) {
-    const r = ch.recipients[0];
-    return <img src={r.avatar ? `https://cdn.discordapp.com/avatars/${r.id}/${r.avatar}.webp?size=64` : `https://cdn.discordapp.com/embed/avatars/0.png`} width={s} height={s} style={imgStyle} />;
-  }
-  return (
-    <div style={{ width: s, height: s, borderRadius: "50%", background: "#5865f2", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: px(11), color: "#fff" }}>
-      {ch.name[0]?.toUpperCase()}
-    </div>
-  );
-}
-
 // Messagerie texte. `source` = "servers" (serveurs → salons texte) ou "dms"
 // (conversations privées en texte). Les deux partagent la même vue de messages.
+// #146 : la liste des serveurs donne aussi leurs salons vocaux (`voice`), et
+// `onChat` dit au panneau qu'une conversation est ouverte : il s'efface alors.
 const PREVIEW_LIST_ID = "steamcord-msg-preview";
 // La liste du QAM est désormais navigable (mode rapide) : on ne recolle en bas
 // que si l'utilisateur y était déjà, pour ne pas lui arracher la vue pendant
@@ -936,7 +916,9 @@ const scrollPreviewBottom = (el: HTMLElement | null) => setTimeout(() => {
   if (el) el.scrollTop = 0;
 }, 50);
 
-export function TextChat({ source }: { source: "servers" | "dms" }) {
+export function TextChat({ source, voice = true, onChat }: {
+  source: "servers" | "dms"; voice?: boolean; onChat?: (open: boolean) => void;
+}) {
   const myId = useSteamcordState()?.me?.id;
   const fillList = useFillHeight();
   const { px } = useQamUi();
@@ -985,7 +967,7 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
   const [sendError, setSendError] = useState<string | null>(null);
   const [typingUser, setTypingUser] = useState<string | null>(null);
   // Réordonner/masquer les serveurs — même mécanisme (et mêmes prefs backend)
-  // que l'onglet vocal (ChannelBrowser). Les MP ne sont pas concernés.
+  // que la vue agrandie. Les MP ne sont pas concernés.
   const [showHidden, setShowHidden] = useState(false);
   const [editMode, setEditMode] = useState(false);
   // Salon dont la liste complète des fils (ou le forum) est dépliée (#100).
@@ -994,17 +976,44 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
   // Charge la liste (serveurs ou MP) au montage, selon la source.
   // `guilds` contient TOUJOURS l'ensemble complet (masqués inclus, flag
   // `hidden`) — le filtrage pour l'affichage se fait au rendu (même piège
-  // évité que ChannelBrowser : sinon le compteur de masqués retombe à 0
+  // évité : sinon le compteur de masqués retombe à 0
   // aussitôt un serveur masqué et ils deviennent irrécupérables).
-  useEffect(() => {
-    if (source === "servers") {
-      call<[boolean], any>("get_text_channels", true)
-        .then((res) => setGuilds(Array.isArray(res) ? res : []))
-        .catch((e) => setError(errText(e)));
+  // #28 : Discord qui démarre encore fait échouer la lecture ; on réessaie tout
+  // seul, de moins en moins vite, au lieu de rester sur une erreur.
+  const retry = useRef<{ n: number; timer: any; dead: boolean }>({ n: 0, timer: null, dead: false });
+  const loadGuilds = async () => {
+    if (retry.current.timer) { clearTimeout(retry.current.timer); retry.current.timer = null; }
+    // Les salons vocaux sont un plus : s'ils manquent, le texte reste utilisable.
+    const vocal = voice ? call<[boolean], any>("get_guilds_vc", true).catch(() => []) : Promise.resolve([]);
+    try {
+      const text = await call<[boolean], any>("get_text_channels", true);
+      const vc = await vocal;
+      if (retry.current.dead) return;
+      retry.current.n = 0;
+      setError(null);
+      setGuilds(mergeGuilds(Array.isArray(text) ? text : [], Array.isArray(vc) ? vc : []) as Guild[]);
+    } catch (e) {
+      if (retry.current.dead) return;
+      setError(errText(e));
+      if (/stores_not_ready|discord_reconnecting/.test(errCode(e)) && retry.current.n < 10)
+        retry.current.timer = setTimeout(loadGuilds, 1000 * ++retry.current.n);
     }
-  }, [source]);
+  };
+  useEffect(() => {
+    if (source !== "servers") return;
+    retry.current.dead = false;
+    void loadGuilds();
+    return () => { retry.current.dead = true; clearTimeout(retry.current.timer); };
+  }, [source, voice]);
 
-  // Mêmes opérations que ChannelBrowser (prefs backend partagées) : le swap
+  const [joining, setJoining] = useState<string | null>(null);
+  const joinVoice = async (channelId: string, guildId: string) => {
+    setJoining(channelId);
+    await call("join_vc", channelId, guildId).catch((e) => setError(errText(e)));
+    setTimeout(() => setJoining(null), 2000);
+  };
+
+  // Préférences partagées avec la vue agrandie : le swap
   // opère sur les positions RÉELLES dans `guilds` via la liste visible, pour
   // ne jamais déplacer un masqué par accident.
   const moveGuild = (guildId: string, delta: number) => {
@@ -1080,6 +1089,10 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
     setSendError(null);
     setTypingUser(null);
   };
+
+  const chatOpen = !!channel;
+  useEffect(() => { onChat?.(chatOpen); }, [chatOpen]);
+  useEffect(() => () => onChat?.(false), []);
 
   useBackHandler(() => { setExpanded(null); return true; }, !channel && expanded !== null);
   useBackHandler(() => { closeChannel(); return true; }, !!channel);
@@ -1241,6 +1254,7 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
 
         <div data-sc-chat-composer className="sc-text" style={{ flexShrink: 0, marginTop: px(6), paddingBottom: 3 }}>
         <TextField
+          {...{ "aria-label": t("message_placeholder") } as any}
           value={draft}
           placeholder={t("message_placeholder")}
           onChange={(e: any) => {
@@ -1294,12 +1308,20 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
             // défilement), rendus par la marge négative : la liste reste alignée.
             margin: "4px -3px 0", padding: 3, boxSizing: "border-box", WebkitOverflowScrolling: "touch" } as any}>
             <DmSections channels={dms} render={(ch, organize) => (
-              <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", alignItems: "center", gap: px(4), margin: `0 -${px(4)}px`, borderRadius: px(8) }}>
-                <RowBtn flex embedded radius={8} minHeight={40} onClick={() => openChannel(ch.id, ch.name, true)}>
+              <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", alignItems: "center", gap: px(4), margin: `0 -${px(4)}px`, paddingRight: px(2), borderRadius: px(8),
+                background: ch.active_call ? hexA(ONLINE, 0.16) : "transparent" }}>
+                <RowBtn flex embedded radius={8} minHeight={42} label={dmStatus(ch) === undefined ? undefined : `${ch.name}, ${statusLabel(dmStatus(ch))}`}
+                  onClick={() => openChannel(ch.id, ch.name, true)}>
                   <DMAvatar ch={ch} />
-                  <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ch.name}</span>
+                  <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                    <span style={{ display: "block", fontSize: px(13), fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ch.name}</span>
+                    {ch.active_call ? <Pill color={ONLINE}>{t("in_call")}</Pill> : ch.type === 3 && ch.recipients.length > 0 && (
+                      <span style={{ display: "block", fontSize: px(11), opacity: 0.75 }}>{t("members", { count: ch.recipients.length + 1 })}</span>
+                    )}
+                  </span>
                 </RowBtn>
                 <DmPinButton channel={ch} organize={organize} />
+                {voice && !organize && <DmCallBtn ch={ch} />}
               </Focusable>
             )} />
           </div>
@@ -1309,9 +1331,10 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
   }
 
   // ── Vue BROWSER : serveurs → salons texte ─────────────────────────────────
-  // Réordonner/masquer : même UI que l'onglet vocal (ChannelBrowser) — puces
+  // Réordonner/masquer : puces
   // ↑/↓/œil cachées par défaut, révélées par le bouton réorganiser ; l'œil de
   // récupération visible dès qu'on parcourt les masqués.
+  const inVoice = (g: Guild) => g.voice.reduce((n, c) => n + (c.members?.length ?? 0), 0);
   const hiddenCount = (guilds ?? []).filter(g => g.hidden).length;
   const visibleGuilds = (guilds ?? []).filter(g => showHidden || !g.hidden);
   return (
@@ -1337,20 +1360,23 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
             >
               <span style={{ color: editMode ? "#5865f2" : undefined }}><IcReorder /></span>
             </TinyIconBtn>
+            <TinyIconBtn title={t("a11y_refresh")} onClick={loadGuilds}><IcRefresh /></TinyIconBtn>
           </Focusable>
           <div ref={fillList.ref} style={{ maxHeight: fillList.height, overflowY: "scroll", margin: "4px -3px 0", padding: 3, boxSizing: "border-box", WebkitOverflowScrolling: "touch" } as any}>
-            <FolderedList guilds={visibleGuilds} flat={editMode || showHidden} renderGuild={(guild, i) => {
+            <FolderedList guilds={visibleGuilds} flat={editMode || showHidden}
+              badge={(gs) => gs.reduce((n, g) => n + inVoice(g), 0)} renderGuild={(guild, i) => {
               // Exactement la rangée de l'onglet vocal (RowBtn + GuildIcon) :
               // c'était la MÊME liste, dessinée de deux façons différentes
               // selon l'onglet — le reproche exact de #45.
               const open = expanded === guild.id;
               const rowBtn = (flex: boolean) => (
-                <RowBtn active={open} flex={flex}
+                <RowBtn active={open} expanded={open} flex={flex}
                         onClick={() => setExpanded(open ? null : guild.id)}>
                   <GuildIcon id={guild.id} icon={guild.icon} name={guild.name} open={open} />
                   <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: open ? 600 : 500,
-                                 overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{guild.name}</span>
-                  <span style={{ opacity: 0.45, flexShrink: 0, display: "flex" }}>
+                                 ...TWO_LINES }}>{guild.name}</span>
+                  {inVoice(guild) > 0 && <Pill color={ONLINE} title={`${inVoice(guild)} ${t("in_call")}`}>{inVoice(guild)}</Pill>}
+                  <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>
                     {open ? <IcChevronUp /> : <IcChevronDown />}
                   </span>
                 </RowBtn>
@@ -1373,6 +1399,7 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
                   ) : rowBtn(false)}
                   {open && (
                     <Rail>
+                      {guild.voice.map((ch) => <ChannelRowBtn key={ch.id} channel={ch} joining={joining === ch.id} onClick={() => joinVoice(ch.id, guild.id)} />)}
                       {guild.channels.map((ch) => {
                         // Forum : se déplie sur ses publications. Salon texte :
                         // fils actifs connus dessous, liste complète via l'icône.
@@ -1381,19 +1408,19 @@ export function TextChat({ source }: { source: "servers" | "dms" }) {
                         const toggleThreads = () => setThreadsOf((c) => c === ch.id ? null : ch.id);
                         const openThread = (th: ThreadInfo) => openChannel(th.id, th.name, false);
                         const known = ch.threads || [];
-                        const label = <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ch.name}</span>;
+                        const label = <span style={{ flex: 1, textAlign: "left", ...TWO_LINES }}>{ch.name}</span>;
                         return (
                           <div key={ch.id} style={{ marginTop: px(2) }}>
                             {forum ? (
-                              <RowBtn sub active={full} onClick={toggleThreads}>
+                              <RowBtn sub active={full} expanded={full} onClick={toggleThreads}>
                                 <span style={{ opacity: 0.6, flexShrink: 0, display: "flex" }}><IcForum /></span>
                                 {label}
-                                <span style={{ opacity: 0.45, flexShrink: 0, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span>
+                                <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span>
                               </RowBtn>
                             ) : (
                               <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 3 }}>
                                 <RowBtn sub flex onClick={() => openChannel(ch.id, ch.name, false)}>
-                                  <span style={{ opacity: 0.55, flexShrink: 0, fontWeight: 700 }}>#</span>
+                                  <span style={{ opacity: 0.85, flexShrink: 0, fontWeight: 700 }}>#</span>
                                   {label}
                                 </RowBtn>
                                 <TinyIconBtn onClick={toggleThreads} title={t("threads")}>

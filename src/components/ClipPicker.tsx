@@ -73,7 +73,7 @@ function ClipTile({ clip, busy, onClick }: { clip: Clip; busy: boolean; onClick:
       }}
     >
       {thumb ? (
-        <img src={thumb} style={{ width: "100%", height: 90, objectFit: "cover", display: "block" }} />
+        <img alt="" src={thumb} style={{ width: "100%", height: 90, objectFit: "cover", display: "block" }} />
       ) : (
         // Vidéo hors Steam, ou vignette illisible : un aplat plutôt qu'un trou,
         // pour que la grille garde des tuiles de même hauteur.

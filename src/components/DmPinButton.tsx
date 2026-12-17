@@ -32,7 +32,7 @@ export function DmPinButton({ channel, organize = true }: { channel: { id: strin
       <MiniBtn compact dmAction="down" onClick={() => move(1)} title={named('a11y_dm_down', 'server_move_down')}><BsArrowDown aria-hidden="true" focusable="false" size={13} /></MiniBtn>
     </>}
     <MiniBtn compact pressed={!!channel.pinned} dmAction="pin" onClick={toggle} title={failed ? t("dm_pin_failed") : channel.pinned ? named("a11y_dm_unpin", "dm_unpin") : named("a11y_dm_pin", "dm_pin")}>
-    <span style={{ color: failed ? "#ed4245" : channel.pinned ? "#a5acff" : undefined }}>
+    <span style={{ color: failed ? "#ed4245" : channel.pinned ? "#d6d9ff" : undefined }}>
       {channel.pinned ? <BsPinAngleFill aria-hidden="true" focusable="false" size={14} /> : <BsPinAngle aria-hidden="true" focusable="false" size={14} />}
     </span>
   </MiniBtn></>;

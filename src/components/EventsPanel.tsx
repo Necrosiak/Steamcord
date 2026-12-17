@@ -125,7 +125,7 @@ export function EventDetail({ ev, closeModal }: { ev: SCEvent; closeModal?: () =
             <Notice>{t("event_no_participant")}</Notice>
           ) : users.map((u) => (
             <div key={u.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "3px 0" }}>
-              <img
+              <img alt=""
                 src={u.avatar
                   ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.webp?size=64`
                   : "https://cdn.discordapp.com/embed/avatars/0.png"}

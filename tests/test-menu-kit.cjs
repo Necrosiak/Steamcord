@@ -16,6 +16,18 @@ assert.deepStrictEqual(splitValue('Coupé'), ['Coupé', '']);
 const reorder = read('i18n.ts').match(/^\s+dm_reorder: ".+"/gm) || [];
 assert.strictEqual(reorder.length, 9, 'dm_reorder manque dans une langue');
 
-// Le lanceur de conversations était affiché deux fois dans l'onglet Textuel.
-assert.strictEqual(read('index.tsx').split('<ConversationShortcutsLauncher />').length - 1, 1);
+// #146 : l'enveloppe de l'en-tête est le seul accès aux conversations du panneau.
+assert.strictEqual(read('index.tsx').split('onClick={openConversationShortcuts}').length - 1, 1);
+
+// Accessibilité : chaque image a un texte (vide si décorative), les listes
+// annoncent leur réglage, et les options de contraste et d'animation de Steam comptent.
+for (const f of fs.readdirSync(path.join(__dirname, '..', 'src'), { recursive: true }).filter((f) => f.endsWith('.tsx'))) {
+  const src = read(f);
+  for (const m of src.matchAll(/<img\s/g))
+    assert(/\salt=/.test(src.slice(m.index, src.indexOf('/>', m.index))), `${f} : image sans alt`);
+}
+assert(/<FieldName\.Provider value=/.test(kit) && /useContext\(FieldName\)/.test(kit));
+assert(kit.includes('prefers-contrast: more') && kit.includes('prefers-reduced-motion: reduce'));
+assert(read('qamUi.tsx').includes('className="sc-ui"'));
+assert(/onDismount\(\) \{[^}]*expandedView\?\.Close\(\)/.test(read('index.tsx')), 'vue agrandie fermée au déchargement');
 console.log('menu kit: ok');

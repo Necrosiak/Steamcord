@@ -1,16 +1,13 @@
-import { DialogButton, Focusable } from "@decky/ui";
-import { call } from "@decky/api";
-import { useEffect, useRef, useState } from "react";
-import { t, errCode, errText } from "../i18n";
-import { useFillHeight, focusHalo, ACCENT, Pill, Rail, RowBtn, Notice, MiniBtn, ONLINE } from "./Styled";
+import { DialogButton } from "@decky/ui";
+import { useState } from "react";
+import { t } from "../i18n";
+import { focusHalo, ACCENT, Pill, RowBtn, TWO_LINES, ONLINE } from "./Styled";
 import { useQamUi } from "../qamUi";
-import { useBackHandler } from "../backNav";
-import { IcRefresh, IcSpeaker, IcChevronUp, IcChevronDown, IcEye, IcEyeSlash, IcReorder, IcFolder } from "./Icons";
+import { IcSpeaker, IcChevronUp, IcChevronDown, IcFolder } from "./Icons";
 import { GuildFolder, FolderEntry, folderColor, folderLabel, folderMarks, groupByFolder, useOpenFolders } from "../guildFolders";
 
 interface ChannelMember { id: string; avatar: string | null; }
-interface VoiceChannel { id: string; name: string; members: ChannelMember[]; }
-interface Guild { id: string; name: string; icon: string | null; folder?: GuildFolder | null; channels: VoiceChannel[]; hidden?: boolean; }
+export interface VoiceChannel { id: string; name: string; members: ChannelMember[]; }
 
 const Btn = DialogButton as any;
 
@@ -23,7 +20,7 @@ export function MemberAvatars({ members }: { members: ChannelMember[] }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: px(3), flexShrink: 0 }}>
       {shown.map(m => (
-        <img
+        <img alt=""
           key={m.id}
           src={m.avatar
             ? `https://cdn.discordapp.com/avatars/${m.id}/${m.avatar}.webp?size=32`
@@ -32,8 +29,8 @@ export function MemberAvatars({ members }: { members: ChannelMember[] }) {
           style={{ borderRadius: "50%", border: "1px solid rgba(255,255,255,0.15)", objectFit: "cover", flexShrink: 0 }}
         />
       ))}
-      {extra > 0 && <span style={{ fontSize: px(11), opacity: 0.5 }}>+{extra}</span>}
-      <span style={{ fontSize: px(12), opacity: 0.5, marginLeft: px(2) }}>{members.length}</span>
+      {extra > 0 && <span style={{ fontSize: px(11), opacity: 0.85 }}>+{extra}</span>}
+      <span style={{ fontSize: px(12), opacity: 0.85, marginLeft: px(2) }}>{members.length}</span>
     </div>
   );
 }
@@ -85,7 +82,7 @@ export function GuildIcon({ id, icon, name, open, size }: {
     transition: "border-radius .12s ease",
   } as const;
   if (icon) {
-    return <img src={`https://cdn.discordapp.com/icons/${id}/${icon}.webp?size=64`}
+    return <img alt="" src={`https://cdn.discordapp.com/icons/${id}/${icon}.webp?size=64`}
                 width={ic} height={ic} style={{ ...common, objectFit: "cover" }} />;
   }
   return (
@@ -94,28 +91,6 @@ export function GuildIcon({ id, icon, name, open, size }: {
       display: "flex", alignItems: "center", justifyContent: "center",
       fontSize: px(12), fontWeight: 700, color: "#fff",
     }}>{name[0]}</div>
-  );
-}
-
-// Rangée principale d'un serveur (icône + nom + pastille d'actifs + chevron).
-// Réutilisée identique en mode normal (seule, un focus stop) et en mode
-// réorganisation (flex:1 à côté des puces ↑/↓/œil). Tout le dessin vient
-// maintenant de RowBtn/Pill : la rangée avait été la première à recevoir ce
-// traitement, elle en est devenue la définition partagée (#45).
-function GuildRowBtn({ guild, totalActive, expanded, onClick, flex }: {
-  guild: Guild; totalActive: number; expanded: boolean; onClick: () => void; flex?: boolean;
-}) {
-  const { px } = useQamUi();
-  return (
-    <RowBtn active={expanded} flex={flex} onClick={onClick}>
-      <GuildIcon id={guild.id} icon={guild.icon} name={guild.name} open={expanded} />
-      <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: expanded ? 600 : 500,
-                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{guild.name}</span>
-      {totalActive > 0 && <Pill color={ONLINE}>{totalActive}</Pill>}
-      <span style={{ opacity: 0.45, flexShrink: 0, display: "flex" }}>
-        {expanded ? <IcChevronUp /> : <IcChevronDown />}
-      </span>
-    </RowBtn>
   );
 }
 
@@ -133,7 +108,7 @@ export function FolderIcon({ folder, guilds, open, size }: {
   return (
     <span style={{ ...tile, padding: gap, display: "grid", gridTemplateColumns: `${cell}px ${cell}px`, gridAutoRows: `${cell}px`, gap }}>
       {guilds.slice(0, 4).map((g) => g.icon
-        ? <img key={g.id} src={`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.webp?size=32`} width={cell} height={cell} style={{ borderRadius: "50%", objectFit: "cover" }} />
+        ? <img alt="" key={g.id} src={`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.webp?size=32`} width={cell} height={cell} style={{ borderRadius: "50%", objectFit: "cover" }} />
         : <span key={g.id} style={{ width: cell, height: cell, borderRadius: "50%", background: ACCENT, color: "#fff", fontSize: Math.round(cell * 0.6), fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{g.name[0]}</span>)}
     </span>
   );
@@ -146,13 +121,13 @@ export function FolderRowBtn({ folder, guilds, open, badge, onClick }: {
 }) {
   const { px } = useQamUi();
   return (
-    <RowBtn active={open} onClick={onClick}>
+    <RowBtn active={open} expanded={open} onClick={onClick}>
       <FolderIcon folder={folder} guilds={guilds} open={open} size={px(26)} />
       <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: open ? 600 : 500,
-                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{folderLabel(folder, guilds)}</span>
-      {!!badge && <Pill color={ONLINE}>{badge}</Pill>}
-      <span style={{ opacity: 0.45, flexShrink: 0, fontSize: px(11) }}>{guilds.length}</span>
-      <span style={{ opacity: 0.45, flexShrink: 0, display: "flex" }}>{open ? <IcChevronUp /> : <IcChevronDown />}</span>
+                     ...TWO_LINES }}>{folderLabel(folder, guilds)}</span>
+      {!!badge && <Pill color={ONLINE} title={`${badge} ${t("in_call")}`}>{badge}</Pill>}
+      <span style={{ opacity: 0.85, flexShrink: 0, fontSize: px(11) }}>{guilds.length}</span>
+      <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>{open ? <IcChevronUp /> : <IcChevronDown />}</span>
     </RowBtn>
   );
 }
@@ -186,182 +161,19 @@ export function FolderedList<G extends { id: string; name: string; icon?: string
 
 // Salon vocal sous un serveur déplié — même rangée, en plus petit (`sub`),
 // posée derrière le rail d'accent du serveur.
-function ChannelRowBtn({ channel, joining, onClick }: {
+export function ChannelRowBtn({ channel, joining, onClick }: {
   channel: VoiceChannel; joining: boolean; onClick: () => void;
 }) {
   const { px } = useQamUi();
   return (
     <div style={{ marginTop: px(2) }}>
       <RowBtn sub active={joining} onClick={onClick}>
-        <span style={{ opacity: 0.55, fontSize: px(11), flexShrink: 0, display: "flex" }}><IcSpeaker /></span>
-        <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span style={{ opacity: 0.85, fontSize: px(11), flexShrink: 0, display: "flex" }}><IcSpeaker /></span>
+        <span style={{ flex: 1, textAlign: "left", ...TWO_LINES }}>
           {joining ? t("connecting") : channel.name}
         </span>
         <MemberAvatars members={channel.members} />
       </RowBtn>
-    </div>
-  );
-}
-
-export function ChannelBrowser() {
-  const fill = useFillHeight();
-  const [guilds, setGuilds] = useState<Guild[]>([]);
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [joining, setJoining] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [showHidden, setShowHidden] = useState(false);
-  // Les puces ↑/↓/œil restent CACHÉES par défaut (demande user) : un bouton
-  // dédié les révèle, plutôt que d'encombrer chaque rangée en permanence.
-  const [editMode, setEditMode] = useState(false);
-  useBackHandler(() => { setExpanded(null); return true; }, expanded !== null);
-
-  // `guilds` contient TOUJOURS l'ensemble complet (masqués inclus, avec leur
-  // flag `hidden`) — c'est `visibleGuilds` ci-dessous qui filtre pour
-  // l'affichage. Piège évité : si on retirait les masqués du state au moment
-  // même où on les masque, `hiddenCount` retombait à 0 juste après un masquage
-  // (plus aucune trace qu'il en existait un) → le bouton "afficher les
-  // masqués" ne réapparaissait jamais → impossible de les récupérer.
-  // #28 : ouvrir l'onglet pendant que Discord démarre encore échouait DÉFINITIVEMENT
-  // — les stores Vencord n'étaient pas résolus, et il fallait quitter puis rouvrir
-  // pour retenter. On réessaie tout seul tant que l'échec est transitoire (Discord
-  // qui démarre ou se reconnecte), sans jamais boucler à l'infini.
-  const retries = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const alive = useRef(true);
-  const MAX_RETRIES = 10;
-
-  const refresh = () => {
-    call<[boolean], any>("get_guilds_vc", true).then(res => {
-      if (!alive.current) return;
-      if (Array.isArray(res)) { retries.current = 0; setError(null); setGuilds(res); }
-      else setError(t("error") + JSON.stringify(res));
-    }).catch(e => {
-      if (!alive.current) return;
-      const s = errCode(e);
-      const transient = s.includes("stores_not_ready") || s.includes("discord_reconnecting");
-      setError(errText(e));
-      if (transient && retries.current < MAX_RETRIES) {
-        retries.current += 1;
-        // 1 s, 2 s, 3 s… : court au début (le cas courant se résout en quelques
-        // secondes), sans marteler le backend si Discord ne revient jamais.
-        timer.current = setTimeout(refresh, 1000 * retries.current);
-      }
-    });
-  };
-
-  useEffect(() => {
-    alive.current = true;
-    refresh();
-    return () => {
-      alive.current = false;
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
-
-  const join = async (channelId: string, guildId: string) => {
-    setJoining(channelId);
-    await call("join_vc", channelId, guildId).catch(e => setError(errText(e)));
-    setTimeout(() => setJoining(null), 2000);
-  };
-
-  // Préférence 100% locale à Steamcord (persistée côté backend) — le tri natif
-  // Discord ne survit pas à un redémarrage du client, vérifié en vrai. Chaque
-  // déplacement "cristallise" l'ordre AFFICHÉ courant : un nouveau serveur
-  // (jamais dans cette liste) atterrira après ceux déjà ordonnés, jamais perdu.
-  // Opère sur les positions RÉELLES dans `guilds` (pas dans la liste visible
-  // filtrée) pour ne jamais déplacer un masqué par accident.
-  const move = (guildId: string, delta: number) => {
-    setGuilds(prev => {
-      const visible = prev.filter(g => !g.hidden);
-      const visIdx = visible.findIndex(g => g.id === guildId);
-      const targetVisIdx = visIdx + delta;
-      if (visIdx < 0 || targetVisIdx < 0 || targetVisIdx >= visible.length) return prev;
-      const otherId = visible[targetVisIdx].id;
-      const a = prev.findIndex(g => g.id === guildId);
-      const b = prev.findIndex(g => g.id === otherId);
-      const next = [...prev];
-      [next[a], next[b]] = [next[b], next[a]];
-      call("set_guild_order", next.map(g => g.id)).catch(() => {});
-      return next;
-    });
-  };
-
-  const toggleHidden = (guild: Guild) => {
-    const nextHidden = !guild.hidden;
-    call("set_guild_hidden", guild.id, nextHidden).catch(() => {});
-    setGuilds(prev => prev.map(g => (g.id === guild.id ? { ...g, hidden: nextHidden } : g)));
-  };
-
-  if (error)
-    return <Notice tone="error">{error}</Notice>;
-
-  if (guilds.length === 0)
-    return <Notice>{t("loading_servers")}</Notice>;
-
-  const hiddenCount = guilds.filter(g => g.hidden).length;
-  const visibleGuilds = showHidden ? guilds : guilds.filter(g => !g.hidden);
-
-  return (
-    <div>
-      <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 4, marginBottom: 4 }}>
-        {(showHidden || hiddenCount > 0) && (
-          <MiniBtn
-            onClick={() => setShowHidden(s => !s)}
-            title={showHidden ? t("servers_show_visible") : t("servers_hidden_count", { count: hiddenCount })}
-          >
-            {showHidden ? <IcEyeSlash /> : <IcEye />}
-            {!showHidden && <span>{hiddenCount}</span>}
-          </MiniBtn>
-        )}
-        <TinyIconBtn
-          onClick={() => setEditMode(m => !m)}
-          title={editMode ? t("servers_edit_done") : t("servers_edit_mode")}
-        >
-          <span style={{ color: editMode ? "#5865f2" : undefined }}><IcReorder /></span>
-        </TinyIconBtn>
-        <TinyIconBtn title={t("a11y_refresh")} onClick={refresh}><IcRefresh /></TinyIconBtn>
-      </Focusable>
-      <div ref={fill.ref} style={{ maxHeight: fill.height, overflowY: "auto", margin: "0 -3px", padding: 3, boxSizing: "border-box" }}>
-        <FolderedList guilds={visibleGuilds} flat={editMode || showHidden}
-          badge={(gs) => gs.reduce((n, g) => n + g.channels.reduce((m, c) => m + (c.members?.length ?? 0), 0), 0)}
-          renderGuild={(guild, i) => {
-          const totalActive = guild.channels.reduce((n, c) => n + (c.members?.length ?? 0), 0);
-          return (
-            <div key={guild.id} style={{ marginBottom: 5, opacity: guild.hidden ? 0.5 : 1 }}>
-              {/* Œil visible dès qu'on parcourt les masqués (récupérer un
-                  serveur doit être direct, pas coincé derrière le mode
-                  réorganisation) ; ↑/↓ restent réservés au mode réorganisation. */}
-              {(editMode || showHidden) ? (
-                <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                  <GuildRowBtn guild={guild} totalActive={totalActive} expanded={expanded === guild.id}
-                    onClick={() => setExpanded(expanded === guild.id ? null : guild.id)} flex />
-                  {editMode && !showHidden && (
-                    <>
-                      <TinyIconBtn onClick={() => move(guild.id, -1)} disabled={i === 0} title={t("server_move_up")}><IcChevronUp /></TinyIconBtn>
-                      <TinyIconBtn onClick={() => move(guild.id, 1)} disabled={i === visibleGuilds.length - 1} title={t("server_move_down")}><IcChevronDown /></TinyIconBtn>
-                    </>
-                  )}
-                  <TinyIconBtn onClick={() => toggleHidden(guild)} title={guild.hidden ? t("server_unhide") : t("server_hide")}>
-                    {guild.hidden ? <IcEye /> : <IcEyeSlash />}
-                  </TinyIconBtn>
-                </Focusable>
-              ) : (
-                <GuildRowBtn guild={guild} totalActive={totalActive} expanded={expanded === guild.id}
-                  onClick={() => setExpanded(expanded === guild.id ? null : guild.id)} />
-              )}
-
-              {expanded === guild.id && (
-                <Rail>
-                  {guild.channels.map(ch => (
-                    <ChannelRowBtn key={ch.id} channel={ch} joining={joining === ch.id}
-                      onClick={() => join(ch.id, guild.id)} />
-                  ))}
-                </Rail>
-              )}
-            </div>
-          );
-        }} />
-      </div>
     </div>
   );
 }

@@ -110,7 +110,7 @@ function AvatarTile({ user }: { user: any }) {
       display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
       gap: 10, minHeight: 0, ...speakRing(!!user.is_speaking, false),
     }}>
-      <img
+      <img alt=""
         src={user?.avatar
           ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=128`
           : `https://cdn.discordapp.com/embed/avatars/0.png`}

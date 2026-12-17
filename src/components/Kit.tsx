@@ -3,7 +3,7 @@
 // et les props sont ceux de @decky/ui : un écran n'a qu'à importer d'ici. Liste
 // déroulante, curseur et champ texte restent ceux de Steam (manette, clavier
 // tactile) ; seul leur aspect change. Les tailles passent par useQamUi.
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import {
   DialogButton, Dropdown as SteamDropdown, SliderField as SteamSlider, TextField as SteamText,
   gamepadDialogClasses, gamepadSliderClasses,
@@ -16,7 +16,9 @@ const Btn = DialogButton as any;
 const DropdownAny = SteamDropdown as any;
 const SliderAny = SteamSlider as any;
 const TextAny = SteamText as any;
-const MUTED = "rgba(255,255,255,0.65)";
+const MUTED = "var(--sc-muted, rgba(255,255,255,0.65))";
+// Nom du réglage, pour le lecteur d'écran : une liste déroulante n'annonçait que sa valeur.
+const FieldName = createContext<string | undefined>(undefined);
 const FIELD_BG = "rgba(0,0,0,0.28)";
 const LINE = "rgba(255,255,255,0.12)";
 
@@ -61,7 +63,14 @@ ${f3} ${inner} { min-width: 0 !important; max-width: 100%; flex: 1 1 auto; }
 .sc-slider ${track}${track} { --left-track-color: ${ACCENT}; }
 .sc-slider ${handle}${handle}, .sc-slider .DialogSlider_Grabber { background: #fff; }
 .sc-slider .DialogSlider_Container { padding: 4px 0; margin: 0; background: transparent; }
-.sc-slider .DialogSlider_Value { background: ${ACCENT}; }`;
+.sc-slider .DialogSlider_Value { background: ${ACCENT}; }
+/* Réglages d'accessibilité de Steam, transmis par ces deux requêtes. */
+@media (prefers-contrast: more) {
+  .sc-ui { --sc-muted: #fff; }
+  .sc-ui .sc-panel { background: #000 !important; border-color: #fff !important; }
+  .sc-ui [role=switch] rect { stroke: #fff; stroke-width: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-ui, .sc-ui * { transition: none !important; } }`;
 }
 // À poser une fois par fenêtre (menu rapide, vue agrandie), dans son propre document.
 export function KitStyle() {
@@ -144,7 +153,7 @@ export function Labeled({ label, note, children }: { label?: ReactNode; note?: R
   return (
     <div style={{ width: "100%", minWidth: 0, display: "flex", flexDirection: "column", gap: px(5) }}>
       {label && <div style={{ fontSize: px(12), color: MUTED, fontWeight: 400, lineHeight: 1.3 }}>{label}</div>}
-      {children}
+      <FieldName.Provider value={typeof label === "string" ? label : undefined}>{children}</FieldName.Provider>
       {note && <Note>{note}</Note>}
     </div>
   );
@@ -203,11 +212,14 @@ export function ToggleField({ label, description, checked, disabled, onChange }:
   );
 }
 
-export const Dropdown = (props: any) => <div className="sc-drop" style={{ width: "100%", minWidth: 0 }}><DropdownAny {...props} /></div>;
+export function Dropdown(props: any) {
+  const name = useContext(FieldName);
+  return <div className="sc-drop" style={{ width: "100%", minWidth: 0 }}><DropdownAny aria-label={name ?? props.strDefaultLabel} {...props} /></div>;
+}
 
 export const TextField = ({ label, description, ...rest }: any) => (
   <Labeled label={label} note={description}>
-    <div className="sc-text"><TextAny {...rest} aria-label={typeof label === "string" ? label : undefined} /></div>
+    <div className="sc-text"><TextAny aria-label={typeof label === "string" ? label : undefined} {...rest} /></div>
   </Labeled>
 );
 

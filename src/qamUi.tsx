@@ -51,7 +51,7 @@ export function QamUiRoot({ children }: { children: any }) {
     px: (n: number) => Math.max(1, Math.round(n * scale)),
   }), [scale]);
   return (
-    <div ref={ref} style={{ fontSize: value.px(13), minWidth: 0, maxWidth: "100%" }}>
+    <div ref={ref} className="sc-ui" style={{ fontSize: value.px(13), minWidth: 0, maxWidth: "100%" }}>
       <Ctx.Provider value={value}>{children}</Ctx.Provider>
     </div>
   );

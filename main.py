@@ -3410,6 +3410,7 @@ class Plugin:
     # #91 (BeanieBoy981, 07/11) : même cause, autre symptôme — l'image partagée
     # découpée en quatre copies ; corrigé chez lui en coupant l'enregistrement.
     _steam_rec_warned = False
+    _steam_rec_seen = ""
 
     @staticmethod
     def _gamescope_format(objs):
@@ -3425,10 +3426,15 @@ class Plugin:
                     return str(f["format"])
         return None
 
+    @staticmethod
+    def _is_client_node(name):
+        """Node PipeWire de notre Discord : Vesktop, ou Equibop à sa place (#31)."""
+        return any(k in str(name).lower() for k in ("vesktop", "equibop"))
+
     @classmethod
     async def _warn_steam_recording(cls, nodes, objs=None):
         vids = [nm for nm, mc in nodes.values() if mc == "Stream/Input/Video"]
-        capturing = any("vesktop" in nm.lower() for nm in vids)
+        capturing = any(cls._is_client_node(nm) for nm in vids)
         steam_rec = any(nm == "steam" for nm in vids)
         fmt = cls._gamescope_format(objs)
         # #144 : en NV12, Chromium peut abandonner sa capture entre deux sondages
@@ -3440,6 +3446,14 @@ class Plugin:
         except Exception:
             live = False
         sharing = capturing or live
+        # #144 : partage et enregistrement ensemble, mais pas d'alerte → le journal
+        # doit dire pourquoi (format, capture vue ou non), à chaque changement.
+        seen = (f"partage + enregistrement Steam : format={fmt} capture={capturing} "
+                f"discord_live={live}") if steam_rec and sharing else ""
+        if seen != cls._steam_rec_seen:
+            cls._steam_rec_seen = seen
+            if seen:
+                logger.info(f"[screendiag] {seen}")
         # Mesuré 06/10 : le partage ne casse QUE si l'enregistrement Steam a
         # imposé NV12 avant lui (Chromium n'en tire rien). En BGRx (partage
         # démarré d'abord), les deux cohabitent → pas d'alerte.
@@ -3522,7 +3536,7 @@ class Plugin:
                 info = o.get("info", {}) or {}
                 out_id = info.get("output-node-id")
                 in_id = info.get("input-node-id")
-                if out_id in src and "vesktop" in (nodes.get(in_id, ("", ""))[0]).lower():
+                if out_id in src and cls._is_client_node(nodes.get(in_id, ("", ""))[0]):
                     ghost = True
                     break
         if not ghost:
@@ -3762,7 +3776,7 @@ class Plugin:
     def _is_vesktop_stream(s):
         props = s.get("properties", {}) or {}
         blob = " ".join(str(v) for v in props.values()).lower()
-        return ("vesktop" in blob) or ("discord" in blob) or ("electron" in blob)
+        return ("vesktop" in blob) or ("equibop" in blob) or ("discord" in blob) or ("electron" in blob)
 
     @staticmethod
     def _is_accessibility_stream(s):
@@ -3887,6 +3901,22 @@ class Plugin:
     def _chat_mix_wanted(cls):
         return cls._chat_mix != 50 or bool(cls._mix_touched) or bool(cls._load_mix_apps())
 
+    # Écoutes `pactl subscribe` en cours, arrêtées au déchargement. Sans ça,
+    # chaque rechargement en laissait une orpheline, et au bout d'une soixantaine
+    # PipeWire refuse toute nouvelle application (64 connexions au plus) : plus
+    # de son nulle part jusqu'au redémarrage (mesuré le 16/12).
+    _pactl_subs: set = set()
+
+    @classmethod
+    async def _pactl_subscribe(cls):
+        from asyncio import create_subprocess_exec
+        import vesktop
+        proc = await create_subprocess_exec(
+            "pactl", "subscribe", stdout=PIPE, stderr=DEVNULL,
+            env=dict(vesktop._user_env(), LC_ALL="C", LANG="C"))
+        cls._pactl_subs = {p for p in cls._pactl_subs if p.returncode is None} | {proc}
+        return proc
+
     @classmethod
     async def _chat_mix_event_watcher(cls):
         """Applique Chat Mix dès qu'un flux apparaît (#107).
@@ -3897,18 +3927,14 @@ class Plugin:
         signale les créations et changements. Un flux déjà présent peut changer
         de volume ou de sortie sans être recréé. Nos propres changements sont
         sans effet supplémentaire : _apply_chat_mix ne réécrit pas sa cible."""
-        from asyncio import create_subprocess_exec, wait_for, TimeoutError as _TO
-        from asyncio.subprocess import PIPE as _PIPE
-        import vesktop
+        from asyncio import wait_for, TimeoutError as _TO
         while True:
             if not cls._chat_mix_wanted():
                 await sleep(4)
                 continue
             proc = None
             try:
-                proc = await create_subprocess_exec(
-                    "pactl", "subscribe", stdout=_PIPE, stderr=DEVNULL,
-                    env=dict(vesktop._user_env(), LC_ALL="C", LANG="C"))
+                proc = await cls._pactl_subscribe()
                 while cls._chat_mix_wanted():
                     try:
                         line = await wait_for(proc.stdout.readline(), timeout=5)
@@ -4981,17 +5007,13 @@ class Plugin:
     @classmethod
     async def _golive_wait_for_stream_audio(cls):
         """Attend RecordStream avec `pactl subscribe`, sans sondage actif."""
-        from asyncio import create_subprocess_exec, wait_for, TimeoutError as _TO
-        from asyncio.subprocess import PIPE as _PIPE
+        from asyncio import wait_for, TimeoutError as _TO
         from time import monotonic
-        import vesktop
         proc = None
         try:
             if await cls._golive_route_stream_audio():
                 return
-            proc = await create_subprocess_exec(
-                "pactl", "subscribe", stdout=_PIPE, stderr=DEVNULL,
-                env=dict(vesktop._user_env(), LC_ALL="C", LANG="C"))
+            proc = await cls._pactl_subscribe()
             # Évite la course entre le premier état et l'abonnement : RecordStream
             # peut apparaître exactement pendant ces quelques millisecondes.
             if await cls._golive_route_stream_audio():
@@ -7005,6 +7027,8 @@ class Plugin:
         # SIGKILL ne coûte rien et ne peut pas attendre.
         _kill(getattr(cls, "webrtc_server", None), "webrtc_server")
         _kill(getattr(cls, "portal_shim", None), "portal_shim")
+        for sub in cls._pactl_subs:
+            _kill(sub, "pactl subscribe")
         proc = getattr(cls, "golive_preview", None)
         if proc is not None and proc.returncode is None:
             _kill(proc, "golive_preview")

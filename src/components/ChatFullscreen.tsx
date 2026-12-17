@@ -715,6 +715,7 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
 
         <div id={FS_COMPOSER_ID} className="sc-text" ref={attachShortcutComposer} style={{ marginTop: 8 }}>
           <TextField
+            {...{ "aria-label": t("message_placeholder") } as any}
             value={draft}
             placeholder={t("message_placeholder")}
             // Descendre sur la saisie = « j'ai fini de lire l'historique » :

@@ -59,7 +59,7 @@ test('right goes to a message controls, up and down go message to message', () =
 test('DM controls carry the conversation name', () => {
   const pin = fs.readFileSync('src/components/DmPinButton.tsx', 'utf8');
   for (const k of ['a11y_dm_pin', 'a11y_dm_unpin', 'a11y_dm_up', 'a11y_dm_down']) assert.ok(pin.includes(`"${k}"`) || pin.includes(`'${k}'`), k);
-  const dm = fs.readFileSync('src/components/DMBrowser.tsx', 'utf8');
+  const dm = fs.readFileSync('src/components/DmRow.tsx', 'utf8');
   assert.match(dm, /t\("a11y_dm_join", \{ name: ch.name \}\) : t\("a11y_dm_call", \{ name: ch.name \}\)/);
 });
 

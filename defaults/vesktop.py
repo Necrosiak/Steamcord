@@ -21,6 +21,7 @@ if host.WINDOWS:
 
 VESKTOP_CDP = f"http://127.0.0.1:{host.CDP_PORT}"
 VESKTOP_APP = "dev.vencord.Vesktop"
+EQUIBOP_APP = "io.github.equicord.equibop"
 
 
 # ── PATH: find system tools on ANY distro ───────────────────────────────────
@@ -149,8 +150,35 @@ def proc_kill(cmdline, sig=None):
 # flatpak → on accepte aussi un Vesktop natif du PATH (paquet `vesktop`).
 # Priorité : flatpak déjà installé (garde la session existante) > natif présent
 # > flatpak installable silencieusement > rien (message clair côté QAM).
-def _native_bin():
+def _vesktop_bin():
     return shutil.which("vesktop") or shutil.which("vesktop-bin")
+
+
+def _flatpak_installed(app):
+    return _flatpak_available() and any(
+        (base / "app" / app).is_dir()
+        for base in (Path.home() / ".local/share/flatpak", Path("/var/lib/flatpak")))
+
+
+def client():
+    """'vesktop' | 'equibop': the Discord client Steamcord runs.
+
+    #31: Equibop is a Vesktop fork (same flags, same `Vencord` global, same
+    folder layout), so someone who already has it does not need a second client.
+    Vesktop always wins when present: an existing session never moves."""
+    if host.WINDOWS or _flatpak_installed(VESKTOP_APP) or _vesktop_bin():
+        return "vesktop"
+    if _flatpak_installed(EQUIBOP_APP) or shutil.which("equibop"):
+        return "equibop"
+    return "vesktop"
+
+
+def _app_id():
+    return EQUIBOP_APP if client() == "equibop" else VESKTOP_APP
+
+
+def _native_bin():
+    return shutil.which("equibop") if client() == "equibop" else _vesktop_bin()
 
 
 def _flatpak_available():
@@ -158,8 +186,7 @@ def _flatpak_available():
 
 
 def _flatpak_vesktop_installed():
-    return any((base / "app" / VESKTOP_APP).is_dir()
-               for base in (Path.home() / ".local/share/flatpak", Path("/var/lib/flatpak")))
+    return _flatpak_installed(_app_id())
 
 
 def backend():
@@ -184,7 +211,7 @@ def backend():
 def _config_base():
     if backend() == "native":
         return Path.home() / ".config"
-    return Path.home() / ".var/app" / VESKTOP_APP / "config"
+    return Path.home() / ".var/app" / _app_id() / "config"
 
 
 def _profiles_dir():
@@ -263,8 +290,9 @@ def _ensure_profile(account):
     currently logged-in Discord) is ADOPTED by the active account."""
     profiles = _profiles_dir()
     prof = profiles / account
-    target = prof / "vesktop"
-    default = _config_base() / "vesktop"
+    name = client()                   # Equibop reads config/equibop
+    target = prof / name
+    default = _config_base() / name
     had_profiles = profiles.is_dir() and any(
         p.is_dir() for p in profiles.iterdir())
     if not target.exists():
@@ -278,11 +306,11 @@ def _ensure_profile(account):
     if default.is_dir() and not default.is_symlink():
         # a manual run recreated a REAL default dir while profiles exist —
         # park it so the symlink can take its place (nothing is ever deleted)
-        park = default.with_name(f"vesktop.parked-{os.getpid()}")
+        park = default.with_name(f"{name}.parked-{os.getpid()}")
         shutil.move(str(default), str(park))
         logger.info(f"[multisession] stray default config parked as {park.name}")
     # atomic retarget: build the new symlink beside, then rename over
-    tmp = default.with_name("vesktop.swap")
+    tmp = default.with_name(f"{name}.swap")
     try:
         tmp.unlink()
     except OSError:
@@ -358,7 +386,7 @@ def _owns_cdp_linux():
     owners = host.listening_pids(host.CDP_PORT)
     if not owners:
         return True
-    if owners & set(proc_pids(cmdline=_PROC_PATTERN)):
+    if owners & set(proc_pids(cmdline=_proc_pattern())):
         return True
     names = []
     for pid in sorted(owners):
@@ -387,7 +415,10 @@ async def is_up():
 # « vesktop » (/usr/lib/vesktop/app.asar, /opt/Vesktop/…) — pattern insensible
 # à la casse, assez précis pour ne pas matcher steamcord-vesktop (nom d'unité,
 # absent des cmdlines).
-_PROC_PATTERN = "[Vv]esktop"
+def _proc_pattern():
+    return "[Ee]quibop" if client() == "equibop" else "[Vv]esktop"
+
+
 # Idem, mais SANS les processus enfants d'Electron. Chromium éclate l'app en
 # `--type=zygote`, `--type=gpu-process`, `--type=renderer`, `--type=utility`… et
 # leur argv contient « vesktop » lui aussi : un pkill -f large en signalait donc
@@ -398,7 +429,8 @@ _PROC_PATTERN = "[Vv]esktop"
 # repassait toutes les 2 s et démembrait l'instance que l'utilisateur venait
 # d'ouvrir. On ne signale donc que le processus PRINCIPAL — il emmène ses
 # enfants avec lui. `(?s)` pour que le lookahead balaie tout l'argv.
-_MAIN_PROC_PATTERN = r"(?s)\A(?!.*--type=).*[Vv]esktop"
+def _main_proc_pattern():
+    return r"(?s)\A(?!.*--type=).*" + _proc_pattern()
 
 
 async def _running():
@@ -406,7 +438,7 @@ async def _running():
     if host.WINDOWS:
         return vesktop_win.is_running()
     try:
-        return proc_running(cmdline=_PROC_PATTERN)
+        return proc_running(cmdline=_proc_pattern())
     except Exception:
         return False
 
@@ -765,11 +797,11 @@ async def launch():
         try:
             if backend() == "flatpak":
                 killer = await create_subprocess_exec(
-                    "flatpak", "kill", VESKTOP_APP, stdout=DEVNULL, stderr=DEVNULL, env=env,
+                    "flatpak", "kill", _app_id(), stdout=DEVNULL, stderr=DEVNULL, env=env,
                 )
                 await killer.wait()
             else:
-                proc_kill(_MAIN_PROC_PATTERN)
+                proc_kill(_main_proc_pattern())
             for _ in range(10):
                 await sleep(1)
                 if not await _running():
@@ -831,13 +863,15 @@ async def launch():
     # stand-alone : la commande dépend du backend — flatpak (Bazzite/SteamOS)
     # ou binaire natif (CachyOS/Arch…). Mêmes flags Electron dans les deux cas.
     b = backend()
+    if client() == "equibop":
+        logger.info("[standalone] Vesktop absent, Equibop found — using it (#31)")
     if b is None:
         logger.warning("[standalone] aucun backend Vesktop (ni flatpak ni natif) "
                        "— installe flatpak (ex: sudo pacman -S flatpak) ou le "
                        "paquet vesktop, puis relance le plugin")
         return False
     if b == "flatpak":
-        cmd = ["flatpak", "run", VESKTOP_APP]
+        cmd = ["flatpak", "run", _app_id()]
     else:
         cmd = [_native_bin()]
 
@@ -855,11 +889,11 @@ async def launch():
     if b == "flatpak":
         _fp = shutil.which("flatpak")
         if _fp:
-            stop_props.append(f"--property=ExecStop={_fp} kill {VESKTOP_APP}")
+            stop_props.append(f"--property=ExecStop={_fp} kill {_app_id()}")
     else:
         _pk = shutil.which("pkill")
         if _pk:
-            stop_props.append(f"--property=ExecStop={_pk} -f {_PROC_PATTERN}")
+            stop_props.append(f"--property=ExecStop={_pk} -f {_proc_pattern()}")
 
     await create_subprocess_exec(
         "systemd-run", "--user", "--collect", f"--unit={VESKTOP_UNIT}",
@@ -993,11 +1027,11 @@ async def kill_for_recovery(tag="[recover]", relaunch=True):
     try:
         if backend() == "flatpak":
             killer = await create_subprocess_exec(
-                "flatpak", "kill", VESKTOP_APP, stdout=DEVNULL, stderr=DEVNULL, env=env,
+                "flatpak", "kill", _app_id(), stdout=DEVNULL, stderr=DEVNULL, env=env,
             )
             await killer.wait()
         else:
-            proc_kill(_MAIN_PROC_PATTERN)
+            proc_kill(_main_proc_pattern())
         for _ in range(10):
             await sleep(1)
             if not await _running():

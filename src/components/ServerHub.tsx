@@ -28,7 +28,7 @@ const MAX_RETRIES = 10;
 function ServerIcon({ guild, open }: { guild: Guild; open: boolean }) {
   // Carré arrondi au repos, cercle une fois ouvert : même repère que le QAM.
   const common = { width: 42, height: 42, borderRadius: open ? "50%" : 12, objectFit: "cover" as const, flexShrink: 0, transition: "border-radius .12s ease" };
-  return guild.icon ? <img src={`https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.webp?size=64`} width={42} height={42} style={common} /> : <div style={{ ...common, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, background: "linear-gradient(135deg,#5865f2,#8b5cf6)" }}>{guild.name[0]?.toUpperCase()}</div>;
+  return guild.icon ? <img alt="" src={`https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.webp?size=64`} width={42} height={42} style={common} /> : <div style={{ ...common, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, background: "linear-gradient(135deg,#5865f2,#8b5cf6)" }}>{guild.name[0]?.toUpperCase()}</div>;
 }
 
 function Row({ children, onClick, active, flex }: { children: any; onClick: () => void; active?: boolean; flex?: boolean }) {
@@ -48,12 +48,12 @@ function ThreadRow({ thread, onOpen }: { thread: ThreadInfo; onOpen: (t: ThreadI
   return <div style={{ marginLeft: 22 }}><Row onClick={() => onOpen(thread)}>
     <span style={{ width: 22, display: "flex", justifyContent: "center", opacity: .6 }}><IcThread /></span>
     <span style={{ ...ellipsis, opacity: thread.archived ? .6 : 1 }}>{thread.name}</span>
-    {thread.archived ? <span style={{ opacity: .5, fontSize: 11 }}>{t("thread_archived")}</span>
-      : thread.count ? <span style={{ opacity: .5, fontSize: 12 }}>{thread.count}</span> : null}
+    {thread.archived ? <span style={{ opacity: 0.7, fontSize: 11 }}>{t("thread_archived")}</span>
+      : thread.count ? <span style={{ opacity: 0.7, fontSize: 12 }}>{thread.count}</span> : null}
   </Row></div>;
 }
 
-const sectionTitle = (label: string, first?: boolean) => <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: .7, opacity: .5, margin: `${first ? 4 : 12}px 0 7px` }}>{label}</div>;
+const sectionTitle = (label: string, first?: boolean) => <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: .7, opacity: 0.7, margin: `${first ? 4 : 12}px 0 7px` }}>{label}</div>;
 
 export function ServerHub() {
   const openChat = useOpenChat();
@@ -172,9 +172,9 @@ export function ServerHub() {
           <Row active={isOpen} onClick={() => toggleFolder(f.id)}>
             <FolderIcon folder={f} guilds={guildsIn} open={isOpen} size={42} />
             <span style={{ ...ellipsis, fontWeight: 750 }}>{folderLabel(f, guildsIn)}</span>
-            <span style={{ opacity: .55, fontSize: 12 }}>{t("folder_count", { count: guildsIn.length })}</span>
+            <span style={{ opacity: 0.7, fontSize: 12 }}>{t("folder_count", { count: guildsIn.length })}</span>
             {inVoice > 0 && <span style={{ color: ONLINE, fontSize: 12, fontWeight: 700 }}><IcSpeaker /> {inVoice}</span>}
-            <span style={{ opacity: .55, display: "flex" }}>{isOpen ? <IcChevronUp /> : <IcChevronDown />}</span>
+            <span style={{ opacity: 0.7, display: "flex" }}>{isOpen ? <IcChevronUp /> : <IcChevronDown />}</span>
           </Row>
           {isOpen && <div style={{ margin: "3px 0 0 12px", paddingLeft: 10, borderLeft: `2px solid ${folderColor(f)}` }}>
             {entry.items.map((it) => renderGuild(it.guild, it.index))}
@@ -196,7 +196,7 @@ export function ServerHub() {
           {liveEvents > 0 ? <span style={{ color: DANGER, fontSize: 12, fontWeight: 700 }}>● {t("event_live")}</span>
             : evs.length > 0 ? <span style={{ opacity: .6, fontSize: 12 }}>{t("events")} · {evs.length}</span> : null}
           {inVoice > 0 && <span style={{ color: ONLINE, fontSize: 12, fontWeight: 700 }}><IcSpeaker /> {inVoice}</span>}
-          <span style={{ opacity: .55, display: "flex" }}>{isOpen ? <IcChevronUp /> : <IcChevronDown />}</span>
+          <span style={{ opacity: 0.7, display: "flex" }}>{isOpen ? <IcChevronUp /> : <IcChevronDown />}</span>
         </Row>;
         return <div key={guild.id} style={{ marginBottom: 7, opacity: guild.hidden ? .5 : 1 }}>
           {(editMode || showHidden) ? <Focusable flow-children="row" style={{ display: "flex", gap: 5 }}>
@@ -209,7 +209,7 @@ export function ServerHub() {
           </Focusable> : row}
           {isOpen && <div style={{ margin: "3px 0 9px 19px", padding: "6px 0 3px 15px", borderLeft: "2px solid rgba(88,101,242,.7)" }}>
             {/* Les membres du serveur, comme le panneau de droite de Discord. */}
-            {openMembers && <Row onClick={() => openMembers(guild.id, guild.name)}><span style={{ width: 28, display: "flex", justifyContent: "center", opacity: .75 }}><FaUsers /></span><span style={{ flex: 1 }}>{t("xv_members")}</span><span style={{ opacity: .55 }}>›</span></Row>}
+            {openMembers && <Row onClick={() => openMembers(guild.id, guild.name)}><span style={{ width: 28, display: "flex", justifyContent: "center", opacity: .75 }}><FaUsers /></span><span style={{ flex: 1 }}>{t("xv_members")}</span><span style={{ opacity: 0.7 }}>›</span></Row>}
             {evs.length > 0 && sectionTitle(t("events").toUpperCase(), true)}
             {evs.map((ev) => {
               const live = ev.status === EVENT_ACTIVE;
@@ -220,7 +220,7 @@ export function ServerHub() {
                     <span style={{ display: "block", fontWeight: 650, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
                       {live && <span style={{ color: DANGER, fontSize: 12, fontWeight: 700 }}>● {t("event_live")} </span>}{ev.name}
                     </span>
-                    {meta && <span style={{ display: "block", fontSize: 11, opacity: .58, marginTop: 2, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{meta}</span>}
+                    {meta && <span style={{ display: "block", fontSize: 11, opacity: 0.7, marginTop: 2, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{meta}</span>}
                   </span>
                 </Row>
                 {live && ev.channel_id && <ToolBtn onClick={() => join(ev.channel_id as string, ev.guild_id)}>{t("event_join")}</ToolBtn>}
@@ -239,7 +239,7 @@ export function ServerHub() {
               const known = channel.threads || [];
               return <div key={channel.id}>
                 {forum
-                  ? <Row active={full} onClick={toggleThreads}><span style={{ width: 28, display: "flex", justifyContent: "center", opacity: .75 }}><IcForum /></span><span style={ellipsis}>{channel.name}</span><span style={{ opacity: .55, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span></Row>
+                  ? <Row active={full} onClick={toggleThreads}><span style={{ width: 28, display: "flex", justifyContent: "center", opacity: .75 }}><IcForum /></span><span style={ellipsis}>{channel.name}</span><span style={{ opacity: 0.7, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span></Row>
                   : <Focusable flow-children="row" style={{ display: "flex", gap: 5 }}>
                     <Row flex onClick={() => openChat(channel.id, channel.name, false)}><span style={{ width: 28, textAlign: "center", opacity: .65, fontSize: 20 }}>#</span><span style={ellipsis}>{channel.name}</span><IcChat /></Row>
                     <ToolBtn on={full} onClick={toggleThreads}><IcThread />{known.length > 0 ? ` ${known.length}` : ""}</ToolBtn>
@@ -256,7 +256,7 @@ export function ServerHub() {
               {/* Bouton libellé, comme « Appeler » sur les MP (retour user 15/09). */}
               <ToolBtn onClick={() => openChat(channel.id, channel.name, false)}><IcChat /> {t("xv_voice_chat")}</ToolBtn>
             </Focusable>)}
-            {evs.length === 0 && guild.text.length === 0 && guild.voice.length === 0 && <div style={{ opacity: .55, padding: "6px 4px" }}>{t("xv_no_channels_access")}</div>}
+            {evs.length === 0 && guild.text.length === 0 && guild.voice.length === 0 && <div style={{ opacity: 0.7, padding: "6px 4px" }}>{t("xv_no_channels_access")}</div>}
           </div>}
         </div>;
   }

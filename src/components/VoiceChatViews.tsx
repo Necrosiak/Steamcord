@@ -177,7 +177,7 @@ function SelfPreviewTile() {
   if (stream) return <VideoTile stream={stream} />;
   if (snap) {
     return (
-      <img
+      <img alt=""
         src={"data:image/jpeg;base64," + snap}
         style={{ width: "100%", borderRadius: 6, marginTop: 6, display: "block" }}
       />
@@ -284,7 +284,7 @@ function GoLivePreviewTile() {
   if (snap) {
     return (
       <div style={{ marginTop: 6 }}>
-        <img src={"data:image/jpeg;base64," + snap}
+        <img alt="" src={"data:image/jpeg;base64," + snap}
              style={{ width: "100%", borderRadius: 6, display: "block" }} />
         <div style={{ marginTop: 4 }}>
           <InlineBtn disabled={busy} onClick={refresh}>
@@ -611,7 +611,7 @@ function UserRow({ user, isSelf }: { user: any; isSelf?: boolean }) {
     <Card tint={ONLINE} active={!!speaking} style={{ padding: `${px(8)}px 0` }}>
       <div style={{ display: "flex", alignItems: "center", gap: px(8), padding: `0 ${px(8)}px` }}>
         <div style={{ position: "relative", flexShrink: 0, width: av, height: av }}>
-          <img
+          <img alt=""
             src={user?.avatar
               ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=64`
               : `https://cdn.discordapp.com/embed/avatars/0.png`}

@@ -167,7 +167,7 @@ export const ProxySection = () => {
       {cfg.enabled && (
         <>
           <SR>
-            <Dropdown
+            <Dropdown aria-label={t("proxy_section")}
               rgOptions={PROXY_SCHEMES as any}
               selectedOption={cfg.scheme}
               onChange={(o: any) => patch({ scheme: o.data })}

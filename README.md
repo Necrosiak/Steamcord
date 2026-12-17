@@ -53,7 +53,7 @@ Voice, chat and conversations are shared across Linux and Windows. Linux audio r
 - **Experimental GeForce NOW game titles** — Detect the game from a readable native-client window; see [supported paths and test limits](docs/GEFORCE-NOW.md).
 - **Private messages (DMs & Group DMs)** — Browse your conversations and start/join voice calls with friends directly from the Quick Access Menu. Active calls are highlighted.
 - **Server voice browser** — See which voice channels have people in them (with member avatars) before joining.
-- **Recent & favorite conversations** — Open **Conversations** from the QAM Text tab or the expanded-view sidebar. Find DMs, group chats and server text channels together, then use the star to keep a favorite. Existing DM pins are reused; history is bounded and separate for each Discord account.
+- **Recent & favorite conversations** — Open **Conversations** from the envelope next to your name in the QAM or the expanded-view sidebar. Find DMs, group chats and server text channels together, then use the star to keep a favorite. Existing DM pins are reused; history is bounded and separate for each Discord account.
 - **Text chat — servers *and* DMs** — Read and reply to a server channel **or a private conversation** from the QAM (full-width input, Steam keyboard opens automatically). **Image attachments show as thumbnails** (loaded only while the channel is open) and **links open in the Steam Gaming Mode browser**. Auto-scrolls to the latest message.
 - **Discord status on your name** — Your **clickable username** at the top shows your current status; tap it to change it. Optional auto-sync makes Discord **follow your Steam status** in the background; picking one by hand switches back to manual.
 - **Audio device selection** — From Settings, choose the **output (Discord sound)** and **input (microphone)** device — *Auto (system default)* or a specific device, e.g. send Discord audio to your **headset only** while games stay on HDMI. A **Reload audio devices** button makes both the system and Discord re-read the devices — for a microphone that is not picked up in Gaming Mode.
@@ -133,7 +133,7 @@ Video review and written guide by **[Gaming On Steam](https://www.youtube.com/@g
 > normal way — *Install plugin from URL*, above — rather than through the
 > automatic update. The release notes say so whenever that is the case.
 
-Vesktop is installed and launched automatically by the plugin the first time it runs. Just log in once (QR code, or Vesktop in Desktop Mode) and you stay logged in.
+Vesktop is installed and launched automatically by the plugin the first time it runs. If you already have Equibop and not Vesktop, Steamcord uses Equibop. Just log in once (QR code, or Vesktop in Desktop Mode) and you stay logged in.
 
 Nothing else is required: the Python dependencies are vendored, and the handful of system tools some features shell out to (`pw-dump`, `pactl`, `ffmpeg`, `gamescopectl`) are optional — each one only costs the feature it powers, and the backend logs a `[deps]` line at startup naming any that are missing. See **[docs/OS-NOTES.md](docs/OS-NOTES.md)** for the full table and per-distro packages, including NixOS, Gentoo, Alpine and Void.
 
