@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { Btn } from "./TextChat";
 import { IcCamera } from "./Icons";
 import { focusHalo, ACCENT, IconBtn } from "./Styled";
+import { MAX_PICKS, PickBadge, PickBar, usePicks } from "./PickSeveral";
 
 declare const SteamClient: any;
 
@@ -25,11 +26,12 @@ function urlContentToDataUri(url: string) {
     );
 }
 
-function ShotTile({ shot, busy, onClick }: { shot: Shot; busy: boolean; onClick: () => void }) {
+function ShotTile({ shot, busy, rank, onClick }: { shot: Shot; busy: boolean; rank?: number; onClick: () => void }) {
   const [focused, setFocused] = useState(false);
   return (
     <Btn aria-label={t("a11y_screenshot", { game: shot.nAppID })} noFocusRing
       disabled={busy}
+      aria-pressed={rank === undefined ? undefined : rank > 0}
       onClick={onClick}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -40,6 +42,7 @@ function ShotTile({ shot, busy, onClick }: { shot: Shot; busy: boolean; onClick:
         overflow: "hidden", ...focusHalo(ACCENT, focused),
       }}
     >
+      {rank !== undefined && <PickBadge rank={rank} />}
       <img alt=""
         src={"https://steamloopback.host/" + shot.strUrl}
         style={{ width: "100%", height: 90, objectFit: "cover", display: "block", opacity: busy ? 0.4 : 1 }}
@@ -58,6 +61,8 @@ function ScreenshotPickerModal({ channelId, closeModal }: { channelId: string; c
   const [shots, setShots] = useState<Shot[] | null>(null);
   const [busyHandle, setBusyHandle] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const { several, picks, setPicks, toggleMode, toggle } = usePicks<number>();
 
   // #27 — on demandait `GetAllAppsLocalScreenshotsRange(0, 24)`. Mesuré sur le
   // client Steam : les bornes sont INCLUSIVES et la liste n'est PAS triée par
@@ -105,6 +110,34 @@ function ScreenshotPickerModal({ channelId, closeModal }: { channelId: string; c
     }
   };
 
+  // Une photo à la fois vers Discord (la websocket sert aussi la voix), puis UN
+  // message qui les réunit. Si certaines échouent, les autres partent quand même
+  // et seules celles-là restent cochées.
+  const sendPicks = async () => {
+    setBusyHandle(-1);
+    setError(null);
+    const files: any[] = [];
+    let failed: number[] = [];
+    for (const [i, handle] of picks.entries()) {
+      setStatus(t("pick_sending", { i: i + 1, n: picks.length }));
+      const shot = shots?.find((s) => s.hHandle === handle);
+      let file: any = null;
+      try {
+        if (shot) file = await call("upload_screenshot", channelId,
+          await urlContentToDataUri("https://steamloopback.host/" + shot.strUrl));
+      } catch { file = null; }
+      if (file) files.push(file); else failed.push(handle);
+    }
+    let ok = false;
+    try { ok = files.length > 0 && !!(await call<[string, any[]], boolean>("post_files", channelId, files)); } catch { ok = false; }
+    if (ok && !failed.length) { closeModal?.(); return; }
+    if (!ok) failed = picks;
+    setPicks(failed);
+    setStatus("");
+    setError(t("pick_failed", { n: failed.length }));
+    setBusyHandle(null);
+  };
+
   const ROW = 4;
   const rows: Shot[][] = [];
   if (shots) for (let i = 0; i < shots.length; i += ROW) rows.push(shots.slice(i, i + ROW));
@@ -125,12 +158,19 @@ function ScreenshotPickerModal({ channelId, closeModal }: { channelId: string; c
         {shots === null && <div style={{ opacity: 0.6, fontSize: 13, textAlign: "center", padding: 12 }}>{t("loading")}</div>}
         {shots !== null && shots.length === 0 && <div style={{ opacity: 0.5, fontSize: 13, textAlign: "center", padding: 12 }}>{t("no_screenshots")}</div>}
         {error && <div style={{ color: "#ff6b6b", fontSize: 12, textAlign: "center", marginBottom: 6 }}>{error}</div>}
+        {status && <div style={{ fontSize: 12, opacity: 0.85, textAlign: "center", marginBottom: 6 }}>{status}</div>}
+        {shots && shots.length > 1 && (
+          <PickBar several={several} count={picks.length} busy={busyHandle !== null} onMode={toggleMode} onSend={sendPicks} />
+        )}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "70vh", overflowY: "auto" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "62vh", overflowY: "auto" }}>
           {rows.map((row, i) => (
             <Focusable key={i} flow-children="row" style={{ display: "flex", gap: 6 }}>
               {row.map((s) => (
-                <ShotTile key={s.hHandle} shot={s} busy={busyHandle !== null} onClick={() => pick(s)} />
+                <ShotTile key={s.hHandle} shot={s}
+                  busy={busyHandle !== null || (several && picks.length >= MAX_PICKS && !picks.includes(s.hHandle))}
+                  rank={several ? picks.indexOf(s.hHandle) + 1 : undefined}
+                  onClick={() => several ? toggle(s.hHandle) : pick(s)} />
               ))}
               {row.length < ROW && Array.from({ length: ROW - row.length }).map((_, j) => (
                 <div key={"pad" + j} style={{ flex: "1 1 0" }} />

@@ -327,6 +327,9 @@ type ChatNotif = {
   message?: boolean;
   // `quiet: true` = pas de son de message de chat pour cette notification.
   quiet?: boolean;
+  // `urgent: true` = avis sur le partage en cours : affiché même pendant un
+  // live, sinon il n'apparaît qu'une fois le live fini (#144).
+  urgent?: boolean;
   onClick?: () => void;
   // Clé du persona factice, si elle doit différer du nom affiché : un appel et
   // les messages de la même personne doivent garder chacun leur action de clic.
@@ -335,7 +338,7 @@ type ChatNotif = {
 
 function chatStyleNotification(n: ChatNotif) {
   // Garde limitée aux notifications émises par Steamcord.
-  if (streamerActive()) { holdForStream(() => chatStyleNotification(n)); return; }
+  if (!n.urgent && streamerActive()) { holdForStream(() => chatStyleNotification(n)); return; }
   const { title, body, sender, avatar, dm, message, quiet, onClick, personaKey } = n;
   try {
     const name = sender || title || "Steamcord";
@@ -376,7 +379,7 @@ function chatStyleNotification(n: ChatNotif) {
 // le user a activé le mode natif.
 export function notify(payload: ChatNotif) {
   if (notificationsDisposed) return;
-  if (streamerActive()) { holdForStream(() => notify(payload)); return; }
+  if (!payload.urgent && streamerActive()) { holdForStream(() => notify(payload)); return; }
   try {
     // ⚠️ Mode « notifications natives » (opt-in) : le toast part par le toaster
     // Decky, sans notre persona factice — le réglage du son ne peut donc pas le

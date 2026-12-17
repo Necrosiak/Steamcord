@@ -31,6 +31,8 @@ class SteamRecordingWarningTests(unittest.IsolatedAsyncioTestCase):
     async def test_capture_seen_in_nv12_warns_once(self):
         self.assertEqual(await self.run_once(STEAM, VESKTOP), 1)
         self.assertEqual(await self.run_once(STEAM, VESKTOP), 1)
+        # 144: streamer mode must not hold it until the share is over.
+        self.assertTrue(self.p._toast.await_args.kwargs["urgent"])
 
     async def test_live_share_whose_capture_already_died_warns_once(self):
         self.live(True)

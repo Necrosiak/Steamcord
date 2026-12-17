@@ -1177,7 +1177,10 @@ class Plugin:
             await sleep(3600)
 
     @classmethod
-    async def _toast(cls, title, body):
+    async def _toast(cls, title, body, urgent=False):
+        """`urgent` : affiché même pendant un live (mode streamer). Réservé aux
+        avis sur le partage en cours, sans rien de privé : retenus jusqu'à la
+        fin, ils arrivaient trop tard pour servir (#144)."""
         try:
             # On passe par le dispatcher du frontend (notify.ts) : il fabrique un
             # persona factice à partir du titre, donc la notif s'affiche au nom
@@ -1185,7 +1188,7 @@ class Plugin:
             # Sans ça on retombait sur DisplayClientNotification avec le SteamID
             # de l'utilisateur COURANT → la notif portait son pseudo et son
             # avatar Steam, comme s'il se l'était envoyée (retour user).
-            payload = dumps({"title": title, "body": body, "kind": "plugin"})
+            payload = dumps({"title": title, "body": body, "kind": "plugin", "urgent": urgent})
             payload = payload.replace("\\", "\\\\").replace("'", "\\'")
             await cls.shared_js_tab.ensure_open()
             await cls.shared_js_tab.evaluate(
@@ -2644,6 +2647,17 @@ class Plugin:
 
         await cls._toast("Steamcord", "Error while posting screenshot")
 
+    # #141 : plusieurs photos dans un seul message — on téléverse chacune, puis
+    # on publie le tout.
+    @classmethod
+    async def upload_screenshot(cls, channel_id, data):
+        return await cls.evt_handler.api.upload_screenshot(channel_id, data, "screenshot.jpg")
+
+    @classmethod
+    async def post_files(cls, channel_id, files):
+        logger.info(f"Posting {len(files)} screenshots to {channel_id}")
+        return bool(await cls.evt_handler.api.post_files(channel_id, files))
+
     @classmethod
     async def get_screen_bounds(cls):
         return await cls.evt_handler.api.get_screen_bounds()
@@ -3378,7 +3392,7 @@ class Plugin:
                             cls._pw_wedge_toasted = True
                             await cls._toast("Steamcord",
                                              "Screen capture stopped responding. Recovery was "
-                                             "attempted automatically — try Go Live again.")
+                                             "attempted automatically — try Go Live again.", urgent=True)
                         await sleep(15)
                         continue
                     if getattr(cls, "_pw_wedge_misses", 0):
@@ -3495,7 +3509,7 @@ class Plugin:
                          "Steam's game recording started before your screen share, which can "
                          "freeze it or split the image into copies. Next time, start the share "
                          "before the recording, or turn off background recording before "
-                         "launching the game.")
+                         "launching the game.", urgent=True)
 
     # Nombre de tours de screendiag (15 s chacun) pendant lesquels un
     # consommateur fantôme doit persister avant qu'on redémarre Vesktop.
@@ -3606,7 +3620,7 @@ class Plugin:
         if await _v.kill_for_recovery("[screendiag]"):
             await cls._toast("Steamcord",
                              "Screen capture was stuck and has been released. "
-                             "Discord is reconnecting — Go Live works again.")
+                             "Discord is reconnecting — Go Live works again.", urgent=True)
 
     @classmethod
     async def logout_discord(cls):
@@ -5219,7 +5233,7 @@ class Plugin:
         secs = m.group(1) if m else "a few"
         await cls._toast("Steamcord",
                          f"Go Live starts in {secs} s — the previous share is still "
-                         "being released.")
+                         "being released.", urgent=True)
 
     # ── Partage d'écran via CAMÉRA virtuelle (contournement gamescope) ──────────
     # gamescope n'a pas de portail → Go Live (getDisplayMedia) = écran noir. À la

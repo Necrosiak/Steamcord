@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.52.0 — 2026-12-17
+
+### New
+
+- **Send several photos or videos at once.** In the photo and video windows, "Choose several" lets you tick up to 10 and send them together. Photos go in a single message; videos are sent one after the other, each in its own message, because of their size. If one fails, it stays selected so you can try again. Without this button, nothing changes: one press still sends right away ([#141](https://github.com/Necrosiak/Steamcord/issues/141)).
 
 ### Changes
 
@@ -10,6 +14,9 @@
 ### Fixes
 
 - **The D-pad moves the pointer in the captcha window**, and so does the left stick. In its menus, Steam reports the D-pad with the left stick's codes, which that window ignored; touch and A already worked ([#147](https://github.com/Necrosiak/Steamcord/issues/147)).
+- **The warning that Steam's recording blocks the picture now shows during the share.** While you are live, Steamcord holds notifications back so they don't appear in your stream, and it was holding this warning too, until the share was over. Warnings about the share itself now show right away ([#144](https://github.com/Necrosiak/Steamcord/issues/144)).
+
+Validation: all Python and JavaScript tests, type check and build pass. On a BC-250 in Game Mode, the new selection was checked on screen, without sending anything to a real conversation. Display names were checked with real and made-up conversations. Not yet tested: sending several files to a real channel, the captcha window with a real controller, and the recording warning during a real share.
 
 ## 1.51.1 — 2026-12-17
 

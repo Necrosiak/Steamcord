@@ -2311,7 +2311,7 @@ export default definePlugin(() => {
     .catch(() => {});
 
   window.STEAMCORD = {
-    dispatchNotification: (payload: { title: string; body: string; kind?: string; user_id?: string; icon?: string; channel_id?: string; channel_name?: string; message_id?: string }) => {
+    dispatchNotification: (payload: { title: string; body: string; kind?: string; user_id?: string; icon?: string; channel_id?: string; channel_name?: string; message_id?: string; urgent?: boolean }) => {
       console.log("Dispatching Steamcord notification: ", payload);
       // #25 — filtrage des notifications pendant qu'un jeu tourne. Il se fait
       // ICI et pas dans le backend : seul le contexte Steam sait qu'un jeu est
@@ -2375,6 +2375,7 @@ export default definePlugin(() => {
           sender: payload.title,
           avatar: payload.icon,
           dm: true,
+          urgent: payload.urgent,
         });
       } else {
         // Message : title = pseudo de l'expéditeur (+ contexte « (#chan, Serveur) »

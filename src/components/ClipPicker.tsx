@@ -5,6 +5,8 @@ import { t } from "../i18n";
 import { Btn } from "./TextChat";
 import { IcFilm } from "./Icons";
 import { focusHalo, ACCENT, IconBtn } from "./Styled";
+import { PagerBtn } from "./PagerBtn";
+import { MAX_PICKS, PickBadge, PickBar, usePicks } from "./PickSeveral";
 
 const ModalRootAny = ModalRoot as any;
 
@@ -37,7 +39,7 @@ function clipWhen(c: Clip): string {
 const human = (n: number) =>
   n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + " Mio" : Math.round(n / 1024) + " Kio";
 
-function ClipTile({ clip, busy, onClick }: { clip: Clip; busy: boolean; onClick: () => void }) {
+function ClipTile({ clip, busy, rank, onClick }: { clip: Clip; busy: boolean; rank?: number; onClick: () => void }) {
   const [focused, setFocused] = useState(false);
   const [thumb, setThumb] = useState<string>("");
   // Plus de refus sur la taille : un clip Steam de 25 s pèse ~32 Mio, soit
@@ -60,6 +62,7 @@ function ClipTile({ clip, busy, onClick }: { clip: Clip; busy: boolean; onClick:
   return (
     <Btn noFocusRing
       disabled={dead}
+      aria-pressed={rank === undefined ? undefined : rank > 0}
       onClick={onClick}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -72,6 +75,7 @@ function ClipTile({ clip, busy, onClick }: { clip: Clip; busy: boolean; onClick:
         ...focusHalo(ACCENT, focused),
       }}
     >
+      {rank !== undefined && <PickBadge rank={rank} />}
       {thumb ? (
         <img alt="" src={thumb} style={{ width: "100%", height: 90, objectFit: "cover", display: "block" }} />
       ) : (
@@ -96,35 +100,12 @@ function ClipTile({ clip, busy, onClick }: { clip: Clip; busy: boolean; onClick:
   );
 }
 
-function PagerBtn({ label, title, disabled, onClick }: {
-  label: string; title: string; disabled: boolean; onClick: () => void;
-}) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <Btn noFocusRing
-      disabled={disabled}
-      title={title}
-      onClick={onClick}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      onGamepadFocus={() => setFocused(true)}
-      onGamepadBlur={() => setFocused(false)}
-      style={{
-        minWidth: 44, padding: "2px 10px", minHeight: 0, borderRadius: 8, margin: 0,
-        fontSize: 18, lineHeight: "24px", opacity: disabled ? 0.35 : 1,
-        color: "#fff", overflow: "visible",
-        background: focused ? "rgba(88,101,242,0.85)" : "rgba(255,255,255,0.06)",
-        ...focusHalo(ACCENT, focused),
-      }}
-    >{label}</Btn>
-  );
-}
-
 function ClipPickerModal({ channelId, closeModal }: { channelId: string; closeModal?: () => void }) {
   const [clips, setClips] = useState<Clip[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(0);
+  const { several, picks, setPicks, toggleMode, toggle } = usePicks<string>();
 
   useEffect(() => {
     call<[], Clip[]>("list_videos").then(setClips).catch(() => setClips([]));
@@ -142,6 +123,24 @@ function ClipPickerModal({ channelId, closeModal }: { channelId: string; closeMo
     if (ok) { closeModal?.(); return; }
     setBusy(false);
     setStatus(t("clip_failed"));
+  };
+
+  // Un message par vidéo, l'une après l'autre : chacune peut demander une
+  // compression, en lancer plusieurs de front étoufferait la console. Celles
+  // qui échouent restent cochées, prêtes à être renvoyées.
+  const sendPicks = async () => {
+    setBusy(true);
+    const failed: string[] = [];
+    for (const [i, token] of picks.entries()) {
+      setStatus(t("pick_sending", { i: i + 1, n: picks.length }));
+      let ok = false;
+      try { ok = !!(await call<[string, string], boolean>("send_video", channelId, token)); } catch (_) { ok = false; }
+      if (!ok) failed.push(token);
+    }
+    if (!failed.length) { closeModal?.(); return; }
+    setPicks(failed);
+    setBusy(false);
+    setStatus(t("pick_failed", { n: failed.length }));
   };
 
   // Même recette de grille que le sélecteur de captures : des rangées de N
@@ -182,11 +181,18 @@ function ClipPickerModal({ channelId, closeModal }: { channelId: string; closeMo
           <div style={{ fontSize: 12, opacity: 0.85, textAlign: "center", marginBottom: 6 }}>{status}</div>
         ) : null}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "70vh", overflowY: "auto" }}>
+        {clips && clips.length > 1 && (
+          <PickBar several={several} count={picks.length} busy={busy} onMode={toggleMode} onSend={sendPicks} />
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "62vh", overflowY: "auto" }}>
           {rows.map((row, i) => (
             <Focusable key={i} flow-children="row" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
               {row.map((c) => (
-                <ClipTile key={c.token} clip={c} busy={busy} onClick={() => send(c)} />
+                <ClipTile key={c.token} clip={c}
+                  busy={busy || (several && picks.length >= MAX_PICKS && !picks.includes(c.token))}
+                  rank={several ? picks.indexOf(c.token) + 1 : undefined}
+                  onClick={() => several ? toggle(c.token) : send(c)} />
               ))}
               {row.length < ROW && Array.from({ length: ROW - row.length }).map((_, j) => (
                 <div key={"pad" + j} style={{ flex: "1 1 0" }} />

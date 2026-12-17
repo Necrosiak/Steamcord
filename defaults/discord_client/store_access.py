@@ -151,6 +151,13 @@ class StoreAccess:
     async def post_screenshot(self, channel_id, data):
         return await self._store_access_request("$screenshot", channel_id=channel_id, attachment_b64=data)
 
+    async def upload_screenshot(self, channel_id, data, filename):
+        return await self._store_access_request("$upload_screenshot", channel_id=channel_id,
+                                                attachment_b64=data, filename=filename)
+
+    async def post_files(self, channel_id, files):
+        return await self._store_access_request("$post_files", channel_id=channel_id, files=files)
+
     async def get_screen_bounds(self):
         return await self._store_access_request("$get_screen_bounds")
 

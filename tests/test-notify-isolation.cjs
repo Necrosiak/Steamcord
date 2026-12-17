@@ -67,6 +67,13 @@ api.setStreamerMode('always');
 const count = calls.length;
 api.notify({ title: 'Steamcord', body: 'Held while streaming' });
 assert.equal(calls.length, count);
+// #144 : un avis sur le partage en cours passe tout de suite, dans les deux rendus.
+api.notify({ title: 'Steamcord', body: 'About the share', urgent: true });
+assert.equal(calls.at(-1).body, 'About the share');
+api.setNativeToasts(false);
+api.notify({ title: 'Steamcord', body: 'About the share, chat style', urgent: true });
+assert.equal(chat.at(-1).payload.body, 'About the share, chat style');
+api.setNativeToasts(true);
 checkIsolation();
 api.setStreamerMode('off');
 assert.equal(calls.at(-1).body, 'Held while streaming');
@@ -77,6 +84,7 @@ assert.doesNotMatch(source, /DeckyPluginLoader|RemoveGroupFromTray|m_rgNotificat
 const backend = fs.readFileSync('main.py', 'utf8');
 const screenshot = backend.slice(backend.indexOf('async def post_screenshot'), backend.indexOf('async def get_screen_bounds'));
 assert.match(screenshot, /await cls\._toast\("Steamcord", "Error while posting screenshot"\)/);
+assert.match(fs.readFileSync('src/index.tsx', 'utf8'), /urgent: payload\.urgent/);
 console.log('Steamcord routing preserves the shared toaster, unrelated handles and history');
 
 // Steamcord must not dismantle Decky's renderer wrapper or prevent React patches.

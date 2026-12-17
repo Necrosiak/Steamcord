@@ -56,6 +56,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@Havok027](https://github.com/Havok027)
 
+- The idea of sending several photos or videos at once ([#141](https://github.com/Necrosiak/Steamcord/issues/141), v1.52.0)
 - The request for recent and favorite conversations in navigation, including server chats, delivered in both the QAM and expanded view ([#131](https://github.com/Necrosiak/Steamcord/issues/131), v1.49.0).
 
 - The screen randomly dimming as if the game had gone to the background, on a Legion Go S, and the follow-up suggestion of letting people choose which notifications come through while playing — which is what shaped the setting ([#25](https://github.com/Necrosiak/Steamcord/issues/25), setting added in v1.20.0)
@@ -346,6 +347,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- Display names instead of account names in DMs and calls ([#148](https://github.com/Necrosiak/Steamcord/issues/148), v1.52.0)
 - The simpler navigation: one row of tabs, text and voice channels together, calls from the DM line and status dots ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.51.0)
 - The menu layout proposed for BoneCast, whose cards and tabs inspired the new Steamcord menu
   ([BoneCast #32](https://github.com/Necrosiak/BoneCast/issues/32), v1.50.0)
@@ -404,7 +406,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@AbbyTheAbsol](https://github.com/AbbyTheAbsol)
 
 - A screen share without picture during Steam's recording, and the missing warning
-  ([#144](https://github.com/Necrosiak/Steamcord/issues/144), addressed in v1.49.12)
+  ([#144](https://github.com/Necrosiak/Steamcord/issues/144), addressed in v1.49.12 and v1.52.0)
 
 ### [@izzyjade06](https://github.com/izzyjade06)
 
@@ -423,3 +425,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@th3tricster](https://github.com/th3tricster)
 
 - The controller shortcut that never answered, with the log that led to the X and Y mix-up ([BoneCast #30](https://github.com/Necrosiak/BoneCast/issues/30), v1.51.1)
+
+### [@CaribouWatcher](https://github.com/CaribouWatcher)
+
+- The captcha window that ignored the D-pad ([#147](https://github.com/Necrosiak/Steamcord/issues/147), v1.52.0)

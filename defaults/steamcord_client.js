@@ -1540,35 +1540,54 @@ window.Vencord.Plugins.plugins.Steamcord = {
         // vidéo ne peut pas passer par la websocket en base64 (un tiers de
         // volume en plus, sur la boucle qui sert aussi la voix) : le client va
         // la chercher en HTTP local et la remet ici.
-        function uploadFileToChannel(channelId, file) {
-            return new Promise((resolve, reject) => {
+        async function uploadFileToChannel(channelId, file) {
+            const sent = await uploadOnly(channelId, file);
+            if (!sent) return false;
+            postFiles(channelId, [sent]);
+            return true;
+        }
+
+        // #141 : téléverser sans publier, pour réunir plusieurs fichiers dans un
+        // seul message. Rend ce que Discord attend dans `attachments`, ou null.
+        function uploadOnly(channelId, file) {
+            return new Promise((resolve) => {
                 const upload = new CloudUpload({
                     file: file,
                     isClip: false,
                     isThumbnail: false,
                     platform: 1,
                 }, channelId, false, 0);
-                upload.on("complete", () => {
-                    Vencord.Webpack.Common.RestAPI.post({
-                        url: `/channels/${channelId}/messages`,
-                        body: {
-                            channel_id: channelId,
-                            content: "",
-                            nonce: Vencord.Webpack.Common.SnowflakeUtils.fromTimestamp(Date.now()),
-                            sticker_ids: [],
-                            type: 0,
-                            attachments: [{
-                                id: "0",
-                                filename: upload.filename,
-                                uploaded_filename: upload.uploadedFilename
-                            }]
-                        }
-                    });
-                    resolve(true);
-                });
-                upload.on("error", () => resolve(false))
+                upload.on("complete", () => resolve({
+                    filename: upload.filename,
+                    uploaded_filename: upload.uploadedFilename
+                }));
+                upload.on("error", () => resolve(null))
                 upload.upload();
             })
+        }
+
+        async function postFiles(channelId, files) {
+            try {
+                await Vencord.Webpack.Common.RestAPI.post({
+                    url: `/channels/${channelId}/messages`,
+                    body: {
+                        channel_id: channelId,
+                        content: "",
+                        nonce: Vencord.Webpack.Common.SnowflakeUtils.fromTimestamp(Date.now()),
+                        sticker_ids: [],
+                        type: 0,
+                        attachments: files.map((f, i) => ({
+                            id: String(i), filename: f.filename, uploaded_filename: f.uploaded_filename
+                        }))
+                    }
+                });
+                return true;
+            } catch (e) {
+                window.STEAMCORD_WS?.send(JSON.stringify({
+                    type: "$diag", m: "[envoi] message refusé par Discord : " + (e?.status ?? e?.message ?? e)
+                }));
+                return false;
+            }
         }
 
         let MediaEngineStore, FluxDispatcher;
@@ -1746,6 +1765,13 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                 }
                                 case "$screenshot":
                                     result = await sendAttachmentToChannel(data.channel_id, data.attachment_b64, "screenshot.jpg");
+                                    break;
+                                case "$upload_screenshot":
+                                    result = await uploadOnly(data.channel_id,
+                                        dataURLtoFile(data.attachment_b64, data.filename));
+                                    break;
+                                case "$post_files":
+                                    result = await postFiles(data.channel_id, data.files);
                                     break;
                                 case "$set_user_volume": {
                                     // context "default" = voix, "stream" = audio du Go Live (volumes indépendants).
