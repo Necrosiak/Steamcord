@@ -83,7 +83,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_stream_quality_defaults.py -v
           python3 -m unittest discover -s tests -p test_external_links.py -v
           node --test tests/test-link-preferences.cjs
-          node --test tests/test-discord-compat.cjs tests/test-steam-compat.cjs tests/test-steam-view.cjs tests/test-login-completion.cjs tests/test-video-fullscreen-layout.cjs tests/test-video-modal-lifetime.cjs tests/test-pov-feed-lifecycle.cjs tests/test-stream-quality-defaults.cjs
+          node --test tests/test-discord-compat.cjs tests/test-steam-compat.cjs tests/test-steam-view.cjs tests/test-login-completion.cjs tests/test-captcha-dpad.cjs tests/test-video-fullscreen-layout.cjs tests/test-video-modal-lifetime.cjs tests/test-pov-feed-lifecycle.cjs tests/test-stream-quality-defaults.cjs
           python3 -m unittest discover -s tests -p test_video_visibility.py -v
 
       - name: Test private conversation ordering and navigation regressions

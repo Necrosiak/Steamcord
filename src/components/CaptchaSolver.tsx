@@ -14,6 +14,7 @@ import { Focusable, ModalRoot, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
+import { DpadDir, dpadDir } from "../dpad";
 import { loginCompleted, LoginContext } from "../loginCompletion";
 import { ACCENT, FULL_BLEED, chromeHideMarkerRef } from "./Styled";
 
@@ -26,7 +27,6 @@ type Frame = { img: string; x: number; y: number; w: number; h: number; challeng
 // Ids de l'enum EGamepadButton (cf. voiceShortcut.ts, où ils sont déjà
 // éprouvés). B (1) n'est pas géré ici : c'est l'annulation native de la modale.
 const BTN_A = 0;
-const BTN_DUP = 4, BTN_DRIGHT = 5, BTN_DDOWN = 6, BTN_DLEFT = 7;
 
 // Déplacement du pointeur, en pixels de PAGE. Départ lent pour viser une case
 // à cocher, accélération à la tenue pour traverser une grille d'images.
@@ -116,7 +116,7 @@ function CaptchaSolverModal({ closeModal, context }: { closeModal?: () => void; 
   // RegisterForControllerInputMessages a changé entre builds Steam (issue #14),
   // les deux formes coexistent donc dans la nature.
   useEffect(() => {
-    const held = new Set<number>();
+    const held = new Set<DpadDir>();
     let ticks = 0;
     let reg: any = null;
 
@@ -125,10 +125,10 @@ function CaptchaSolverModal({ closeModal, context }: { closeModal?: () => void; 
       const c = cursor.current;
       if (!f || !c) return;
       let dx = 0, dy = 0;
-      if (held.has(BTN_DLEFT)) dx -= 1;
-      if (held.has(BTN_DRIGHT)) dx += 1;
-      if (held.has(BTN_DUP)) dy -= 1;
-      if (held.has(BTN_DDOWN)) dy += 1;
+      if (held.has("left")) dx -= 1;
+      if (held.has("right")) dx += 1;
+      if (held.has("up")) dy -= 1;
+      if (held.has("down")) dy += 1;
       if (!dx && !dy) { ticks = 0; return; }
       ticks++;
       const step = STEP_MIN + (STEP_MAX - STEP_MIN) * Math.min(1, ticks / ACCEL_TICKS);
@@ -143,8 +143,9 @@ function CaptchaSolverModal({ closeModal, context }: { closeModal?: () => void; 
         if (pressed && cursor.current) clickAt(cursor.current.x, cursor.current.y);
         return;
       }
-      if (id !== BTN_DUP && id !== BTN_DDOWN && id !== BTN_DLEFT && id !== BTN_DRIGHT) return;
-      if (pressed) held.add(id); else held.delete(id);
+      const dir = dpadDir(id);
+      if (!dir) return;
+      if (pressed) held.add(dir); else held.delete(dir);
       if (!pressed && held.size === 0) ticks = 0;
     };
 
