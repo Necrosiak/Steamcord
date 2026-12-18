@@ -5,8 +5,9 @@ import { useSteamcordState } from "../hooks/useSteamcordState";
 import { MiniBtn, Notice, SteamcordModalFrame, listHalo } from "./Styled";
 import { ChatFullscreenModal } from "./ChatFullscreen";
 import { errText, t } from "../i18n";
+import { WithStatus, statusLabel, initial } from "./DmRow";
 
-type Conversation = { id: string; name: string; dm: boolean; guild: string; pinned: boolean };
+type Conversation = { id: string; name: string; dm: boolean; guild: string; pinned: boolean; status?: string | null };
 function FavoriteIcon({ filled }: { filled: boolean }) {
   return <svg width="17" height="17" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z" /></svg>;
 }
@@ -19,10 +20,11 @@ function Filter({ active, count, children, onPick }: { active: boolean; count: n
 }
 function ConversationRow({ row, busy, onOpen, onPin }: { row: Conversation; busy: boolean; onOpen: () => void; onPin: () => void }) {
   const [focused, setFocused] = useState(false);
+  const icon = <span aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, flexShrink: 0, borderRadius: row.dm ? "50%" : 10, fontSize: row.dm ? 16 : 22, fontWeight: 700, color: "#b3baff", background: "rgba(88,101,242,.19)" }}>{row.dm ? initial(row.name) : "#"}</span>;
   return <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7, paddingRight: 9, borderRadius: 10, background: "rgba(255,255,255,.045)", border: "1px solid rgba(255,255,255,.035)" }}>
-    <Focusable role="button" aria-label={row.name} data-sc-conversation={row.id} noFocusRing onClick={onOpen} onActivate={onOpen} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)}
+    <Focusable role="button" aria-label={row.status ? `${row.name}, ${statusLabel(row.status)}` : row.name} data-sc-conversation={row.id} noFocusRing onClick={onOpen} onActivate={onOpen} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)}
       style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, minHeight: 66, boxSizing: "border-box", padding: "10px 12px", borderRadius: 9, ...listHalo(focused) }}>
-      <span aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, flexShrink: 0, borderRadius: row.dm ? "50%" : 10, fontSize: row.dm ? 16 : 22, fontWeight: 700, color: "#b3baff", background: "rgba(88,101,242,.19)" }}>{row.dm ? row.name.charAt(0).toUpperCase() : "#"}</span>
+      {row.status ? <WithStatus status={row.status} size={36}>{icon}</WithStatus> : icon}
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontWeight: 650, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.name}</span>
         <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "#959eaf", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{row.dm ? t("private_message") : row.guild}</span>

@@ -50,8 +50,8 @@ async function main() {
 
   const db=new Map();let account='100';
   const channels={ '1':{id:'1',type:1,recipients:['200']},'2':{id:'2',type:0,name:'general',guild_id:'300'},'3':{id:'3',type:0,guild_id:'300',name:'private'},'4':{id:'4',type:2,guild_id:'300'}};
-  const C={UserStore:{getCurrentUser:()=>({id:account}),getUser:()=>({globalName:'Friend'})},ChannelStore:{getChannel:id=>channels[id]},GuildStore:{getGuild:()=>({name:'Server'})}};
-  const ctx={Vencord:{Webpack:{Common:C},Util:{localStorage:{getItem:key=>db.get(key),setItem:(key,v)=>db.set(key,v)}}},window:{__scCompat:{store:()=>({can:(_,ch)=>ch.id!=='3'})}},localStorage:{getItem:key=>db.get(key),setItem:(key,v)=>db.set(key,v)}};
+  const C={UserStore:{getCurrentUser:()=>({id:account}),getUser:id=>({id,globalName:'Friend'})},ChannelStore:{getChannel:id=>channels[id]},GuildStore:{getGuild:()=>({name:'Server'})}};
+  const ctx={Vencord:{Webpack:{Common:C},Util:{localStorage:{getItem:key=>db.get(key),setItem:(key,v)=>db.set(key,v)}}},window:{__scCompat:{store:()=>({can:(_,ch)=>ch.id!=='3',getStatus:id=>id==='200'?'idle':undefined})}},localStorage:{getItem:key=>db.get(key),setItem:(key,v)=>db.set(key,v)}};
   const start=source.indexOf('// BEGIN CONVERSATION SHORTCUTS'),end=source.indexOf('// END CONVERSATION SHORTCUTS');
   vm.runInNewContext(source.slice(start,end),ctx);
   const run=(action,id,pinned,dmPins)=>ctx.conversationShortcuts(action,id,pinned,dmPins);
@@ -62,6 +62,11 @@ async function main() {
   assert.deepEqual(Array.from(run('list'),x=>x.id),['2','1']);
   assert.equal(run('list')[0].guild,'Server');
   assert.equal(run('list')[1].name,'Friend');
+  assert.equal(run('list')[1].status,'idle','#146: a DM carries the status of the person');
+  assert.equal(run('list')[0].status,null,'a server channel has no status');
+  channels['1'].recipients=['201'];assert.equal(run('list')[1].status,'offline');
+  Object.assign(channels['1'],{type:3,recipients:['200']});assert.equal(run('list')[1].status,null,'a group has no status');
+  Object.assign(channels['1'],{type:1});
   assert.throws(()=>run('visit','3'),/unavailable/);
   assert.throws(()=>run('visit','4'),/unavailable/);
   assert.throws(()=>run('visit','999'),/unavailable/);

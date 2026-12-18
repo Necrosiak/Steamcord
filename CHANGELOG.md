@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.53.0 — 2026-12-18
+
+### New
+
+- **Online status dots in every DM list.** The DMs tab of the quick menu already had them; they are now also in the Direct messages list of the full-screen view and in the Conversations window: online, idle, do not disturb or offline. Groups and server channels have none, as they have no status of their own. The status is also part of the name given to screen readers ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+
+### Fixes
+
+- **People whose status Discord doesn't know are no longer shown as online.** They now show as offline, in the quick menu too.
+- **Names starting with a stylised letter or an emoji** showed "�" instead of their first character when there was no picture. This is fixed for conversations, DMs and servers.
+
+Validation: JavaScript and Python tests, type check and build pass. Both lists were checked on a BC-250 in Gaming Mode with a real account. Not tested: a real screen reader, and controller navigation in these two lists.
+
 ## 1.52.1 — 2026-12-18
 
 ### Fixes

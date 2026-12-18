@@ -2,6 +2,7 @@
 // texte et ses salons vocaux. Reprend TOUT ce que le QAM sait faire sur les
 // serveurs (événements, membres en vocal, masquer, réorganiser, actualiser),
 // en réutilisant ses composants plutôt qu'en les réécrivant.
+import { initial } from "./DmRow";
 import { Focusable, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +29,7 @@ const MAX_RETRIES = 10;
 function ServerIcon({ guild, open }: { guild: Guild; open: boolean }) {
   // Carré arrondi au repos, cercle une fois ouvert : même repère que le QAM.
   const common = { width: 42, height: 42, borderRadius: open ? "50%" : 12, objectFit: "cover" as const, flexShrink: 0, transition: "border-radius .12s ease" };
-  return guild.icon ? <img alt="" src={`https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.webp?size=64`} width={42} height={42} style={common} /> : <div style={{ ...common, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, background: "linear-gradient(135deg,#5865f2,#8b5cf6)" }}>{guild.name[0]?.toUpperCase()}</div>;
+  return guild.icon ? <img alt="" src={`https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.webp?size=64`} width={42} height={42} style={common} /> : <div style={{ ...common, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, background: "linear-gradient(135deg,#5865f2,#8b5cf6)" }}>{initial(guild.name)}</div>;
 }
 
 function Row({ children, onClick, active, flex }: { children: any; onClick: () => void; active?: boolean; flex?: boolean }) {

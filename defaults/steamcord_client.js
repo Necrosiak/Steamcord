@@ -1496,7 +1496,10 @@ window.Vencord.Plugins.plugins.Steamcord = {
                 const name = channel.name || people.map(u => window.__scCompat.store("RelationshipStore")?.getNickname?.(u.id)
                     || u.globalName || u.username).join(", ") || "Discord";
                 const account_name = channel.name || people.map(u => u.username).join(", ") || name;
-                return { id, name, account_name, dm, guild: guild?.name || "", pinned: favorites.includes(id) };
+                // A group has no status of its own (#146).
+                const status = channel.type === 1 && people.length === 1
+                    ? window.__scCompat.store("PresenceStore")?.getStatus?.(people[0].id) || "offline" : null;
+                return { id, name, account_name, dm, guild: guild?.name || "", pinned: favorites.includes(id), status };
             }).filter(Boolean);
         }
         // END CONVERSATION SHORTCUTS

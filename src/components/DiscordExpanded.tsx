@@ -18,6 +18,7 @@ import { openPersonMenu } from "./PersonMenu";
 import { useOpenChat } from "./ExpandedNav";
 import { useDmChannels } from "../hooks/useDmChannels";
 import { DmPinButton } from "./DmPinButton";
+import { WithStatus, dmStatus, statusLabel, initial } from "./DmRow";
 
 const ModalRootAny = ModalRoot as any;
 type Recipient = { id: string; avatar: string | null; status?: string; activity?: any; custom?: any };
@@ -108,7 +109,9 @@ function Avatar({ dm }: { dm: Dm }) {
   const url = dm.type === 3 && dm.icon ? `https://cdn.discordapp.com/channel-icons/${dm.id}/${dm.icon}.webp?size=64`
     : dm.recipients?.[0]?.avatar ? `https://cdn.discordapp.com/avatars/${dm.recipients[0].id}/${dm.recipients[0].avatar}.webp?size=64` : null;
   const base = { width: 38, height: 38, borderRadius: "50%", objectFit: "cover" as const, flexShrink: 0 };
-  return url ? <img alt="" src={url} width={38} height={38} style={base} /> : <div style={{ ...base, background: "linear-gradient(135deg,#5865f2,#8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{name[0]?.toUpperCase()}</div>;
+  const img = url ? <img alt="" src={url} width={38} height={38} style={{ ...base, display: "block" }} /> : <div style={{ ...base, background: "linear-gradient(135deg,#5865f2,#8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{initial(name)}</div>;
+  const status = dmStatus({ type: dm.type, recipients: dm.recipients || [] });
+  return status === undefined ? img : <WithStatus status={status} size={38}>{img}</WithStatus>;
 }
 
 function SidebarItem({ active, icon, label, badge, onPick }: { active: boolean; icon: any; label: string; badge?: any; onPick: () => void }) {
@@ -116,9 +119,9 @@ function SidebarItem({ active, icon, label, badge, onPick }: { active: boolean; 
   return <Focusable role="button" aria-current={active ? "page" : undefined} noFocusRing onClick={onPick} onActivate={onPick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} className="sc-xv-item" style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 12px", borderRadius: 8, marginBottom: 5, color: "#fff", background: active ? "rgba(88,101,242,.82)" : focused ? "rgba(255,255,255,.13)" : "transparent", fontWeight: active ? 700 : 500, ...focusHalo("#fff", focused, 1.02) }}>{icon}<span style={{ flex: 1 }}>{label}</span>{badge}</Focusable>;
 }
 
-function Tile({ children, onClick, flex, active, embedded, onSecondary }: { children: any; onClick: () => void; flex?: boolean; active?: boolean; embedded?: boolean; onSecondary?: () => void }) {
+function Tile({ children, onClick, flex, active, embedded, onSecondary, label }: { children: any; label?: string; onClick: () => void; flex?: boolean; active?: boolean; embedded?: boolean; onSecondary?: () => void }) {
   const [focused, setFocused] = useState(false);
-  return <Focusable role="button" noFocusRing onClick={onClick} onActivate={onClick} onSecondaryButton={onSecondary} onSecondaryActionDescription={onSecondary ? t("xv_more") : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(flex ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }), display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: 9, background: active ? "rgba(35,165,90,.38)" : focused ? "rgba(88,101,242,.28)" : embedded ? "transparent" : "rgba(255,255,255,.045)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" aria-label={label} noFocusRing onClick={onClick} onActivate={onClick} onSecondaryButton={onSecondary} onSecondaryActionDescription={onSecondary ? t("xv_more") : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(flex ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }), display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: 9, background: active ? "rgba(35,165,90,.38)" : focused ? "rgba(88,101,242,.28)" : embedded ? "transparent" : "rgba(255,255,255,.045)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
 // Une conversation privée = son chat ET son appel, sur la même ligne (comme
@@ -137,9 +140,10 @@ function DmRow({ dm, onOpen }: { dm: Dm; onOpen: () => void }) {
   };
   // MP à deux : l'activité en cours de la personne passe avant « Message privé ».
   const sub = dm.active_call ? t("xv_call") : dm.type === 3 && dm.recipients?.length ? t("members", { count: dm.recipients.length + 1 }) : (activityLine(dm.recipients?.[0]) || t("private_message"));
+  const status = dmStatus({ type: dm.type, recipients: dm.recipients || [] });
   return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", gap: 6, marginBottom: 5 }}>
     <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", paddingRight: 6, borderRadius: 9, background: "rgba(255,255,255,.045)" }}>
-    <Tile flex embedded onClick={onOpen} onSecondary={menu}>
+    <Tile flex embedded onClick={onOpen} onSecondary={menu} label={status === undefined ? undefined : `${dm.name || "MP"}, ${statusLabel(status)}, ${sub}`}>
       <Avatar dm={dm} />
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: "block", fontWeight: 650, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{dm.name || "MP"}</span>

@@ -16,9 +16,13 @@ export interface DMChannel {
   recipients: DMRecipient[]; active_call: boolean; pinned?: boolean;
 }
 
+// Par caractère entier : name[0] coupe en deux les lettres stylisées et les émojis (« � »).
+export const initial = (name?: string | null) => (Array.from(name || "")[0] || "").toUpperCase();
+
 const STATUS_COLORS: Record<string, string> = { online: ONLINE, idle: "#f0b232", dnd: "#f23f43", invisible: "#9aa1ab" };
 // « offline » et « invisible » se montrent pareil, comme dans Discord. « streaming » = en ligne.
-export const statusId = (s?: string) => s === "idle" || s === "dnd" ? s : !s || s === "offline" || s === "invisible" ? "invisible" : "online";
+// Discord renvoie aussi « unknown » (mesuré le 18/12) : surtout pas « en ligne ».
+export const statusId = (s?: string) => s === "idle" || s === "dnd" ? s : s === "online" || s === "streaming" ? "online" : "invisible";
 export const statusLabel = (s?: string) => { const id = statusId(s); return t(id === "invisible" ? "status_offline" : "a11y_status_" + id); };
 
 // Pastille en bas à droite de l'avatar, sur un anneau sombre qui la détache de l'image.
@@ -36,7 +40,7 @@ export function WithStatus({ status, size, children }: { status?: string; size: 
 }
 
 // Le statut n'a de sens que pour une personne : un groupe n'en a pas.
-export const dmStatus = (ch: DMChannel) => ch.type !== 3 && ch.recipients.length === 1 ? ch.recipients[0].status ?? "offline" : undefined;
+export const dmStatus = (ch: { type: number; recipients: { status?: string }[] }) => ch.type !== 3 && ch.recipients.length === 1 ? ch.recipients[0].status ?? "offline" : undefined;
 
 export function DMAvatar({ ch, size = 30 }: { ch: DMChannel; size?: number }) {
   const { px } = useQamUi();
@@ -47,7 +51,7 @@ export function DMAvatar({ ch, size = 30 }: { ch: DMChannel; size?: number }) {
     : !r ? null : r.avatar ? `https://cdn.discordapp.com/avatars/${r.id}/${r.avatar}.webp?size=64` : "https://cdn.discordapp.com/embed/avatars/0.png";
   const img = src ? <img alt="" src={src} width={s} height={s} style={style} /> : (
     <div style={{ ...style, background: ACCENT, display: "flex", alignItems: "center", justifyContent: "center", fontSize: px(12), fontWeight: 700, color: "#fff" }}>
-      {ch.name[0]?.toUpperCase()}
+      {initial(ch.name)}
     </div>
   );
   const status = dmStatus(ch);

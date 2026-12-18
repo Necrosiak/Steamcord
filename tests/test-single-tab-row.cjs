@@ -31,9 +31,15 @@ test('the status dot: one person only, offline and invisible look the same', () 
   assert.equal(m.dmStatus(dm(1, 'idle')), 'idle');
   assert.equal(m.dmStatus(dm(1, undefined)), 'offline');
   assert.equal(m.dmStatus(dm(3, 'online')), undefined);
-  assert.deepEqual(['online', 'streaming', 'idle', 'dnd', 'offline', 'invisible', undefined].map(m.statusId),
-    ['online', 'online', 'idle', 'dnd', 'invisible', 'invisible', 'invisible']);
+  assert.deepEqual(['online', 'streaming', 'idle', 'dnd', 'offline', 'invisible', 'unknown', undefined].map(m.statusId),
+    ['online', 'online', 'idle', 'dnd', 'invisible', 'invisible', 'invisible', 'invisible']);
   assert.equal(m.statusLabel('offline'), 'status_offline');
+  assert.deepEqual(['anna', '𝓐nna', '🎮 play', '', undefined].map(m.initial), ['A', '𝓐', '🎮', '', ''], 'an initial is never half a character');
+});
+
+test('every DM list draws the status dot (#146)', () => {
+  for (const file of ['DmRow', 'DiscordExpanded', 'ConversationShortcuts'])
+    assert.match(fs.readFileSync(`src/components/${file}.tsx`, 'utf8'), /<WithStatus status=/, file);
 });
 
 test('new labels exist in all nine languages', () => {
