@@ -43,7 +43,7 @@ Each Steam account gets its own Discord login, as on Linux.
 - **QAM:** Steamcord → **Text** → **Conversations**. Either DMs or Servers can be selected.
 - **Expanded view:** **Conversations** in the sidebar.
 - **Recent** records chats opened and messages successfully sent through Steamcord. **Favorites** reuses existing DM pins and also supports server channels. Use the star beside a conversation to toggle it.
-- Both views share the same lists. History is local to each Discord account, contains channel IDs rather than message contents, and is not synchronized between machines. See the [conversation guide](../README.md#recent-and-favorite-conversations).
+- Both views share the same lists. History is local to each Discord account, contains channel IDs rather than message contents, and is not synchronized between machines. See the [conversation guide](FEATURES.md#recent-and-favorite-conversations).
 - Status changes now refresh Discord's timestamp and clear any previous expiry. A failed client confirmation keeps the displayed status unchanged and reports the failure. Notification avatars fall back to the default when an optional image fails to load.
 
 Linux and Windows CI passed for 1.49.0, including the status/conversation backend tests. The new list and client paths were exercised on Linux; these specific changes have not yet had a real Windows/controller walkthrough. The voice and screen-share results above come from earlier Windows sessions.

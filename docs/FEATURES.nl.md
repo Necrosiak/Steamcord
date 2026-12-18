@@ -1,0 +1,64 @@
+# Steamcord: Functies
+
+[← Terug naar de README](README.nl.md) · De [Engelse versie](FEATURES.md) is het meest actueel.
+
+## Hoe het werkt
+
+Steamcord start **[Vesktop](https://github.com/Vencord/Vesktop)** — een echte, native Discord-client — onzichtbaar op de achtergrond, en stuurt het aan via het Chrome DevTools Protocol. De plugin injecteert er een kleine client in en toont alles in het **snelmenu** van Steam.
+
+Overstappen op native lost de moeilijke problemen van de oude verborgen-browseraanpak op: **je microfoon en de spraakaudio werken native**, precies zoals in de Discord-desktopapp — geen capture-trucs, geen autoplay-omwegen. Vesktop wordt automatisch gestart (en geïnstalleerd indien afwezig), blijft ingelogd na een herstart en heeft in de spelmodus nooit een bureaubladvenster nodig.
+
+## Functies
+
+Spraak, berichten en gesprekken worden gedeeld tussen Linux en Windows. Linux-audiorouting, in-game-overlays en controllersneltoetsen voor spraak hebben platformspecifieke vereisten: zie [Windows](WINDOWS.md#linux-only-features) en [Linux](OS-NOTES.md).
+
+- **Eén Discord per Steam-account (multi-sessie)** — Elke Steam-gebruiker op de machine krijgt **zijn eigen Discord-profiel**: wissel van Steam-account en Steamcord wisselt binnen enkele seconden automatisch van Discord (de eerste keer verschijnt de QR-login; daarna wordt elke sessie onthouden). Niemand belandt in andermans Discord.
+- **Aanmelden met QR-code** — Scan een QR-code met de Discord-app op je telefoon om direct in te loggen. Op je telefoon: *Discord → Instellingen → QR-code scannen*, richt dan op de code in het paneel. Geen wachtwoord typen op de Deck.
+- **CAPTCHA oplossen, zonder Bureaubladmodus** — Discord zet soms een CAPTCHA op zijn aanmeldpagina; zolang die niet is opgelost geeft het geen aanmeldticket uit en blijft de QR-code zich eindeloos vernieuwen. Steamcord detecteert dat en spiegelt de aanmeldpagina in Spelmodus zodat je de uitdaging met de controller kunt oplossen: het D-pad verplaatst de aanwijzer, A klikt.
+- **Eenvoudige navigatie** — Eén rij tabbladen: **DM's / Servers / ⚙️ Instellingen**, plus een gesprekstabblad tijdens een gesprek. Elke server toont tekst- en spraakkanalen samen, elke DM-regel heeft een belknop en een open chat gebruikt het hele menu.
+- **Spraakchat** — Word lid van spraakkanalen en hoor iedereen, met elk lid live weergegeven (sprekring, mute/doof-badges), een volumeschuif per persoon (0–200 %) **en een lokale mute per persoon** (demp iemand alleen voor jou, zonder dat diegene het weet). Microfoon en audio zijn native (Vesktop).
+- **Geluid Spel / Discord** — Een schuifregelaar in het gesprek verdeelt spel en Discord in je headset, zoals de chatmix van PlayStation. Alleen wat jij hoort verandert: het gesprek en je Go Live blijven gelijk.
+- **Privéberichten (DM's & groeps-DM's)** — Blader door je gesprekken en start/neem deel aan spraakoproepen met vrienden rechtstreeks vanuit het snelmenu. Actieve oproepen worden gemarkeerd.
+- **Spraakbrowser voor servers** — Zie in welke spraakkanalen mensen zitten (met avatars) voordat je deelneemt.
+- **Tekstchat — servers *en* DM's** — Lees en beantwoord een serverkanaal **of een privégesprek** vanuit het QAM (invoerveld op volle breedte, het Steam-toetsenbord opent vanzelf). **Bijgevoegde afbeeldingen verschijnen als miniaturen** (alleen geladen zolang het kanaal open is) en **links openen in de browser van de spelmodus**. Scrolt automatisch naar het nieuwste bericht.
+- **Discord-status op je naam** — Je **klikbare gebruikersnaam** bovenaan toont je huidige status; tik erop om hem te wijzigen. Een optionele automatische synchronisatie laat Discord je **Steam-status volgen** op de achtergrond; een status met de hand kiezen schakelt terug naar handmatig.
+- **Audioapparaten kiezen** — Kies in de Instellingen het **uitvoerapparaat (Discord-geluid)** en het **invoerapparaat (microfoon)** — *Auto (systeemstandaard)* of een specifiek apparaat, bv. Discord-geluid alleen naar je **headset** terwijl het spel op HDMI blijft. Een knop **Audioapparaten herladen** laat systeem en Discord de apparaten opnieuw inlezen — voor een microfoon die in de Gamemodus niet wordt opgepikt.
+- **Mute / Doof / Verbinding verbreken** — Spraakbediening met één tik vanuit het QAM.
+- **Scherm delen** — Deel je hele scherm in een spraakkanaal (Go Live), native in Desktop, Big Picture en Spelmodus. In Spelmodus levert Steamcord een klein ScreenCast-portaal (`portal_shim.py`) dat Chromium de gamescope-PipeWire-node geeft die Steam Game Recording gebruikt. Spelgeluid loopt via een geïsoleerde brug, zodat Discord-gespreksgeluid nooit terug de stream in gaat. Geen kernelmodule of rootfs-schrijfactie nodig. De GStreamer-WebRTC-relay en de virtuele-cameraknop **„Scherm delen (spelmodus)"** (v4l2loopback) blijven beschikbaar als fallback; de cameraknop is verborgen tenzij *Delen via virtuele camera tonen* in Instellingen aanstaat.
+- **Kijken houdt het scherm wakker** — zolang je iemands Go Live kijkt (in het paneel, de uitgeklapte weergave of het volledige raster), wordt de schermbeveiliging van SteamOS uitgeschakeld en daarna precies zo teruggezet. Uit te schakelen in de instellingen; schermdimmen en automatische slaapstand blijven altijd ongemoeid.
+- **Spelgeluid delen** — Stuur het geluid van je spel **samen met je stem** het spraakkanaal in. Twee mixschuiven (🎙️ stem / 🎮 spel) bepalen wat de anderen horen, terwijl jij het spel gewoon blijft horen — en het werkt zelfs **zonder fysieke microfoon** (de plugin maakt een virtuele ingang *Steamcord Mic*).
+- **Meldingen in het spel** — Inkomende DM-oproepen en pings verschijnen als **native Steam-meldingen (popup + geluid)**, met respect voor je Discord-status (gedempt bij onzichtbaar / niet storen). Een bericht klinkt aan beide kanten tegelijk (het geluid van Discord en dat van Steam); in de meldingsinstellingen kies je welke je houdt — standaard Discord.
+- **Meldingen openen** — Een DM of serververmelding opent het gesprek bij het juiste bericht. Een inkomende oproep opent het Steamcord-venster om op te nemen of te weigeren; beide vensters gebruiken de donkere Steamcord-stijl.
+- **🕹️ Controller-sneltoets voor spraak** — Leg **elke knoppencombinatie van je controller** vast en koppel die aan **dempen (schakelaar)** of **push-to-talk**. Het werkt ook in-game met het QAM gesloten, met een **Steam Controller (2026)**, de **ingebouwde controller van de Steam Deck** of een gewone gamepad (Xbox, DualSense, Switch 2, 8BitDo…). In te stellen op het tabblad Instellingen.
+- **Schermafbeeldingen versturen** — Stuur een Steam-schermafbeelding rechtstreeks naar het geopende gesprek.
+- **[Vencord](https://vencord.dev/)** is ingebouwd in Vesktop en geeft toegang tot zijn plugin-ecosysteem.
+- **Bijlagen opslaan** — Elk bestand dat in een gesprek is geplaatst, kan in uw map Downloads worden opgeslagen: afbeeldingen, video's en al het andere (pdf's, archieven, logboeken) dat voorheen alleen als een aantal verscheen. Afbeeldingen en video's openen schermvullend in het paneel in plaats van in de Steam-browser.
+- **Berichten doorsturen** — Een bericht, met de bijbehorende afbeeldingen en bestanden, naar een ander kanaal of privébericht sturen zonder het spel te verlaten. De naam van de auteur gaat mee.
+- **Geplande evenementen** — Zien wat eraan komt op uw servers, een evenement openen voor de banner, de beschrijving en de deelnemers, en rechtstreeks deelnemen aan het spraakkanaal van een lopend evenement.
+- **🖥️ Uitgebreide weergave (proof of concept)** — Een Discord op volledig scherm, geopend via het pictogram naast je naam: DM's met de activiteit van elke persoon, **vrienden** (activiteit, iedereen berichten, bellen, toevoegen op gebruikersnaam, verzoeken), **servers** die openklappen in **leden per rol**, evenementen, tekst- en spraakkanalen met hun **kanaalchat**, alle evenementen op één plek, het huidige gesprek en de instellingen. Chats openen in de weergave; **L1 / R1** gaan terug en vooruit, **B** gaat één niveau omhoog: uit een chat of de leden van een server, en daarna terug naar het snelmenupaneel, dat de zijbalk ook als knop aanbiedt. In de instellingen van het paneel kies je wat het Steamcord-pictogram opent; **Y** op een persoon opent Profiel, Bericht, Bellen en vriend- en blokkeeracties. De weergave verlaten beëindigt nooit een gesprek. Hoe sterk de achtergrond wordt gedimd, stel je in bij de instellingen — tot hij volledig bedekt is. *Nog een proof of concept — bugs zijn te verwachten, meldingen zijn welkom.*
+- **Streamermodus** — Terwijl je live bent (Discord Go Live, of een [BoneCast](https://github.com/Necrosiak/BoneCast)-stream of -opname) worden meldingen tegengehouden zodat ze niet in de video komen, en daarna getoond. *Altijd aan* dekt OBS en andere streamingsoftware.
+- **Weergavenaam** — Het paneel toont je Discord-weergavenaam in plaats van je login, en je kunt die wijzigen in de Instellingen.
+- 🐧 **Compatibiliteit** — we werken er actief aan om elk OS te ondersteunen dat Steam in gamemodus / Big Picture kan draaien (Linux en Windows, afhankelijk van de functie): portable detectie, meegeleverde Python-afhankelijkheden, geen distributiespecifieke aannames. Notities per distributie: [OS-NOTES.md](OS-NOTES.md).
+
+## Recente en favoriete gesprekken
+
+1. **QAM:** druk op de envelop naast je naam.
+2. **Uitgebreide weergave:** **Conversations** in de zijbalk.
+3. **Recent** toont recente gesprekken en **Favorites** de favorieten. Selecteer een rij om de chat te openen en gebruik de ster om een favoriet toe te voegen of te verwijderen.
+
+De lijst onthoudt chats die je in Steamcord opent en berichten die je daar met succes verstuurt. Bestaande DM-pins worden hergebruikt; favorieten staan bovenaan. De afzonderlijke DM-lijst blijft gesorteerd op het laatste verzonden/ontvangen bericht. De begrensde geschiedenis is lokaal per Discord-account, bevat kanaal-ID’s in plaats van berichten en synchroniseert niet tussen apparaten. Ontoegankelijke kanalen worden verborgen. Beide weergaven delen de lijsten.
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Steamcord-paneel in het snelmenu, serverlijst"/>
+  <img src="img/steamcord-qam-call.jpg" width="49%" alt="Steamcord-paneel tijdens een spraakgesprek"/>
+</p>
+<p align="center">
+  <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Uitgebreide weergave, online vrienden met hun activiteit"/>
+  <img src="img/steamcord-expanded-servers.jpg" width="49%" alt="Uitgebreide weergave, serverlijst"/>
+</p>
+<p align="center">
+  <img src="img/steamcord-expanded-chat.jpg" width="49%" alt="Uitgebreide weergave, chat in de weergave"/>
+  <img src="img/steamcord-expanded-call.jpg" width="49%" alt="Uitgebreide weergave, huidig gesprek"/>
+</p>

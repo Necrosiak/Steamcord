@@ -11,7 +11,7 @@ Gaming Mode / Big Picture.
 
 ## Shared QAM and expanded-view features
 
-Conversations, recent/favorite lists, Discord status controls and notification-avatar fallback use the common Discord client path rather than distribution-specific audio or overlay services. Open **Conversations** from the QAM's Text tab or the expanded-view sidebar; see the [usage and local-history details](../README.md#recent-and-favorite-conversations).
+Conversations, recent/favorite lists, Discord status controls and notification-avatar fallback use the common Discord client path rather than distribution-specific audio or overlay services. Open **Conversations** from the QAM's Text tab or the expanded-view sidebar; see the [usage and local-history details](FEATURES.md#recent-and-favorite-conversations).
 
 The 1.49.0 release passed Linux and Windows CI. The published package's status and conversation queries were checked on the BC250, and the shared list was rendered with real Steam controls at narrow and wide widths using test data. That is not proof of a physical-controller walkthrough or of runtime validation on every distribution or Windows.
 

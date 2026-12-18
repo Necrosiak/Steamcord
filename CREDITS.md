@@ -1,3 +1,34 @@
+# Credits
+
+**Steamcord is an independent project.** It was originally inspired by [Deckcord](https://github.com/marios8543/Deckcord), but the codebase has been largely rewritten and follows its own direction. It is not affiliated with or endorsed by that project.
+
+- Original project: [marios8543/Deckcord](https://github.com/marios8543/Deckcord) — architecture, BrowserView setup, GStreamer screen share
+- [@aagaming](https://github.com/AAGaming00) — mic support via the SteamClient tab (WebRTC relay)
+- [@Epictek](https://github.com/Epictek) — QR Code login foundation
+- [@jessebofill](https://github.com/jessebofill) — Steam menu patching code
+- [Vesktop / Vencord](https://github.com/Vencord/Vesktop) — the native Discord client Steamcord drives
+
+## Code contributors
+
+- [@azizzidi](https://github.com/azizzidi) — **native Go Live in Gaming Mode** via the gamescope ScreenCast portal shim ([#10](https://github.com/Necrosiak/Steamcord/pull/10), landed in v1.15.0)
+- [@azizzidi](https://github.com/azizzidi) — **clickable notifications** for messages and calls, plus readable Discord mentions ([#71](https://github.com/Necrosiak/Steamcord/pull/71), landed in v1.41.1)
+- [@Memberoffoxhound](https://github.com/Memberoffoxhound) — five fixes carried over from his [GameModeCord](https://github.com/Memberoffoxhound/GameModeCord) fork (landed in v1.31.0): **the panel scaling to its own size** instead of Deck-absolute pixels, **B walking back one menu at a time**, **chat images and videos opening in the fullscreen viewer**, and two that were silently breaking screen sharing for everyone — **v4l2loopback looked up in sysfs** rather than hardcoded to `/dev/video42`, and **both share buttons no longer vanishing from DM calls**
+- [@jezonek](https://github.com/jezonek) — **push-to-talk on a keyboard key or a mouse button** ([#34](https://github.com/Necrosiak/Steamcord/pull/34)), including the backend evdev reader and its privacy constraints
+- [@SilvertongueRED](https://github.com/SilvertongueRED) — the **Windows port** from the [Steamcord-for-Windows](https://github.com/SilvertongueRED/Steamcord-for-Windows) fork ([#85](https://github.com/Necrosiak/Steamcord/pull/85)), which showed the integration points for Windows support (landed in v1.43.0)
+- [@theupriser](https://github.com/theupriser) — **Steam main menu entry** opening the expanded view ([#80](https://github.com/Necrosiak/Steamcord/pull/80), landed in v1.42.4)
+- [@mweitl](https://github.com/mweitl) — **Discord status for Battle.net games under Proton**, with a ready-made patch ([#81](https://github.com/Necrosiak/Steamcord/issues/81), landed in v1.42.4), and **server nicknames in the voice overlay** ([#124](https://github.com/Necrosiak/Steamcord/pull/124), landed in v1.48.5)
+- [@deathtenk](https://github.com/deathtenk) — **Decky's shared notifications left untouched**, so other plugins' notifications work again ([#78](https://github.com/Necrosiak/Steamcord/pull/78), landed in v1.42.3)
+- [@bookcasey](https://github.com/bookcasey) — the **hang-up icon**: a phone instead of a plug, from the [Steamcord fork](https://github.com/bookcasey/Steamcord) (landed in v1.38.0)
+- [@borborisovai](https://github.com/borborisovai) — **proxy support for Discord**, from the [Steamcord-proxysupport](https://github.com/borborisovai/Steamcord-proxysupport) fork (landed in v1.45.0)
+- [@simonesessa](https://github.com/simonesessa) — **screen sharing from Vesktop's own button** in Desktop Mode, with a regression test ([#94](https://github.com/Necrosiak/Steamcord/pull/94), landed in v1.45.0)
+
+## Goes well with
+
+- [decky-quick-tab](https://github.com/moi952/decky-quick-tab) by
+  [@moi952](https://github.com/moi952) — pins a plugin as its own tab in the
+  Quick Access Menu, so Steamcord opens in one press instead of going through
+  the Decky list. Not affiliated with this project, just genuinely useful with it.
+
 # Coverage
 
 - **[Gaming On Steam](https://www.youtube.com/@gaming_onsteam)** — [video review](https://www.youtube.com/watch?v=lTR5N7Zerls) and [written guide](https://gamingonsteam.com/2026/10/21/steam-deck-guide-steamcord-discord-gaming-mode) (October 2026). Thank you for spreading the word!

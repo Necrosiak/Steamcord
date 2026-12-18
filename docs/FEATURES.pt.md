@@ -1,0 +1,64 @@
+# Steamcord: Funcionalidades
+
+[← Voltar ao README](README.pt.md) · A [versão em inglês](FEATURES.md) é a mais atualizada.
+
+## Como funciona
+
+O Steamcord executa o **[Vesktop](https://github.com/Vencord/Vesktop)** — um cliente Discord nativo de verdade — invisível em segundo plano, e o controla pelo Chrome DevTools Protocol. O plugin injeta um pequeno cliente nele e expõe tudo no **menu de acesso rápido** do Steam.
+
+Ir para o nativo resolve os problemas difíceis da antiga abordagem de navegador oculto: **seu microfone e o áudio de voz funcionam de forma nativa**, exatamente como no app de desktop do Discord — sem truques de captura, sem contornos de autoplay. O Vesktop é iniciado (e instalado se faltar) automaticamente, mantém o login após reiniciar e nunca precisa de uma janela de desktop no Modo Jogo.
+
+## Funcionalidades
+
+Voz, mensagens e conversas são comuns ao Linux e Windows. O encaminhamento de áudio Linux, overlays em jogo e atalhos de voz com comando têm requisitos específicos da plataforma: ver [Windows](WINDOWS.md#linux-only-features) e [Linux](OS-NOTES.md).
+
+- **Um Discord por conta Steam (multissessão)** — Cada utilizador Steam da máquina tem **o seu próprio perfil Discord**: mude de conta Steam e o Steamcord troca de Discord automaticamente em segundos (da primeira vez mostra o login por QR; depois cada sessão fica memorizada). Ninguém cai no Discord de outra pessoa.
+- **Login por código QR** — Escaneie um código QR com o app do Discord no celular para entrar na hora. No celular: *Discord → Configurações → Ler código QR*, depois aponte para o código mostrado no painel. Sem digitar senha no Deck.
+- **Resolver o CAPTCHA, sem Modo Área de Trabalho** — O Discord por vezes coloca um CAPTCHA na página de login; enquanto não for resolvido não emite qualquer ticket de login e o código QR regenera-se indefinidamente. O Steamcord deteta isso e espelha a página de login no Modo Jogo para resolver o desafio com o comando: o direcional move o ponteiro, A clica.
+- **Navegação simples** — Uma só linha de separadores: **DMs / Servidores / ⚙️ Configurações**, mais um separador de chamada durante uma chamada. Cada servidor mostra juntos os canais de texto e de voz, cada linha de DM tem o seu botão de chamada e um chat aberto ocupa todo o menu.
+- **Chat de voz** — Entre em canais de voz e ouça todos, com cada membro mostrado ao vivo (anel ao falar, selos de mudo/sem áudio), um controle de volume por pessoa (0–200 %) **e um mudo local por pessoa** (silencie alguém só para você, sem que a pessoa saiba). Microfone e áudio nativos (Vesktop).
+- **Som Jogo / Discord** — Um controle na chamada equilibra o jogo e o Discord no seu fone, como a mixagem do chat do PlayStation. Só muda o que você ouve: a chamada e o seu Go Live não são afetados.
+- **Mensagens diretas (DMs e grupos)** — Navegue pelas suas conversas e inicie/entre em chamadas de voz com amigos direto pelo menu de acesso rápido. Chamadas ativas são destacadas.
+- **Navegador de voz dos servidores** — Veja quais canais de voz têm pessoas (com avatares) antes de entrar.
+- **Chat de texto — servidores *e* DMs** — Leia e responda a um canal de servidor **ou a uma conversa privada** pelo QAM (campo em largura total, o teclado do Steam abre sozinho). **Imagens anexadas aparecem como miniaturas** (carregadas só enquanto o canal está aberto) e **links abrem no navegador do Modo Jogo**. Rolagem automática até a última mensagem.
+- **Status do Discord no seu nome** — Seu **nome de usuário clicável** no topo mostra o status atual; toque nele para mudar. Uma sincronização automática opcional faz o Discord **seguir o seu status do Steam** em segundo plano; escolher um status manualmente volta ao modo manual.
+- **Seleção de dispositivos de áudio** — Nas Configurações, escolha o dispositivo de **saída (som do Discord)** e de **entrada (microfone)** — *Auto (padrão do sistema)* ou um específico, p. ex. mandar o som do Discord só para o **fone** enquanto o jogo continua no HDMI. Um botão **Recarregar dispositivos de áudio** faz o sistema e o Discord relerem os dispositivos — para um microfone que não é captado no modo Jogo.
+- **Mudo / Sem áudio / Desconectar** — Controles de voz com um toque pelo QAM.
+- **Compartilhar tela** — Compartilhe sua tela inteira em um canal de voz (Go Live), de forma nativa no Desktop, Big Picture e Modo Jogo. No Modo Jogo, o Steamcord fornece um pequeno portal ScreenCast (`portal_shim.py`) que entrega ao Chromium o nó PipeWire do gamescope usado pela gravação do Steam. O áudio do jogo passa por uma ponte isolada, para que o áudio das chamadas do Discord nunca volte ao stream. Não requer módulo de kernel nem escrita no rootfs. O relay WebRTC GStreamer e o botão de câmera virtual **«Compartilhar tela (modo jogo)»** (v4l2loopback) continuam como alternativas; o botão da câmara fica oculto, a menos que ative *Mostrar partilha por câmara virtual* nas Definições.
+- **Ver uma stream mantém o ecrã ligado** — enquanto vês o Go Live de alguém (no painel, na vista ampliada ou na grelha em ecrã inteiro), a proteção de ecrã do SteamOS é desligada e depois reposta tal como estava. Pode ser desativado nas Definições; o escurecimento do ecrã e a suspensão automática nunca são tocados.
+- **Compartilhar o áudio do jogo** — Transmita o som do seu jogo para o canal de voz **junto com a sua voz**. Dois controles de mixagem (🎙️ voz / 🎮 jogo) definem o que os outros ouvem, enquanto você continua ouvindo o jogo normalmente — e funciona até **sem microfone físico** (o plugin cria uma entrada virtual *Steamcord Mic*).
+- **Notificações no jogo** — Chamadas de DM e menções aparecem como **notificações nativas do Steam (popup + som)**, respeitando seu status do Discord (silenciadas em invisível / não perturbe). Uma mensagem toca dos dois lados ao mesmo tempo (o som do Discord e o da Steam): as definições de notificação deixam escolher qual manter — Discord por predefinição.
+- **Abrir notificações** — Selecionar uma DM ou menção num servidor abre a conversa na mensagem certa. Uma chamada recebida abre a janela Steamcord para atender ou recusar; ambas as janelas usam o estilo escuro do Steamcord.
+- **🕹️ Atalho de controle para a voz** — Capture **qualquer combinação de botões do seu controle** e atribua ao **mudo (alternar)** ou ao **push-to-talk**. Também funciona dentro do jogo com o QAM fechado, com um **Steam Controller (2026)**, o **controle integrado do Steam Deck** ou um controle padrão (Xbox, DualSense, Switch 2, 8BitDo…). Configura-se na aba de Configurações.
+- **Enviar capturas** — Envie uma captura do Steam direto na conversa aberta.
+- **[Vencord](https://vencord.dev/)** está integrado no Vesktop, dando acesso ao seu ecossistema de plugins.
+- **Guardar anexos** — Qualquer ficheiro publicado numa conversa pode ser guardado na sua pasta Transferências: imagens, vídeos e tudo o resto (PDF, arquivos, registos) que antes surgia apenas como um número. Imagens e vídeos abrem em ecrã inteiro no painel, e não no navegador do Steam.
+- **Reencaminhar mensagens** — Enviar uma mensagem, com as suas imagens e ficheiros, para outro canal ou mensagem direta sem sair do jogo. O nome do autor segue com ela.
+- **Eventos agendados** — Ver o que se aproxima nos seus servidores, abrir um evento para ver o seu banner, a descrição e os participantes, e entrar diretamente no canal de voz de um evento a decorrer.
+- **🖥️ Vista ampliada (prova de conceito)** — Um Discord em ecrã inteiro, aberto a partir do ícone ao lado do teu nome: MD com a atividade de cada pessoa, **amigos** (atividade, escrever a qualquer pessoa, ligar, adicionar por nome de utilizador, pedidos), **servidores** que se abrem em **membros por cargo**, eventos, canais de texto e de voz com o seu **chat do canal**, todos os eventos num só sítio, a chamada em curso e as definições. Os chats abrem dentro da vista; **L1 / R1** recuam e avançam, **B** sobe um nível: sai de uma conversa ou dos membros de um servidor e depois devolve o painel de acesso rápido, que a barra lateral também oferece como botão. As definições do painel escolhem qual dos dois o ícone do Steamcord abre; **Y** sobre uma pessoa abre Perfil, Mensagem, Ligar e as ações de amizade e bloqueio. Sair da vista nunca termina uma chamada. O escurecimento do fundo ajusta-se nas definições, até o ocultar por completo. *Ainda uma prova de conceito — são esperados bugs, os relatos são bem-vindos.*
+- **Modo streamer** — Enquanto estás em direto (Go Live do Discord, ou uma transmissão ou gravação [BoneCast](https://github.com/Necrosiak/BoneCast)), as notificações ficam retidas para não aparecerem no vídeo e são mostradas depois. *Sempre ativo* cobre o OBS e outros programas de streaming.
+- **Nome de exibição** — O painel mostra o teu nome de exibição do Discord em vez do login, e podes alterá-lo nas Definições.
+- 🐧 **Compatibilidade** — trabalhamos ativamente para suportar todos os SO capazes de executar o Steam em modo de jogo / Big Picture (Linux e Windows, consoante a funcionalidade): deteção portátil, dependências Python incluídas, sem suposições específicas de distribuição. Notas por distribuição: [OS-NOTES.md](OS-NOTES.md).
+
+## Conversas recentes e favoritas
+
+1. **QAM:** prima o envelope ao lado do seu nome.
+2. **Vista ampliada:** **Conversations** na barra lateral.
+3. **Recent** mostra as conversas recentes e **Favorites** as favoritas. Seleciona uma linha para abrir o chat e usa a estrela para adicionar ou remover uma favorita.
+
+A lista regista chats abertos e mensagens enviadas com sucesso pelo Steamcord. Reutiliza as mensagens privadas fixadas e mostra primeiro as favoritas. A lista separada de mensagens privadas continua a seguir a última mensagem enviada/recebida. O histórico é limitado, local e separado por conta Discord: guarda IDs de canais, não mensagens, e não sincroniza entre dispositivos. Os canais inacessíveis ficam ocultos. As duas interfaces partilham as listas.
+
+## 📸 Capturas de ecrã
+
+<p align="center">
+  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Painel do Steamcord no menu de acesso rápido, lista de servidores"/>
+  <img src="img/steamcord-qam-call.jpg" width="49%" alt="Painel do Steamcord durante uma chamada de voz"/>
+</p>
+<p align="center">
+  <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Vista ampliada, amigos online com a sua atividade"/>
+  <img src="img/steamcord-expanded-servers.jpg" width="49%" alt="Vista ampliada, lista de servidores"/>
+</p>
+<p align="center">
+  <img src="img/steamcord-expanded-chat.jpg" width="49%" alt="Vista ampliada, chat aberto dentro da vista"/>
+  <img src="img/steamcord-expanded-call.jpg" width="49%" alt="Vista ampliada, chamada em curso"/>
+</p>
