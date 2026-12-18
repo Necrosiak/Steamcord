@@ -18,10 +18,10 @@ import { openPersonMenu } from "./PersonMenu";
 import { useOpenChat } from "./ExpandedNav";
 import { useDmChannels } from "../hooks/useDmChannels";
 import { DmPinButton } from "./DmPinButton";
-import { WithStatus, dmStatus, statusLabel, initial } from "./DmRow";
+import { WithStatus, dmBadge, dmStatus, statusLabel, initial } from "./DmRow";
 
 const ModalRootAny = ModalRoot as any;
-type Recipient = { id: string; avatar: string | null; status?: string; activity?: any; custom?: any };
+type Recipient = { id: string; avatar: string | null; status?: string; badge?: string | null; activity?: any; custom?: any };
 type Dm = { id: string; name: string; icon: string | null; type: number; recipients: Recipient[]; active_call?: boolean; pinned?: boolean };
 type Mode = "conversations" | "dms" | "friends" | "servers" | "events" | "call" | "settings";
 // Une page du bloc de droite. Un chat retient la section d'où il a été ouvert,
@@ -111,7 +111,7 @@ function Avatar({ dm }: { dm: Dm }) {
   const base = { width: 38, height: 38, borderRadius: "50%", objectFit: "cover" as const, flexShrink: 0 };
   const img = url ? <img alt="" src={url} width={38} height={38} style={{ ...base, display: "block" }} /> : <div style={{ ...base, background: "linear-gradient(135deg,#5865f2,#8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{initial(name)}</div>;
   const status = dmStatus({ type: dm.type, recipients: dm.recipients || [] });
-  return status === undefined ? img : <WithStatus status={status} size={38}>{img}</WithStatus>;
+  return status === undefined ? img : <WithStatus status={status} badge={dmBadge({ recipients: dm.recipients || [] })} size={38}>{img}</WithStatus>;
 }
 
 function SidebarItem({ active, icon, label, badge, onPick }: { active: boolean; icon: any; label: string; badge?: any; onPick: () => void }) {
@@ -143,7 +143,7 @@ function DmRow({ dm, onOpen }: { dm: Dm; onOpen: () => void }) {
   const status = dmStatus({ type: dm.type, recipients: dm.recipients || [] });
   return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", gap: 6, marginBottom: 5 }}>
     <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", paddingRight: 6, borderRadius: 9, background: "rgba(255,255,255,.045)" }}>
-    <Tile flex embedded onClick={onOpen} onSecondary={menu} label={status === undefined ? undefined : `${dm.name || "MP"}, ${statusLabel(status)}, ${sub}`}>
+    <Tile flex embedded onClick={onOpen} onSecondary={menu} label={status === undefined ? undefined : `${dm.name || "MP"}, ${statusLabel(status, dmBadge({ recipients: dm.recipients || [] }))}, ${sub}`}>
       <Avatar dm={dm} />
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: "block", fontWeight: 650, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{dm.name || "MP"}</span>

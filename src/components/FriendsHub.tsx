@@ -4,21 +4,21 @@ import { Focusable, TextField } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { useOpenChat } from "./ExpandedNav";
-import { DANGER, ONLINE, listHalo } from "./Styled";
+import { listHalo } from "./Styled";
+import { WithStatus, statusLabel } from "./DmRow";
 import { IcChat, IcPhone, IcRefresh } from "./Icons";
 import { t, errText } from "../i18n";
 import { openPersonMenu } from "./PersonMenu";
 
 export type Presence = {
   status?: string;
+  badge?: string | null;
   activity?: { type: number; name: string; details?: string; state?: string } | null;
   custom?: { text?: string; emoji?: string; emoji_id?: string | null; emoji_animated?: boolean } | null;
 };
 type Person = Presence & { id: string; username: string; global_name?: string | null; avatar?: string | null };
 type Friends = { friends: Person[]; incoming: Person[]; outgoing: Person[] };
 type Filter = "online" | "all" | "pending";
-
-const STATUS_COLOR: Record<string, string> = { online: ONLINE, idle: "#f0b232", dnd: DANGER };
 
 // « Joue à X · détails », « Écoute Spotify · titre — artiste », sinon le statut
 // personnalisé. Exportée : la liste des MP affiche la même ligne.
@@ -34,13 +34,11 @@ export function activityLine(p?: Presence | null): string {
   return "";
 }
 
-export function Avatar({ person }: { person: Presence & { id: string; avatar?: string | null } }) {
+export function Avatar({ person, noStatus }: { person: Presence & { id: string; avatar?: string | null }; noStatus?: boolean }) {
   const url = person.avatar ? `https://cdn.discordapp.com/avatars/${person.id}/${person.avatar}.webp?size=64` : "https://cdn.discordapp.com/embed/avatars/0.png";
-  const dot = STATUS_COLOR[person.status || ""];
-  return <span style={{ position: "relative", width: 38, height: 38, flexShrink: 0 }}>
-    <img alt="" src={url} width={38} height={38} style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover" }} />
-    {dot && <span style={{ position: "absolute", right: -1, bottom: -1, width: 12, height: 12, borderRadius: "50%", background: dot, border: "2px solid #11151d" }} />}
-  </span>;
+  const img = <img alt="" src={url} width={38} height={38} style={{ display: "block", width: 38, height: 38, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />;
+  // Une demande en attente n'a pas de statut : Discord ne le donne qu'entre amis.
+  return noStatus ? img : <WithStatus status={person.status} badge={person.badge} size={38}>{img}</WithStatus>;
 }
 
 // `onSecondary` = bouton Y (menu de la personne), posé sur la rangée elle-même :
@@ -76,8 +74,8 @@ function PersonRow({ person, pending, onDone }: { person: Person; pending?: "inc
   });
   return <div style={{ marginBottom: 5 }}>
     <Focusable flow-children="row" style={{ display: "flex", gap: 6 }}>
-      <Btn grow onClick={pending ? () => {} : message} onSecondary={() => openPersonMenu({ id: person.id, name, relationship: pending === "incoming" ? 3 : pending === "outgoing" ? 4 : 1 }, openChat, onDone)}>
-        <Avatar person={person} />
+      <Btn grow aria-label={pending ? undefined : `${name}, ${statusLabel(person.status, person.badge)}, ${line}`} onClick={pending ? () => {} : message} onSecondary={() => openPersonMenu({ id: person.id, name, relationship: pending === "incoming" ? 3 : pending === "outgoing" ? 4 : 1 }, openChat, onDone)}>
+        <Avatar person={person} noStatus={!!pending} />
         <span style={{ minWidth: 0, flex: 1 }}>
           <span style={{ display: "block", fontWeight: 650, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{name}</span>
           <span style={{ display: "block", marginTop: 2, fontSize: 11, fontWeight: 400, opacity: .62, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{line}</span>

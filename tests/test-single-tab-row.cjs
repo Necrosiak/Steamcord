@@ -31,19 +31,44 @@ test('the status dot: one person only, offline and invisible look the same', () 
   assert.equal(m.dmStatus(dm(1, 'idle')), 'idle');
   assert.equal(m.dmStatus(dm(1, undefined)), 'offline');
   assert.equal(m.dmStatus(dm(3, 'online')), undefined);
-  assert.deepEqual(['online', 'streaming', 'idle', 'dnd', 'offline', 'invisible', 'unknown', undefined].map(m.statusId),
-    ['online', 'online', 'idle', 'dnd', 'invisible', 'invisible', 'invisible', 'invisible']);
+  assert.deepEqual(['online', 'streaming', 'idle', 'dnd', 'offline', 'invisible', 'unknown', undefined].map((s) => m.statusId(s)),
+    ['online', 'invisible', 'idle', 'dnd', 'invisible', 'invisible', 'invisible', 'invisible']);
   assert.equal(m.statusLabel('offline'), 'status_offline');
+  assert.deepEqual([['online', 'mobile'], ['idle', 'mobile'], ['dnd', 'streaming'], ['online', 'streaming'], ['offline', 'streaming'], ['online', null]].map(([s, b]) => m.statusId(s, b)),
+    ['mobile', 'idle', 'streaming', 'streaming', 'invisible', 'online'], 'phone only when online, streaming whenever connected');
+  assert.equal(m.statusLabel('online', 'mobile'), 'a11y_status_mobile');
   assert.deepEqual(['anna', '𝓐nna', '🎮 play', '', undefined].map(m.initial), ['A', '𝓐', '🎮', '', ''], 'an initial is never half a character');
 });
 
 test('every DM list draws the status dot (#146)', () => {
-  for (const file of ['DmRow', 'DiscordExpanded', 'ConversationShortcuts'])
+  for (const file of ['DmRow', 'DiscordExpanded', 'ConversationShortcuts', 'FriendsHub'])
     assert.match(fs.readFileSync(`src/components/${file}.tsx`, 'utf8'), /<WithStatus status=/, file);
+});
+
+test('every status has its own shape', () => {
+  const { IcStatus } = load('src/components/Icons.tsx', (n) => n === 'react-icons/bs' ? new Proxy({}, { get: () => () => null }) : { useMemo: (f) => f() });
+  const d = ['online', 'idle', 'dnd', 'invisible', 'streaming', 'mobile'].map((id) => IcStatus({ id }).props.children[0].props.d);
+  assert.equal(new Set(d).size, 6);
+});
+
+test('the client reads streaming and phone from Discord', () => {
+  const src = fs.readFileSync('defaults/steamcord_client.js', 'utf8');
+  const i = src.indexOf('function presenceBadge'), body = src.slice(i, src.indexOf('} catch (_) { return null; }', i) + 28) + '}';
+  const badge = (PS) => new Function('window', body + ';return presenceBadge("1")')({ __scCompat: { store: () => PS } });
+  assert.equal(badge({ getActivities: () => [{ type: 0 }, { type: 1 }], isMobileOnline: () => true }), 'streaming');
+  assert.equal(badge({ getActivities: () => [{ type: 0 }], isMobileOnline: () => true }), 'mobile');
+  assert.equal(badge({ getActivities: () => [], isMobileOnline: () => false }), null);
+  assert.equal(badge(undefined), null);
+});
+
+test('no command looks a store up without the fallback', () => {
+  const src = fs.readFileSync('defaults/steamcord_client.js', 'utf8');
+  const rest = src.slice(src.indexOf('// END DISCORD COMPATIBILITY REGISTRY'));
+  assert.doesNotMatch(rest, /\b(Webpack|Wp|wp)\.findStore\(/);
 });
 
 test('new labels exist in all nine languages', () => {
   const i18n = fs.readFileSync('src/i18n.ts', 'utf8');
-  for (const key of ['tab_call', 'status_offline', 'open_call_first'])
+  for (const key of ['tab_call', 'status_offline', 'open_call_first', 'a11y_status_streaming', 'a11y_status_mobile'])
     assert.equal((i18n.match(new RegExp('^    ' + key + ':', 'gm')) || []).length, 9, key);
 });

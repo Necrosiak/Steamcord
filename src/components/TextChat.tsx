@@ -13,7 +13,7 @@ import { ThreadInfo, isForumChannel } from "../threads";
 import { BtnComp, RowComp, ThreadBrowser } from "./ThreadBrowser";
 import { ChatFullscreenModal, SendBtn } from "./ChatFullscreen";
 import { ChannelRowBtn, FolderedList, GuildIcon, TinyIconBtn, VoiceChannel } from "./ChannelBrowser";
-import { DMAvatar, DMChannel, DmCallBtn, dmStatus, statusLabel } from "./DmRow";
+import { DMAvatar, DMChannel, DmCallBtn, dmBadge, dmStatus, statusLabel } from "./DmRow";
 import { mergeGuilds } from "../guildMerge";
 import { openMediaLightbox, saveAttachment, humanSize } from "./MediaLightbox";
 import { openForward } from "./ForwardModal";
@@ -1310,7 +1310,7 @@ export function TextChat({ source, voice = true, onChat }: {
             <DmSections channels={dms} render={(ch, organize) => (
               <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", alignItems: "center", gap: px(4), margin: `0 -${px(4)}px`, paddingRight: px(2), borderRadius: px(8),
                 background: ch.active_call ? hexA(ONLINE, 0.16) : "transparent" }}>
-                <RowBtn flex embedded radius={8} minHeight={42} label={dmStatus(ch) === undefined ? undefined : `${ch.name}, ${statusLabel(dmStatus(ch))}`}
+                <RowBtn flex embedded radius={8} minHeight={42} label={dmStatus(ch) === undefined ? undefined : `${ch.name}, ${statusLabel(dmStatus(ch), dmBadge(ch))}`}
                   onClick={() => openChannel(ch.id, ch.name, true)}>
                   <DMAvatar ch={ch} />
                   <span style={{ flex: 1, minWidth: 0, textAlign: "left" }}>

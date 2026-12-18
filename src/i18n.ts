@@ -38,6 +38,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Unmute stream audio",
 
     a11y_status_online: "Online",
+    a11y_status_streaming: "Streaming",
+    a11y_status_mobile: "Online on mobile",
     a11y_status_idle: "Idle",
     a11y_status_dnd: "Do not disturb",
     a11y_status_invisible: "Invisible",
@@ -468,6 +470,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Réactiver le son du stream",
 
     a11y_status_online: "En ligne",
+    a11y_status_streaming: "En direct",
+    a11y_status_mobile: "En ligne sur mobile",
     a11y_status_idle: "Absent",
     a11y_status_dnd: "Ne pas déranger",
     a11y_status_invisible: "Invisible",
@@ -898,6 +902,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Stream-Ton einschalten",
 
     a11y_status_online: "Online",
+    a11y_status_streaming: "Streamt gerade",
+    a11y_status_mobile: "Am Handy online",
     a11y_status_idle: "Abwesend",
     a11y_status_dnd: "Nicht stören",
     a11y_status_invisible: "Unsichtbar",
@@ -1315,6 +1321,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Activar audio del stream",
 
     a11y_status_online: "En línea",
+    a11y_status_streaming: "Transmitiendo en directo",
+    a11y_status_mobile: "En línea desde el móvil",
     a11y_status_idle: "Ausente",
     a11y_status_dnd: "No molestar",
     a11y_status_invisible: "Invisible",
@@ -1732,6 +1740,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Riattiva audio del flusso",
 
     a11y_status_online: "In linea",
+    a11y_status_streaming: "In diretta",
+    a11y_status_mobile: "Online da cellulare",
     a11y_status_idle: "Inattivo",
     a11y_status_dnd: "Non disturbare",
     a11y_status_invisible: "Invisibile",
@@ -2149,6 +2159,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Ativar áudio do stream",
 
     a11y_status_online: "Online",
+    a11y_status_streaming: "Em direto",
+    a11y_status_mobile: "Online no telemóvel",
     a11y_status_idle: "Ausente",
     a11y_status_dnd: "Não incomodar",
     a11y_status_invisible: "Invisível",
@@ -2566,6 +2578,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Streamgeluid inschakelen",
 
     a11y_status_online: "Online",
+    a11y_status_streaming: "Streamt live",
+    a11y_status_mobile: "Online op mobiel",
     a11y_status_idle: "Afwezig",
     a11y_status_dnd: "Niet storen",
     a11y_status_invisible: "Onzichtbaar",
@@ -2983,6 +2997,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Włącz dźwięk transmisji",
 
     a11y_status_online: "Dostępny",
+    a11y_status_streaming: "Transmituje na żywo",
+    a11y_status_mobile: "Dostępny na telefonie",
     a11y_status_idle: "Zaraz wracam",
     a11y_status_dnd: "Nie przeszkadzać",
     a11y_status_invisible: "Niewidoczny",
@@ -3400,6 +3416,8 @@ const T: Record<Locale, Dict> = {
     stream_audio_unmute: "Включить звук трансляции",
 
     a11y_status_online: "В сети",
+    a11y_status_streaming: "Ведёт трансляцию",
+    a11y_status_mobile: "В сети с телефона",
     a11y_status_idle: "Нет на месте",
     a11y_status_dnd: "Не беспокоить",
     a11y_status_invisible: "Невидимый",

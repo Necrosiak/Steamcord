@@ -10,7 +10,7 @@ import { ACCENT, focusHalo, hexA, ONLINE } from "./Styled";
 
 const Btn = DialogButton as any;
 
-export interface DMRecipient { id: string; username: string; avatar: string | null; status?: string; }
+export interface DMRecipient { id: string; username: string; avatar: string | null; status?: string; badge?: string | null; }
 export interface DMChannel {
   id: string; type: number; name: string; icon: string | null;
   recipients: DMRecipient[]; active_call: boolean; pinned?: boolean;
@@ -19,21 +19,28 @@ export interface DMChannel {
 // Par caractère entier : name[0] coupe en deux les lettres stylisées et les émojis (« � »).
 export const initial = (name?: string | null) => (Array.from(name || "")[0] || "").toUpperCase();
 
-const STATUS_COLORS: Record<string, string> = { online: ONLINE, idle: "#f0b232", dnd: "#f23f43", invisible: "#9aa1ab" };
-// « offline » et « invisible » se montrent pareil, comme dans Discord. « streaming » = en ligne.
+const STATUS_COLORS: Record<string, string> = { online: ONLINE, idle: "#f0b232", dnd: "#f23f43", invisible: "#9aa1ab", streaming: "#a970ff", mobile: ONLINE };
+// « offline » et « invisible » se montrent pareil, comme dans Discord.
+// `badge` vient de Discord : « streaming » (en direct) ou « mobile » (en ligne au téléphone seul).
 // Discord renvoie aussi « unknown » (mesuré le 18/12) : surtout pas « en ligne ».
-export const statusId = (s?: string) => s === "idle" || s === "dnd" ? s : s === "online" || s === "streaming" ? "online" : "invisible";
-export const statusLabel = (s?: string) => { const id = statusId(s); return t(id === "invisible" ? "status_offline" : "a11y_status_" + id); };
+export const statusId = (s?: string | null, badge?: string | null) => {
+  const id = s === "idle" || s === "dnd" || s === "online" ? s : "invisible";
+  if (badge === "streaming" && id !== "invisible") return "streaming";
+  return badge === "mobile" && id === "online" ? "mobile" : id;
+};
+export const statusLabel = (s?: string | null, badge?: string | null) => { const id = statusId(s, badge); return t(id === "invisible" ? "status_offline" : "a11y_status_" + id); };
 
 // Pastille en bas à droite de l'avatar, sur un anneau sombre qui la détache de l'image.
-export function WithStatus({ status, size, children }: { status?: string; size: number; children: ReactNode }) {
-  const id = statusId(status), dot = Math.round(size * 0.36), ring = Math.max(2, Math.round(size * 0.06));
+export function WithStatus({ status, badge, size, children }: { status?: string | null; badge?: string | null; size: number; children: ReactNode }) {
+  const id = statusId(status, badge), dot = Math.round(size * 0.36), ring = Math.max(2, Math.round(size * 0.06));
+  const phone = id === "mobile";   // plus haut que large : un peu plus grand, sur un fond arrondi
+  const h = phone ? Math.round(dot * 1.3) : dot, w = phone ? Math.round(h * 0.67) : dot;
   return (
     <span style={{ position: "relative", display: "block", width: size, height: size, flexShrink: 0 }}>
       {children}
-      <span aria-hidden="true" data-sc-status={id} style={{ position: "absolute", right: -ring, bottom: -ring, width: dot, height: dot, padding: ring,
-        boxSizing: "content-box", borderRadius: "50%", background: "#171d25", display: "flex" }}>
-        <IcStatus id={id} color={STATUS_COLORS[id]} size={dot} />
+      <span aria-hidden="true" data-sc-status={id} style={{ position: "absolute", right: -ring, bottom: -ring, width: w, height: h, padding: ring,
+        boxSizing: "content-box", borderRadius: phone ? Math.round(ring * 1.6) : "50%", background: "#171d25", display: "flex", justifyContent: "center" }}>
+        <IcStatus id={id} color={STATUS_COLORS[id]} size={h} style={{ flexShrink: 0 }} />
       </span>
     </span>
   );
@@ -55,8 +62,10 @@ export function DMAvatar({ ch, size = 30 }: { ch: DMChannel; size?: number }) {
     </div>
   );
   const status = dmStatus(ch);
-  return status === undefined ? img : <WithStatus status={status} size={s}>{img}</WithStatus>;
+  return status === undefined ? img : <WithStatus status={status} badge={dmBadge(ch)} size={s}>{img}</WithStatus>;
 }
+
+export const dmBadge = (ch: { recipients: { badge?: string | null }[] }) => ch.recipients[0]?.badge;
 
 // Appeler / rejoindre : un bouton téléphone au bout de la ligne.
 export function DmCallBtn({ ch }: { ch: DMChannel }) {

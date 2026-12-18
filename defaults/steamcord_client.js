@@ -1456,6 +1456,14 @@ window.Vencord.Plugins.plugins.Steamcord = {
         // (qui n'existe plus). On localise le proto store dont getCurrentValue()
         // expose .status, puis on mute via updateAsync("status", ...).
         // BEGIN CONVERSATION SHORTCUTS
+        // Discord's own two extra icons: live (any streaming activity), or online on a phone only (#146).
+        function presenceBadge(id) {
+            const PS = window.__scCompat.store("PresenceStore");
+            try {
+                if ((PS?.getActivities?.(id) || []).some(a => a?.type === 1)) return "streaming";
+                return PS?.isMobileOnline?.(id) ? "mobile" : null;
+            } catch (_) { return null; }
+        }
         function conversationShortcuts(action, channelId, pinned, dmPins = [], expectedAccount) {
             const C = Vencord.Webpack.Common;
             const uid = String(C.UserStore.getCurrentUser()?.id || "");
@@ -1499,7 +1507,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
                 // A group has no status of its own (#146).
                 const status = channel.type === 1 && people.length === 1
                     ? window.__scCompat.store("PresenceStore")?.getStatus?.(people[0].id) || "offline" : null;
-                return { id, name, account_name, dm, guild: guild?.name || "", pinned: favorites.includes(id), status };
+                return { id, name, account_name, dm, guild: guild?.name || "", pinned: favorites.includes(id), status, badge: status ? presenceBadge(people[0].id) : null };
             }).filter(Boolean);
         }
         // END CONVERSATION SHORTCUTS
@@ -1644,6 +1652,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                     const custom = acts.find(a => a && a.type === 4);
                                     return {
                                         status: PS?.getStatus?.(id) || "offline",
+                                        badge: presenceBadge(id),
                                         activity: main ? { type: main.type, name: main.name || "", details: main.details || "", state: main.state || "", start: main.timestamps?.start || null } : null,
                                         custom: custom && (custom.state || custom.emoji) ? { text: custom.state || "", emoji: custom.emoji && !custom.emoji.id ? (custom.emoji.name || "") : "", emoji_id: custom.emoji?.id || null, emoji_animated: !!custom.emoji?.animated } : null,
                                     };
@@ -2403,11 +2412,13 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                 // on les demande comme lui, par plages de 100 (GUILD_SUBSCRIPTIONS_CHANNEL), puis
                                 // on lit ChannelMemberStore — groupes par rôle affiché à part + en ligne/hors ligne.
                                 case "$get_guild_members": {
-                                    const Wp = Vencord.Webpack, Cm = Wp.Common;
+                                    // Jamais Webpack.findStore en direct : il peut échouer pour tous les stores
+                                    // (« Reflect.get called on non-object », mesuré le 18/12) ; __scCompat a la reprise.
+                                    const Cm = Vencord.Webpack.Common, store = window.__scCompat.store;
                                     const gid = String(data.guild_id);
                                     const start = Math.max(0, parseInt(data.start || 0, 10) || 0);
-                                    const GCS = Wp.findStore("GuildChannelStore"), CMS = Wp.findStore("ChannelMemberStore");
-                                    const RS = Wp.findStore("RelationshipStore"), GRS = Wp.findStore("GuildRoleStore");
+                                    const GCS = store("GuildChannelStore"), CMS = store("ChannelMemberStore");
+                                    const RS = store("RelationshipStore"), GRS = store("GuildRoleStore");
                                     const US = Cm.UserStore;
                                     // La liste des membres de Discord dépend du SALON : seuls ceux qui peuvent le
                                     // voir y figurent. Le 1er salon d'un serveur est souvent privé
@@ -2435,7 +2446,7 @@ window.Vencord.Plugins.plugins.Steamcord = {
                                         await new Promise(r => setTimeout(r, 200));
                                     }
                                     const roleInfo = {};
-                                    try { for (const r of (GRS?.getSortedRoles?.(gid) || [])) roleInfo[r.id] = { name: r.name, position: r.position }; } catch (_) {}
+                                    try { for (const r of Object.values(GRS?.getSortedRoles?.(gid) || GRS?.getUnsafeMutableRoles?.(gid) || {})) roleInfo[r.id] = { name: r.name, position: r.position }; } catch (_) {}
                                     const meId = US?.getCurrentUser?.()?.id;
                                     const allRows = props?.rows || [];
                                     // Le nombre de membres d'un groupe vit dans props.groups, pas dans la

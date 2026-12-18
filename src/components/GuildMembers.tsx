@@ -6,6 +6,7 @@ import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { useOpenChat } from "./ExpandedNav";
 import { Avatar, Btn, activityLine, Presence } from "./FriendsHub";
+import { statusLabel } from "./DmRow";
 import { IcChat, IcRefresh } from "./Icons";
 import { t, errText } from "../i18n";
 import { openPersonMenu } from "./PersonMenu";
@@ -44,7 +45,7 @@ function Member({ m }: { m: MemberRow }) {
   const label = (text: string) => <span style={{ alignSelf: "center", padding: "0 10px", fontSize: 12, opacity: .6, flexShrink: 0 }}>{text}</span>;
   return <div style={{ marginBottom: 4 }}>
     <Focusable flow-children="row" style={{ display: "flex", gap: 6 }}>
-      <Btn grow onClick={m.self ? () => {} : message} onSecondary={m.self ? undefined : () => openPersonMenu({ id: m.id, name, relationship: sent ? 4 : m.relationship }, openChat)}>
+      <Btn grow aria-label={`${name}${m.bot ? " · BOT" : ""}, ${statusLabel(m.status, m.badge)}, ${sub}`} onClick={m.self ? () => {} : message} onSecondary={m.self ? undefined : () => openPersonMenu({ id: m.id, name, relationship: sent ? 4 : m.relationship }, openChat)}>
         <Avatar person={m} />
         <span style={{ minWidth: 0, flex: 1 }}>
           <span style={{ display: "block", fontWeight: 650, color: m.color || undefined, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>

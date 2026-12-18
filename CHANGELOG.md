@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.54.0 — 2026-12-18
+
+### New
+
+- **One set of status icons everywhere, matching Discord's.** A full dot for online, a crescent for idle, a bar for do not disturb and a ring for offline: each status has its own shape, not only its own color. The Friends tab and the server member list, which still drew their own dots, now use them too ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+- **Streaming and mobile.** Friends who are live get Discord's purple play icon, and friends who are only online on their phone get the phone icon ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+- **Screen readers** now announce the status in the Friends tab and the server member list.
+
+### Fixes
+
+- **The server member list works again.** It could show "Reflect.get called on non-object" instead of the members, and role names were missing after a change in Discord's client.
+
+Validation: JavaScript tests, type check and build pass. The six icons were checked on a BC-250 in Gaming Mode with a real account. Not tested: a real screen reader, and controller navigation in these lists.
+
 ## 1.53.0 — 2026-12-18
 
 ### New

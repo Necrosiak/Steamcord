@@ -378,6 +378,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- Discord-style status icons everywhere, with streaming and mobile ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.54.0)
 - Online status dots in every DM list ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.53.0)
 - The doubled "v" in the update version number ([#149](https://github.com/Necrosiak/Steamcord/issues/149), v1.52.1)
 - Display names instead of account names in DMs and calls ([#148](https://github.com/Necrosiak/Steamcord/issues/148), v1.52.0)
