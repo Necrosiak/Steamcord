@@ -58,8 +58,8 @@ Le QAM et la vue étendue partagent ces listes et ces actions. L’option permet
 ## 📸 Captures d'écran
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Panneau Steamcord dans le menu d'accès rapide, liste des serveurs"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Panneau Steamcord pendant un appel vocal"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Vue agrandie, messages privés avec icônes de statut"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Vue agrandie, amis en ligne avec leur activité"/>

@@ -51,8 +51,8 @@ De lijst onthoudt chats die je in Steamcord opent en berichten die je daar met s
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Steamcord-paneel in het snelmenu, serverlijst"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Steamcord-paneel tijdens een spraakgesprek"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Uitgebreide weergave, privéberichten met statuspictogrammen"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Uitgebreide weergave, online vrienden met hun activiteit"/>

@@ -51,8 +51,8 @@ Steamcord запускает **[Vesktop](https://github.com/Vencord/Vesktop)** �
 ## 📸 Скриншоты
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Панель Steamcord в меню быстрого доступа, список серверов"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Панель Steamcord во время голосового звонка"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Расширенный вид, личные сообщения со значками статуса"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Расширенный вид, друзья в сети с их активностью"/>

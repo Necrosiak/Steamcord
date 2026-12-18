@@ -51,8 +51,8 @@ Se registran los chats abiertos y los mensajes enviados correctamente desde Stea
 ## 📸 Capturas de pantalla
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Panel de Steamcord en el menú de acceso rápido, lista de servidores"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Panel de Steamcord durante una llamada de voz"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Vista ampliada, mensajes directos con iconos de estado"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Vista ampliada, amigos en línea con su actividad"/>

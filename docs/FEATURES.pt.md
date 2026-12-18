@@ -51,8 +51,8 @@ A lista regista chats abertos e mensagens enviadas com sucesso pelo Steamcord. R
 ## 📸 Capturas de ecrã
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Painel do Steamcord no menu de acesso rápido, lista de servidores"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Painel do Steamcord durante uma chamada de voz"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Vista expandida, mensagens diretas com ícones de estado"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Vista ampliada, amigos online com a sua atividade"/>

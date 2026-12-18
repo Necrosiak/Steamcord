@@ -51,8 +51,8 @@ Lista zapisuje czaty otwarte i wiadomości pomyślnie wysłane przez Steamcord. 
 ## 📸 Zrzuty ekranu
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Panel Steamcord w menu szybkiego dostępu, lista serwerów"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Panel Steamcord podczas rozmowy głosowej"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Widok rozszerzony, wiadomości prywatne z ikonami statusu"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Widok rozszerzony, znajomi online z aktywnością"/>

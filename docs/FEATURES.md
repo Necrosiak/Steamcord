@@ -87,8 +87,8 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=in
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Steamcord panel in the Quick Access Menu, server list"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Steamcord panel during a voice call"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Expanded view, direct messages with status icons"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Expanded view, friends online with their activity"/>

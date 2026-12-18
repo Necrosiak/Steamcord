@@ -51,8 +51,8 @@ Die Liste erfasst in Steamcord geöffnete Chats und erfolgreich gesendete Nachri
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="img/steamcord-qam-servers.jpg" width="49%" alt="Steamcord-Panel im Schnellzugriffsmenü, Serverliste"/>
   <img src="img/steamcord-qam-call.jpg" width="49%" alt="Steamcord-Panel während eines Sprachanrufs"/>
+  <img src="img/steamcord-expanded-dms.jpg" width="49%" alt="Erweiterte Ansicht, Direktnachrichten mit Statussymbolen"/>
 </p>
 <p align="center">
   <img src="img/steamcord-expanded-friends.jpg" width="49%" alt="Erweiterte Ansicht, Freunde online mit Aktivität"/>
