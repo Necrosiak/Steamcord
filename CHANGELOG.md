@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.52.1 — 2026-12-18
+
+### Fixes
+
+- **The update button shows the version the same way everywhere.** GitHub's release tag starts with a "v" and the installed version doesn't, so an available update read "v1.52.0" and an up-to-date one "1.52.0". Every update line now reads "v1.52.1". The screen that installs an update comes from the version you have, so the fix shows from the update after this one ([#149](https://github.com/Necrosiak/Steamcord/issues/149)).
+
+Validation: JavaScript tests, type check and build pass. Not yet tested: the update screen itself, which will only show the fix on the next update.
+
 ## 1.52.0 — 2026-12-17
 
 ### New

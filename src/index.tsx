@@ -1114,7 +1114,7 @@ const UpdaterSection = () => {
         return;
       }
       if (info?.update_available) {
-        setLatest(info.latest);
+        setLatest(String(info.latest).replace(/^v/i, ""));
         setUrl(info.url);
         setStatus("available");
       } else {
@@ -1228,9 +1228,9 @@ const UpdaterSection = () => {
     status === "checking" ? t("update_checking")
     : status === "installing" ? t("update_installing")
     : status === "confirm" ? t("update_confirm_prompt")
-    : status === "available" ? t("update_install", { v: latest })
-    : status === "uptodate" ? t("update_up_to_date", { v: current })
-    : status === "updated" ? t("update_done", { v: current })
+    : status === "available" ? t("update_install", { v: "v" + latest })
+    : status === "uptodate" ? t("update_up_to_date", { v: "v" + current })
+    : status === "updated" ? t("update_done", { v: "v" + current })
     : status === "checkfailed" ? t("update_check_failed")
     : status === "failed" ? t("update_failed")
     : status === "needsrestart" ? t("update_needs_restart")
@@ -1259,7 +1259,7 @@ const UpdaterSection = () => {
       {status === "updated" ? (
         <SR>
           <div style={{ fontSize: "11px", color: ONLINE, padding: "2px 4px", lineHeight: 1.35 }}>
-            {t("update_done_note", { v: current })}
+            {t("update_done_note", { v: "v" + current })}
           </div>
         </SR>
       ) : null}

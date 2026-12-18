@@ -347,6 +347,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 
 ### [@numeraltrace](https://github.com/numeraltrace)
 
+- The doubled "v" in the update version number ([#149](https://github.com/Necrosiak/Steamcord/issues/149), v1.52.1)
 - Display names instead of account names in DMs and calls ([#148](https://github.com/Necrosiak/Steamcord/issues/148), v1.52.0)
 - The simpler navigation: one row of tabs, text and voice channels together, calls from the DM line and status dots ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.51.0)
 - The menu layout proposed for BoneCast, whose cards and tabs inspired the new Steamcord menu
