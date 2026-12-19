@@ -1398,15 +1398,20 @@ const ExpandedCallPanel = () => {
   const openChat = useOpenChat();
   const [chatFocus, setChatFocus] = useState(false);
   if (!state?.vc?.channel_id) {
-    return <div style={{ opacity: 0.62, lineHeight: 1.6 }}>
-      {t("xv_no_call")}<br />{t("xv_no_call_hint")}
-    </div>;
+    return <Panel title={t("xv_call")} icon={<IcPhone />}><Note>{t("xv_no_call")}<br />{t("xv_no_call_hint")}</Note></Panel>;
   }
   const vc = state.vc;
   return <>
-    {/* Le chat écrit du salon vocal (même id que le salon) ou du MP de l'appel,
-        ouvert dans le bloc de droite — L1/B ramène à l'appel (demande user 15/09). */}
-    <div style={{ marginBottom: 10 }}>
+    {/* La carte d'appel du menu rapide (#146), avec en plus le chat écrit du salon
+        vocal (même id que le salon) ou du MP : L1/B ramène à l'appel. */}
+    <Panel tint={ONLINE}>
+      <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+        <Tile color={ONLINE}><IcPhone /></Tile>
+        <div style={{ flex: 1, minWidth: 0 }}><VoiceChatChannel /></div>
+      </div>
+      <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", justifyContent: "center", gap: 8 }}>
+        <MuteButton /><DeafenButton /><DisconnectButton />
+      </Focusable>
       <WideBtn
         onClick={() => openChat(String(vc.channel_id), vc.channel_name || "Discord", !vc.guild_name)}
         focused={chatFocus}
@@ -1415,14 +1420,7 @@ const ExpandedCallPanel = () => {
       >
         <IcChat /> {t("xv_voice_chat")}{vc.channel_name ? ` · ${vc.channel_name}` : ""}
       </WideBtn>
-    </div>
-    {/* Vue agrandie : contrôles et nom du salon centrés (demande user 30/09),
-        comme dans le QAM. */}
-    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 12 }}>
-      <MuteButton /><DeafenButton /><DisconnectButton />
-    </Focusable>
-    <div style={{ textAlign: "center", margin: "8px 0 10px" }}><VoiceChatChannel /></div>
-    <KitStyle />
+    </Panel>
     <SoundboardPanel />
     <ChatMixPanel />
     <VoiceChatMembers />

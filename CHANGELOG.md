@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.56.0 — 2026-12-19
+
+### New
+
+- **The expanded view has the same design as the quick menu.** Direct messages, friends, servers, members, events and the current call are in cards with a title and an icon, and the sections use the same tabs ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+- **Same frame as BoneCast and SkullKey.** The sidebar, the spacing and the buttons are the same in the three plugins ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+
+### Fixes
+
+- **Up and down now really keep your column.** The fix in 1.55.0 was incomplete: Steam could still jump to the neighbouring button when the buttons of a row had different heights, for example from the pin to the call button in the direct messages. The buttons of a row now have the same height.
+- **The sliders use Steamcord's color again.** Steam changed the internal names our styles relied on, so they had gone back to Steam's blue.
+
+Validation: JavaScript tests, type check and build pass. On a BC-250 in Game Mode, the quick menu and the expanded view were measured in the nine languages with demo data, also at the size of a Steam Deck screen: nothing leaves the window. The columns were checked with Steam's own navigation, driven by a script. Not tested: a real Steam Deck, a real controller on the new expanded view, a screen reader.
+
 ## 1.55.0 — 2026-12-19
 
 ### New

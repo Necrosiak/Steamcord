@@ -5,7 +5,7 @@
 // tactile) ; seul leur aspect change. Les tailles passent par useQamUi.
 import { createContext, useContext, useState, type ReactNode } from "react";
 import {
-  DialogButton, Dropdown as SteamDropdown, SliderField as SteamSlider, TextField as SteamText,
+  DialogButton, Dropdown as SteamDropdown, Focusable, NavEntryPositionPreferences, SliderField as SteamSlider, TextField as SteamText,
   gamepadDialogClasses, gamepadSliderClasses,
 } from "@decky/ui";
 import { useQamUi } from "../qamUi";
@@ -25,7 +25,9 @@ const LINE = "rgba(255,255,255,0.12)";
 // Les classes de Steam changent à chaque mise à jour : on les lit, et une classe
 // absente ne fait que laisser l'aspect d'origine.
 function css(px: (n: number) => number): string {
-  const cls = (map: any, key: string) => (map?.[key] ? "." + map[key] : ".sc-absent");
+  // Steam donne parfois deux noms (« A- B- ») : un seul suffit, les deux ensemble
+  // faisaient un sélecteur faux, ignoré sans erreur.
+  const cls = (map: any, key: string) => (map?.[key] ? "." + String(map[key]).trim().split(/\s+/)[0] : ".sc-absent");
   const field = cls(gamepadDialogClasses, "Field"), track = cls(gamepadSliderClasses, "SliderTrack");
   const handle = cls(gamepadSliderClasses, "SliderHandle");
   const row = cls(gamepadDialogClasses, "FieldChildrenWithIcon"), inner = cls(gamepadDialogClasses, "FieldChildrenInner");
@@ -60,7 +62,7 @@ ${f3} ${row} { min-width: 0 !important; max-width: 100%; width: 100%; flex: 1 1 
 ${f3} ${labelRow} { width: 100%; margin: 0; }
 ${f3} ${label} { display: none; }
 ${f3} ${inner} { min-width: 0 !important; max-width: 100%; flex: 1 1 auto; }
-.sc-slider ${track}${track} { --left-track-color: ${ACCENT}; }
+.sc-slider ${track}${track}, .sc-slider .SliderTrack.SliderTrack { --left-track-color: ${ACCENT}; }
 .sc-slider ${handle}${handle}, .sc-slider .DialogSlider_Grabber { background: #fff; }
 .sc-slider .DialogSlider_Container { padding: 4px 0; margin: 0; background: transparent; }
 .sc-slider .DialogSlider_Value { background: ${ACCENT}; }
@@ -96,6 +98,8 @@ export function Tile({ color, children }: { color?: string; children: ReactNode 
 // Fond et liseré d'une carte, partagés avec la liste des messages privés.
 export const PANEL_BG = "rgba(255,255,255,0.045)";
 export const PANEL_BORDER = "1px solid rgba(255,255,255,0.09)";
+// Barre d'onglets du menu rapide, reprise par la navigation de la vue agrandie.
+export const TABBAR = { background: "rgba(0,0,0,0.3)", border: PANEL_BORDER } as const;
 
 export function PanelTitle({ icon, right, tint, children }: { icon?: ReactNode; right?: ReactNode; tint?: string; children: ReactNode }) {
   const { px } = useQamUi();
@@ -121,6 +125,35 @@ export function Panel({ title, icon, right, tint, gap, children }: {
       {title && <PanelTitle icon={icon} right={right} tint={tint}>{title}</PanelTitle>}
       {children}
     </div>
+  );
+}
+
+// Choix entre plusieurs listes : même barre que les onglets du menu rapide.
+function Segment({ active, label, count, onPick }: { active: boolean; label: string; count?: number; onPick: () => void }) {
+  const { px } = useQamUi();
+  const [focused, setFocused] = useState(false);
+  const on = () => setFocused(true), off = () => setFocused(false);
+  return (
+    <Focusable role="tab" aria-selected={active} aria-label={count === undefined ? label : `${label}, ${count}`} noFocusRing
+      onClick={onPick} onActivate={onPick} onFocus={on} onBlur={off} onGamepadFocus={on} onGamepadBlur={off}
+      style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: px(7), flex: "1 1 0", minWidth: 0,
+        padding: `${px(8)}px ${px(10)}px`, borderRadius: px(8), fontSize: px(13), lineHeight: 1.25, textAlign: "center",
+        fontWeight: active ? 700 : 500, color: active || focused ? "#fff" : MUTED, background: active ? ACCENT : "transparent",
+        ...focusHalo(ACCENT, focused, 1) }}>
+      {label}{count !== undefined && <span style={{ fontSize: px(11), opacity: 0.8 }}>{count}</span>}
+    </Focusable>
+  );
+}
+export function Segments<T extends string>({ value, items, onPick }: {
+  value: T; items: { id: T; label: string; count?: number }[]; onPick: (id: T) => void;
+}) {
+  const { px } = useQamUi();
+  return (
+    <Focusable role="tablist" flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X}
+      style={{ flexShrink: 0, display: "flex", gap: px(3), padding: px(3), marginBottom: px(10), boxSizing: "border-box",
+        borderRadius: px(10), ...TABBAR }}>
+      {items.map((i) => <Segment key={i.id} active={i.id === value} label={i.label} count={i.count} onPick={() => onPick(i.id)} />)}
+    </Focusable>
   );
 }
 

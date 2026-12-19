@@ -54,7 +54,7 @@ export function TinyIconBtn({ onClick, disabled, title, children }: { onClick: (
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-        width: s, minWidth: s, height: s, padding: 0, margin: 0, minHeight: s,
+        width: s, minWidth: s, height: "auto", alignSelf: "stretch", padding: 0, margin: 0, minHeight: s, boxSizing: "border-box",
         display: "flex", alignItems: "center", justifyContent: "center",
         overflow: "visible", lineHeight: 1, borderRadius: px(8), color: "#fff",
         opacity: disabled ? 0.25 : 1, fontSize: px(13), flexShrink: 0,

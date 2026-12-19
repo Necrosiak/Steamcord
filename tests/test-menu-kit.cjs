@@ -30,4 +30,9 @@ assert(/<FieldName\.Provider value=/.test(kit) && /useContext\(FieldName\)/.test
 assert(kit.includes('prefers-contrast: more') && kit.includes('prefers-reduced-motion: reduce'));
 assert(read('qamUi.tsx').includes('className="sc-ui"'));
 assert(/onDismount\(\) \{[^}]*expandedView\?\.Close\(\)/.test(read('index.tsx')), 'vue agrandie fermée au déchargement');
+// Steam donne parfois deux noms à une classe : un seul doit finir dans le sélecteur.
+const cls = new Function('map', 'key', 'return ' + /const cls = \(map: any, key: string\) => (.+);/.exec(kit)[1]);
+assert.strictEqual(cls({ Field: 'Aa- Bb-' }, 'Field'), '.Aa-');
+assert.strictEqual(cls({}, 'Field'), '.sc-absent');
+assert(kit.includes('.sc-slider .SliderTrack.SliderTrack { --left-track-color: ${ACCENT}; }'));
 console.log('menu kit: ok');

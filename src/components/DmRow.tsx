@@ -83,7 +83,7 @@ export function DmCallBtn({ ch }: { ch: DMChannel }) {
   return (
     <Btn noFocusRing disabled={busy} onClick={onCall} title={label} aria-label={label}
       onFocus={on} onBlur={off} onGamepadFocus={on} onGamepadBlur={off}
-      style={{ width: s, minWidth: s, flex: `0 0 ${s}px`, height: s, minHeight: s, margin: 0, padding: 0, boxSizing: "border-box",
+      style={{ width: s, minWidth: s, flex: `0 0 ${s}px`, height: "auto", alignSelf: "stretch", minHeight: s, margin: 0, padding: 0, boxSizing: "border-box",
         display: "flex", alignItems: "center", justifyContent: "center", overflow: "visible", lineHeight: 1,
         borderRadius: px(8), fontSize: px(15), color: "#fff", opacity: busy ? 0.5 : 1,
         background: hexA(ONLINE, ch.active_call || focused ? 1 : 0.5), ...focusHalo(ONLINE, focused, 1.06) }}>

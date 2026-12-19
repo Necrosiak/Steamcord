@@ -9,7 +9,8 @@ import { useEffect, useRef, useState } from "react";
 import { useOpenChat, useOpenMembers } from "./ExpandedNav";
 import { FaUsers } from "react-icons/fa";
 import { DANGER, ONLINE, listHalo } from "./Styled";
-import { IcChat, IcChevronDown, IcChevronUp, IcEye, IcEyeSlash, IcForum, IcRefresh, IcReorder, IcSpeaker, IcThread } from "./Icons";
+import { IcChat, IcChevronDown, IcChevronUp, IcEye, IcEyeSlash, IcForum, IcHome, IcRefresh, IcReorder, IcSpeaker, IcThread } from "./Icons";
+import { Panel } from "./Kit";
 import { GuildFolder, folderLabel, folderMarks, groupByFolder, folderColor, useOpenFolders } from "../guildFolders";
 import { ThreadInfo, isForumChannel } from "../threads";
 import { ThreadBrowser } from "./ThreadBrowser";
@@ -34,13 +35,13 @@ function ServerIcon({ guild, open }: { guild: Guild; open: boolean }) {
 
 function Row({ children, onClick, active, flex }: { children: any; onClick: () => void; active?: boolean; flex?: boolean }) {
   const [focused, setFocused] = useState(false);
-  return <Focusable role="button" noFocusRing onClick={onClick} onActivate={onClick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(flex ? { flex: 1, minWidth: 0 } : {}), display: "flex", alignItems: "center", gap: 10, minHeight: 48, padding: "8px 11px", borderRadius: 9, marginBottom: 4, background: active ? "rgba(88,101,242,.45)" : focused ? "rgba(88,101,242,.24)" : "rgba(255,255,255,.045)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" noFocusRing onClick={onClick} onActivate={onClick} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(flex ? { flex: 1, minWidth: 0 } : {}), display: "flex", alignItems: "center", gap: 10, minHeight: 44, boxSizing: "border-box", fontSize: 15, padding: "8px 11px", borderRadius: 9, marginBottom: 4, background: active ? "rgba(88,101,242,.45)" : focused ? "rgba(88,101,242,.24)" : "rgba(255,255,255,.045)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
 function ToolBtn({ onClick, disabled, on, title, children }: { onClick: () => void; disabled?: boolean; on?: boolean; title?: string; children: any }) {
   const [focused, setFocused] = useState(false);
   const act = () => { if (!disabled) onClick(); };
-  return <Focusable role="button" aria-label={title} aria-disabled={!!disabled} aria-pressed={on === undefined ? undefined : !!on} noFocusRing onClick={act} onActivate={act} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minWidth: 44, height: 40, padding: "0 12px", marginBottom: 4, borderRadius: 9, fontSize: 13, fontWeight: 600, flexShrink: 0, opacity: disabled ? .3 : 1, color: on ? "#fff" : undefined, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.35)" : "rgba(255,255,255,.06)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" aria-label={title} aria-disabled={!!disabled} aria-pressed={on === undefined ? undefined : !!on} noFocusRing onClick={act} onActivate={act} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, minWidth: 44, minHeight: 40, alignSelf: "stretch", boxSizing: "border-box", padding: "0 12px", marginBottom: 4, borderRadius: 9, fontSize: 13, fontWeight: 600, flexShrink: 0, opacity: disabled ? .3 : 1, color: on ? "#fff" : undefined, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.35)" : "rgba(255,255,255,.06)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
 const ellipsis = { flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" } as const;
@@ -145,17 +146,18 @@ export function ServerHub() {
   const eventsOf = (id: string) => events.filter((ev) => ev.guild_id === id);
 
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
+    {error && <div style={{ flexShrink: 0, color: "#ff7474", marginBottom: 6 }}>{error}</div>}
+    {/* flex:1 + minHeight:0 : la liste est bornée à sa colonne et défile SEULE ;
+        sans borne elle grandissait et c'était la vue entière qui défilait. */}
+    <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>
+    <Panel title={t("tab_servers")} icon={<IcHome />} right={<Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: -4 }}>
       {(showHidden || hiddenCount > 0) && <ToolBtn on={showHidden} onClick={() => setShowHidden((v) => !v)}>
         {showHidden ? <><IcEyeSlash /> {t("servers_show_visible")}</> : <><IcEye /> {t("servers_hidden_count", { count: hiddenCount })}</>}
       </ToolBtn>}
       <ToolBtn on={editMode} onClick={() => setEditMode((v) => !v)}><IcReorder /> {editMode ? t("servers_edit_done") : t("servers_edit_mode")}</ToolBtn>
       <ToolBtn title={t("a11y_refresh")} onClick={refresh}><IcRefresh /></ToolBtn>
-    </Focusable>
-    {error && <div style={{ flexShrink: 0, color: "#ff7474", marginBottom: 6 }}>{error}</div>}
-    {/* flex:1 + minHeight:0 : la liste est bornée à sa colonne et défile SEULE ;
-        sans borne elle grandissait et c'était la vue entière qui défilait. */}
-    <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>
+    </Focusable>}>
+      <div style={{ width: "100%", minWidth: 0 }}>
       {(editMode || showHidden ? shown.map((guild, index) => ({ kind: "guild" as const, guild, index })) : groupByFolder(shown)).map((entry) => {
         if (entry.kind === "guild") {
           // À plat, un serveur rangé dans un dossier reste décalé sous sa couleur (#101).
@@ -182,6 +184,8 @@ export function ServerHub() {
           </div>}
         </div>;
       })}
+      </div>
+    </Panel>
     </Focusable>
   </div>;
 

@@ -8,6 +8,9 @@ import { useOpenChat } from "./ExpandedNav";
 import { Avatar, Btn, activityLine, Presence } from "./FriendsHub";
 import { statusLabel } from "./DmRow";
 import { IcChat, IcRefresh } from "./Icons";
+import { FaUsers } from "react-icons/fa";
+import { Panel } from "./Kit";
+import { MiniBtn } from "./Styled";
 import { t, errText } from "../i18n";
 import { openPersonMenu } from "./PersonMenu";
 
@@ -43,7 +46,7 @@ function Member({ m }: { m: MemberRow }) {
     else setError(r?.captcha ? t("friend_add_captcha") : (r?.message || t("friend_add_failed")));
   });
   const label = (text: string) => <span style={{ alignSelf: "center", padding: "0 10px", fontSize: 12, opacity: .6, flexShrink: 0 }}>{text}</span>;
-  return <div style={{ marginBottom: 4 }}>
+  return <div>
     <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6 }}>
       <Btn grow aria-label={`${name}${m.bot ? " · BOT" : ""}, ${statusLabel(m.status, m.badge)}, ${sub}`} onClick={m.self ? () => {} : message} onSecondary={m.self ? undefined : () => openPersonMenu({ id: m.id, name, relationship: sent ? 4 : m.relationship }, openChat)}>
         <Avatar person={m} />
@@ -101,16 +104,27 @@ export function GuildMembers({ guildId }: { guildId: string }) {
   if (error && !rows) return <div style={{ color: "#ff7474" }}>{error}</div>;
   if (!rows) return <div style={{ opacity: .65 }}>{t("loading")}</div>;
 
+  // Une carte par rôle, comme les favoris et les récents des messages privés.
+  const groups: { key: string; title: string; members: MemberRow[] }[] = [];
+  rows.forEach((row, i) => {
+    if (row.type === "group") groups.push({ key: `g${row.id}-${i}`, title: `${row.title} · ${row.count}`, members: [] });
+    else {
+      if (!groups.length) groups.push({ key: "start", title: t("xv_members"), members: [] });
+      groups[groups.length - 1].members.push(row);
+    }
+  });
+  if (!groups.length) groups.push({ key: "empty", title: t("xv_members"), members: [] });
+  const refresh = <MiniBtn compact title={t("a11y_refresh")} onClick={() => load(0)}><IcRefresh /></MiniBtn>;
+
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
-      <Btn aria-label={t("a11y_refresh")} onClick={() => load(0)}><IcRefresh /></Btn>
-    </Focusable>
     {/* Seule la liste défile (même règle que le reste de la vue). */}
     <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>
-      {rows.map((row, i) => row.type === "group"
-        ? <div key={`g${row.id}-${i}`} style={{ fontSize: 11, fontWeight: 800, letterSpacing: .7, opacity: .5, margin: `${i ? 12 : 2}px 0 6px` }}>{row.title.toUpperCase()} — {row.count}</div>
-        : <Member key={row.id} m={row} />)}
-      {rows.length === 0 && <div style={{ opacity: .6, margin: "6px 4px" }}>{t("members_empty")}</div>}
+      {groups.map((g, i) => <Panel key={g.key} title={g.title} icon={<FaUsers />} right={i === 0 ? refresh : undefined}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 5, width: "100%", minWidth: 0 }}>
+          {g.members.map((m) => <Member key={m.id} m={m} />)}
+          {rows.length === 0 && <div style={{ opacity: .6 }}>{t("members_empty")}</div>}
+        </div>
+      </Panel>)}
       {end < totalRows && <Btn onClick={() => load(end)}>{loading ? "…" : t("members_more")}</Btn>}
     </Focusable>
   </div>;

@@ -1,12 +1,14 @@
 // Amis dans la vue agrandie : activité en cours, écrire (même sans conversation
 // existante), appeler, ajouter un ami, gérer les demandes (demande user 15/09).
-import { NavEntryPositionPreferences, Focusable, TextField } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { useOpenChat } from "./ExpandedNav";
-import { listHalo } from "./Styled";
+import { FaUserFriends } from "react-icons/fa";
+import { MiniBtn, listHalo } from "./Styled";
+import { Panel, Segments, TextField } from "./Kit";
 import { WithStatus, statusLabel } from "./DmRow";
-import { IcChat, IcPhone, IcRefresh } from "./Icons";
+import { IcChat, IcPhone, IcRefresh, IcUser } from "./Icons";
 import { t, errText } from "../i18n";
 import { openPersonMenu } from "./PersonMenu";
 
@@ -18,6 +20,7 @@ export type Presence = {
 };
 type Person = Presence & { id: string; username: string; global_name?: string | null; avatar?: string | null };
 type Friends = { friends: Person[]; incoming: Person[]; outgoing: Person[] };
+const LIST = { display: "flex", flexDirection: "column", gap: 5, width: "100%", minWidth: 0 } as const;
 type Filter = "online" | "all" | "pending";
 
 // « Joue à X · détails », « Écoute Spotify · titre — artiste », sinon le statut
@@ -45,7 +48,7 @@ export function Avatar({ person, noStatus }: { person: Presence & { id: string; 
 // sur un conteneur de liste, ces props cassent la navigation (cf. ChatFullscreen).
 export function Btn({ onClick, children, on, grow, onSecondary, "aria-label": ariaLabel }: { onClick: () => void; children: any; on?: boolean; grow?: boolean; onSecondary?: () => void; "aria-label"?: string }) {
   const [focused, setFocused] = useState(false);
-  return <Focusable role="button" aria-label={ariaLabel} aria-pressed={on === undefined ? undefined : !!on} noFocusRing onClick={onClick} onActivate={onClick} onSecondaryButton={onSecondary} onSecondaryActionDescription={onSecondary ? t("xv_more") : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(grow ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }), display: "flex", alignItems: "center", justifyContent: grow ? "flex-start" : "center", gap: 8, minHeight: 44, padding: "0 12px", borderRadius: 9, fontWeight: 600, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.3)" : "rgba(255,255,255,.05)", ...listHalo(focused) }}>{children}</Focusable>;
+  return <Focusable role="button" aria-label={ariaLabel} aria-pressed={on === undefined ? undefined : !!on} noFocusRing onClick={onClick} onActivate={onClick} onSecondaryButton={onSecondary} onSecondaryActionDescription={onSecondary ? t("xv_more") : undefined} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)} style={{ ...(grow ? { flex: 1, minWidth: 0 } : { flexShrink: 0 }), display: "flex", alignItems: "center", justifyContent: grow ? "flex-start" : "center", gap: 8, minHeight: 44, fontSize: grow ? 15 : 14, padding: "0 12px", borderRadius: 9, fontWeight: 600, background: on ? "rgba(88,101,242,.75)" : focused ? "rgba(88,101,242,.3)" : "rgba(255,255,255,.05)", ...listHalo(focused) }}>{children}</Focusable>;
 }
 
 function PersonRow({ person, pending, onDone }: { person: Person; pending?: "incoming" | "outgoing"; onDone: () => void }) {
@@ -72,7 +75,7 @@ function PersonRow({ person, pending, onDone }: { person: Person; pending?: "inc
     const r: any = await call(method, person.id);
     if (r?.ok) onDone(); else setError(r?.message || t("friend_add_failed"));
   });
-  return <div style={{ marginBottom: 5 }}>
+  return <div>
     <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6 }}>
       <Btn grow aria-label={pending ? undefined : `${name}, ${statusLabel(person.status, person.badge)}, ${line}`} onClick={pending ? () => {} : message} onSecondary={() => openPersonMenu({ id: person.id, name, relationship: pending === "incoming" ? 3 : pending === "outgoing" ? 4 : 1 }, openChat, onDone)}>
         <Avatar person={person} noStatus={!!pending} />
@@ -133,31 +136,39 @@ export function FriendsHub() {
   const online = data.friends.filter((f) => f.status && f.status !== "offline");
   const pendingCount = data.incoming.length + data.outgoing.length;
   const shown = filter === "online" ? online : data.friends;
+  const refreshBtn = <MiniBtn compact title={t("a11y_refresh")} onClick={refresh}><IcRefresh /></MiniBtn>;
 
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
-      <Btn on={filter === "online"} onClick={() => setFilter("online")}>{t("friends_online")} · {online.length}</Btn>
-      <Btn on={filter === "all"} onClick={() => setFilter("all")}>{t("friends_all")} · {data.friends.length}</Btn>
-      <Btn on={filter === "pending"} onClick={() => setFilter("pending")}>{t("friends_pending")}{pendingCount ? ` · ${pendingCount}` : ""}</Btn>
-      <Btn aria-label={t("a11y_refresh")} onClick={refresh}><IcRefresh /></Btn>
-    </Focusable>
-    {/* Seule la liste défile : barre de filtres et ajout restent en place. */}
+    <Segments value={filter} onPick={setFilter} items={[
+      { id: "online", label: t("friends_online"), count: online.length },
+      { id: "all", label: t("friends_all"), count: data.friends.length },
+      { id: "pending", label: t("friends_pending"), count: pendingCount || undefined },
+    ]} />
+    {/* Seule la liste défile : le choix de la liste reste en place. */}
     <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>
       {filter === "pending" ? <>
-        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, alignItems: "flex-end", marginBottom: 6 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <TextField label={t("friend_add_label")} value={newName} onChange={(e: any) => setNewName(String(e?.target?.value ?? "").slice(0, 64))} />
+        <Panel title={t("friend_add_label")} icon={<IcUser />}>
+          <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <TextField aria-label={t("friend_add_label")} value={newName} onChange={(e: any) => setNewName(String(e?.target?.value ?? "").slice(0, 64))} />
+            </div>
+            <Btn onClick={sendRequest}>{adding ? "…" : t("friend_add_send")}</Btn>
+          </Focusable>
+          {addMsg && <div style={{ fontSize: 12, opacity: .85 }}>{addMsg}</div>}
+        </Panel>
+        <Panel title={t("friends_pending")} icon={<FaUserFriends />} right={refreshBtn}>
+          <div style={LIST}>
+            {data.incoming.map((p) => <PersonRow key={p.id} person={p} pending="incoming" onDone={refresh} />)}
+            {data.outgoing.map((p) => <PersonRow key={p.id} person={p} pending="outgoing" onDone={refresh} />)}
+            {pendingCount === 0 && <div style={{ opacity: .6 }}>{t("friends_no_pending")}</div>}
           </div>
-          <Btn onClick={sendRequest}>{adding ? "…" : t("friend_add_send")}</Btn>
-        </Focusable>
-        {addMsg && <div style={{ fontSize: 12, opacity: .85, margin: "0 4px 10px" }}>{addMsg}</div>}
-        {data.incoming.map((p) => <PersonRow key={p.id} person={p} pending="incoming" onDone={refresh} />)}
-        {data.outgoing.map((p) => <PersonRow key={p.id} person={p} pending="outgoing" onDone={refresh} />)}
-        {pendingCount === 0 && <div style={{ opacity: .6, margin: "6px 4px" }}>{t("friends_no_pending")}</div>}
-      </> : <>
-        {shown.map((p) => <PersonRow key={p.id} person={p} onDone={refresh} />)}
-        {shown.length === 0 && <div style={{ opacity: .6, margin: "6px 4px" }}>{t("friends_none")}</div>}
-      </>}
+        </Panel>
+      </> : <Panel title={t(filter === "online" ? "friends_online" : "friends_all")} icon={<FaUserFriends />} right={refreshBtn}>
+        <div style={LIST}>
+          {shown.map((p) => <PersonRow key={p.id} person={p} onDone={refresh} />)}
+          {shown.length === 0 && <div style={{ opacity: .6 }}>{t("friends_none")}</div>}
+        </div>
+      </Panel>}
     </Focusable>
   </div>;
 }

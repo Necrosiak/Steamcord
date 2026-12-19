@@ -448,6 +448,8 @@ export function MiniBtn({ onClick, disabled, title, compact, dmAction, onGamepad
       onGamepadBlur={() => setFocused(false)}
       style={{
           margin: 0, padding: compact ? px(4) : `${px(3)}px ${px(9)}px`, minHeight: px(compact ? 34 : 32), minWidth: compact ? px(34) : 0,
+          // Toute la hauteur de la ligne : plus petit que son voisin, Steam le saute en montant ou descendant.
+          ...(compact ? { alignSelf: "stretch", height: "auto" } : {}),
           width: compact ? px(34) : undefined, flex: compact ? `0 0 ${px(34)}px` : undefined,
         boxSizing: "border-box", borderRadius: px(8), fontSize: px(11), lineHeight: 1.2,
         color: "#fff", overflow: "visible", opacity: disabled ? 0.5 : 1,

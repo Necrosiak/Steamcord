@@ -33,3 +33,12 @@ for (const [file, count] of [['src/components/Accounts.tsx', 2], ['src/index.tsx
   const code = fs.readFileSync(file, 'utf8');
   assert.ok((code.match(/<Focusable flow-children="row" navEntryPreferPosition=\{NavEntryPositionPreferences\.MAINTAIN_X\} style=\{\{ display: "flex", (gap: 8|flexWrap: "wrap", gap: 6)/g) || []).length >= count, `${file}: button rows must be Focusable rows`);
 }
+
+// Steam goes to the nearest edge, height included: a button shorter than its
+// neighbour is skipped by up and down. Small row buttons fill the row.
+for (const [file, name] of [['Styled', 'MiniBtn'], ['ChannelBrowser', 'TinyIconBtn'], ['DmRow', 'DmCallBtn']]) {
+  const code = fs.readFileSync(`src/components/${file}.tsx`, 'utf8');
+  const body = code.slice(code.indexOf(`export function ${name}(`)).split('\n}\n')[0];
+  assert.match(body, /alignSelf: "stretch"/, `${name} must fill its row`);
+  assert.match(body, /height: "auto"/, `${name} must fill its row`);
+}

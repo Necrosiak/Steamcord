@@ -761,7 +761,7 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
               récurrent qui empêchait même les nouveaux messages de s'afficher —
               bug très probablement présent partout ailleurs dans ce plugin
               (et les 3 autres) depuis une mise à jour du client Steam). */}
-          <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
+          <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "stretch", gap: 6, marginTop: 6 }}>
             <SendBtn disabled={sending || !draft.trim()} onClick={send}>
               {sending ? "…" : t("send")}
             </SendBtn>

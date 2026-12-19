@@ -418,6 +418,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
   ([#137](https://github.com/Necrosiak/Steamcord/issues/137), v1.49.4)
 - Fullscreen video taking a few seconds to close after a stream ends
   ([#128](https://github.com/Necrosiak/Steamcord/issues/128), v1.49.5)
+- The cards in the expanded view, and the same frame for every plugin ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.56.0)
 - Six design ideas for the quick menu: header, status icons, server cards, chat buttons, settings order and card titles ([#146](https://github.com/Necrosiak/Steamcord/issues/146), v1.55.0)
 
 ### [@smijaa](https://github.com/smijaa)
