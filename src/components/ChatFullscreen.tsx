@@ -19,19 +19,22 @@ const ModalRootAny = ModalRoot as any;
 // contact direct, un wrapper intermédiaire casse la navigation de toute la
 // rangée, pas seulement de l'enfant enveloppé.
 // `secondary` : le bouton voisin, plus large et sans la couleur de l'action.
-export function SendBtn({ disabled, secondary, onClick, children }: { disabled?: boolean; secondary?: boolean; onClick: () => void; children: any }) {
+// `square` : icône seule, nommée par `label` pour les lecteurs d'écran.
+export function SendBtn({ disabled, secondary, square, label, onClick, children }: { disabled?: boolean; secondary?: boolean; square?: boolean; label?: string; onClick: () => void; children: any }) {
   const { px } = useQamUi();
   const [focused, setFocused] = useState(false);
   return (
     <Btn noFocusRing
       disabled={disabled}
+      title={label}
+      aria-label={label}
       onClick={onClick}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onGamepadFocus={() => setFocused(true)}
       onGamepadBlur={() => setFocused(false)}
       style={{
-        flex: secondary ? "1.5 1 0" : "1 1 0", width: 0, minWidth: 0, padding: `${px(6)}px ${px(6)}px`, fontSize: px(13), fontWeight: 600,
+        flex: square ? `0 0 ${px(42)}px` : "1 1 0", width: square ? px(42) : 0, minWidth: 0, padding: square ? 0 : px(6), fontSize: px(13), fontWeight: 600,
         minHeight: px(38), height: "auto", lineHeight: 1.2, whiteSpace: "normal",
         display: "flex", alignItems: "center", justifyContent: "center", gap: px(6),
         color: "#fff", textAlign: "center", boxSizing: "border-box",
@@ -758,7 +761,7 @@ export function ChatView({ channelId, channelName, isDm, onClosed, embedded, foc
               récurrent qui empêchait même les nouveaux messages de s'afficher —
               bug très probablement présent partout ailleurs dans ce plugin
               (et les 3 autres) depuis une mise à jour du client Steam). */}
-          <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
+          <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
             <SendBtn disabled={sending || !draft.trim()} onClick={send}>
               {sending ? "…" : t("send")}
             </SendBtn>

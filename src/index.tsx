@@ -4,7 +4,7 @@ import { readUiPreference, sourceOrder, useUiPreference } from "./uiPreferences"
 import { readSteamPersona, getMainMenuWindow, resizeDiscordView, steamIntegrationStatus } from "./steamCompat";
 import { steamMenuStatus } from "./steamMenu";
 import { HostFeature, initHost, useHost, supports } from "./host";
-import {
+import { NavEntryPositionPreferences,
   definePlugin,
   PanelSection,
   staticClasses,
@@ -22,7 +22,7 @@ import { FaDiscord } from "react-icons/fa";
 import {
   IcBell, IcCameraVideo, IcCheckCircle, IcChevronDown, IcChat, IcController, IcGear, IcGithub,
   IcEnvelope, IcHeadphones, IcHome, IcInfo, IcJoystick, IcLogout, IcMic, IcPhone,
-  IcRefresh, IcSmartphone, IcStatus, IcUser, IcWarn,
+  IcDiagnostics, IcEyeSlash, IcMonitor, IcPanel, IcRefresh, IcSmartphone, IcStatus, IcUser, IcWarn, DiscordWindowIcon,
 } from "./components/Icons";
 
 class ContentErrorBoundary extends Component<{ children: any }, { hasError: boolean; msg: string }> {
@@ -209,7 +209,7 @@ const TabBar = ({ children }: any) => {
 };
 const TabLine = ({ children }: any) => {
   const { px } = useQamUi();
-  return <Focusable role="tablist" flow-children="row" style={{ display: "flex", gap: px(3), width: "100%" }}>{children}</Focusable>;
+  return <Focusable role="tablist" flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: px(3), width: "100%" }}>{children}</Focusable>;
 };
 const TabRow = ({ children }: any) => <TabBar><TabLine>{children}</TabLine></TabBar>;
 
@@ -519,16 +519,6 @@ const stopStatusSync = () => { if (_statusTimer) { clearInterval(_statusTimer); 
 // #43 : icône de la vue agrandie — une fenêtre de navigateur contenant le logo
 // Discord, en SVG. Une icône seule plutôt qu'un bouton pleine largeur : le QAM
 // est déjà dense, l'accès à la vue ne doit pas coûter une ligne.
-const DiscordWindowIcon = ({ size }: { size: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="1.5" y="3" width="21" height="18" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M1.5 7.5h21" stroke="currentColor" strokeWidth="1.6" />
-    <circle cx="4.3" cy="5.25" r="0.8" fill="currentColor" />
-    <circle cx="6.8" cy="5.25" r="0.8" fill="currentColor" />
-    <circle cx="9.3" cy="5.25" r="0.8" fill="currentColor" />
-    <FaDiscord x="6.5" y="8.8" size={11} />
-  </svg>
-);
 
 // Boutons carrés de l'en-tête : conversations (enveloppe) et vue agrandie.
 const HeaderIconBtn = ({ onClick, label, children }: { onClick: () => void; label: string; children: any }) => {
@@ -579,14 +569,14 @@ const UserStatusButton = ({ me, onExpand }: { me: any; onExpand?: () => void }) 
   return (
     <div>
       {/* Pseudo à gauche, icône de la vue agrandie tout à droite (D-pad →). */}
-      <Focusable flow-children="row" style={{ display: "flex", alignItems: "stretch", gap: px(6) }}>
+      <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "stretch", gap: px(6) }}>
       <BtnTab aria-expanded={open} aria-label={`${me?.global_name || me?.username || "Discord"} · ${t("a11y_status_" + cur.id)} · ${t("a11y_change_status")}`} noFocusRing
         onClick={() => setOpen((o) => !o)}
         onFocus={() => setFocused("name")}
         onBlur={() => setFocused((f) => (f === "name" ? null : f))}
         style={{
-          display: "flex", alignItems: "center", gap: px(8), flex: 1, minWidth: 0,
-          padding: `${px(6)}px ${px(8)}px`, margin: 0, minHeight: px(48),
+          display: "flex", alignItems: "center", gap: px(6), flex: 1, minWidth: 0,
+          padding: `${px(6)}px ${px(6)}px`, margin: 0, minHeight: px(48),
           boxSizing: "border-box", overflow: "visible", lineHeight: 1,
           // Blanc forcé : le focus natif du DialogButton passe le texte en
           // sombre alors qu'on garde un fond foncé → pseudo illisible.
@@ -624,7 +614,7 @@ const UserStatusButton = ({ me, onExpand }: { me: any; onExpand?: () => void }) 
       {open && (
         <Focusable
           style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 6 }}
-          flow-children="row"
+          flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X}
         >
           {STATUSES.map((s) => {
             const selected = current === s.id;
@@ -1361,7 +1351,7 @@ const ExpandedCallSlot = () => {
 // Opens the expanded view from anywhere (QAM panel, Steam main menu).
 // Not exported: the rollup entry (exports: "default") only allows the default export.
 let expandedView: { Close: () => void } | null = null;
-const openExpandedView = () => {
+const openExpandedView = (chat?: { channelId: string; name: string; isDm: boolean }, onClosed?: () => void) => {
   if (bigOpen) return;
   bigOpen = true;
   bigSuppress = false;
@@ -1371,12 +1361,13 @@ const openExpandedView = () => {
   const menuWin = getMainMenuWindow();
   const modal = showModal(
     <DiscordExpandedModal
+      chat={chat}
       serverContent={<ServerHub />}
       settingsContent={<ConfigPanel />}
       callContent={<ExpandedCallSlot />}
       // Closed (B, button, or Steam closing it): hand control back to the
       // panel and do not reopen it on our own.
-      onClosed={() => { unwatch(); expandedView = null; bigOpen = false; bigSuppress = true; }}
+      onClosed={() => { unwatch(); expandedView = null; bigOpen = false; bigSuppress = true; onClosed?.(); }}
     />
   );
   expandedView = modal;
@@ -1391,7 +1382,7 @@ const openExpandedView = () => {
 const DiscordRouteOpener = () => {
   useEffect(() => {
     try { Navigation.NavigateBack(); } catch {}
-    const id = setTimeout(openExpandedView, 100);
+    const id = setTimeout(() => openExpandedView(), 100);
     return () => clearTimeout(id);
   }, []);
   return null;
@@ -1427,7 +1418,7 @@ const ExpandedCallPanel = () => {
     </div>
     {/* Vue agrandie : contrôles et nom du salon centrés (demande user 30/09),
         comme dans le QAM. */}
-    <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 12 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 12 }}>
       <MuteButton /><DeafenButton /><DisconnectButton />
     </Focusable>
     <div style={{ textAlign: "center", margin: "8px 0 10px" }}><VoiceChatChannel /></div>
@@ -1540,7 +1531,7 @@ const ContentBody = () => {
     // Focusable + flow-children="row" → D-pad gauche/droite circule entre les
     // boutons (sinon nav unidirectionnelle).
     const voiceControls = (
-      <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", gap: 8 }}>
+      <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", justifyContent: "center", gap: 8 }}>
         <MuteButton />
         <DeafenButton />
         {inCall && <DisconnectButton />}
@@ -1553,12 +1544,11 @@ const ContentBody = () => {
         {/* Conversation ouverte : l'en-tête et les onglets s'effacent pour laisser la
             place aux messages (#146) ; B ou la flèche les ramènent. */}
         {!chatOpen && (
-          // Pseudo en haut → changement de statut à portée. Hors appel, micro et
-          // casque restent sous la main ; en appel ils passent dans sa carte.
+          // Pseudo en haut → changement de statut à portée. Micro et casque ne sont
+          // là qu'en appel, dans sa carte : ils prenaient la place des amis (#146).
           <Panel gap={8}>
-            <UserStatusButton me={state?.me} onExpand={openExpanded} />
+            <UserStatusButton me={state?.me} onExpand={() => openExpanded()} />
             <NowPlayingRow />
-            {voiceAvailable && !inCall && voiceControls}
           </Panel>
         )}
         {callTab && !chatOpen && (
@@ -1608,7 +1598,7 @@ const ContentBody = () => {
                 {tab === "servers" && !chatOpen && <EventsPanel />}
                 {/* La clé remonte la vue au changement de source. Le QAM donne un
                     fil et une réponse rapide ; tout le reste est en plein écran. */}
-                <TextChat key={tab} source={tab} voice={voiceAvailable} onChat={setChatOpen} />
+                <TextChat key={tab} source={tab} voice={voiceAvailable} onChat={setChatOpen} onExpand={openExpandedView} />
               </>
             )}
           </SR>
@@ -1780,14 +1770,14 @@ const LogoutSection = () => {
         ) : (
           <div style={{ width: "100%" }}>
             <div style={{ fontSize: 11, opacity: 0.75, marginBottom: 6, textAlign: "center", color: "#fff" }}>{t("logout_confirm")}</div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 8 }}>
               <Btn onClick={() => { call("logout_discord").catch(() => {}); setConfirm(false); }} {...btn("yes", "#ed4245", { flex: 1 })}>
                 {t("logout_yes")}
               </Btn>
               <Btn onClick={() => setConfirm(false)} {...btn("cancel", "rgba(255,255,255,0.18)", { flex: 1 })}>
                 {t("logout_cancel")}
               </Btn>
-            </div>
+            </Focusable>
           </div>
         )}
       </SR>
@@ -2196,7 +2186,7 @@ const MenuEntryToggle = () => {
 // vue agrandie ; la dernière catégorie ouverte est retenue.
 type CfgCat = "account" | "status" | "sound" | "notifs" | "video" | "general";
 const CFG_CAT_KEY = "steamcord_cfg_cat";
-const CFG_CATS: CfgCat[] = ["account", "status", "sound", "notifs", "video", "general"];
+const CFG_CATS: CfgCat[] = ["account", "status", "notifs", "sound", "video", "general"];   // son et vidéo côte à côte (#146)
 const readCfgCat = (): CfgCat => {
   try { const v = localStorage.getItem(CFG_CAT_KEY) as CfgCat; if (CFG_CATS.includes(v)) return v; } catch {}
   return "account";
@@ -2218,7 +2208,7 @@ const CfgCatContent = ({ cat }: { cat: CfgCat }) => {
         <RpcOverrideField />
         <Note>{t("rpc_gfn_native_desc")}</Note>
       </Panel>
-      <Panel>
+      <Panel title={t("cfg_diagnostics")} icon={<IcDiagnostics />}>
         <DiagnosticsSetting action="get_game_diagnostics" label={t("game_diagnostics")} description={t("game_diagnostics_desc")} />
       </Panel>
     </>;
@@ -2230,7 +2220,7 @@ const CfgCatContent = ({ cat }: { cat: CfgCat }) => {
       <HostFeature name="controller_shortcut">
         <Fold title={t("config_shortcut")} icon={<IcJoystick />}><VoiceShortcutConfig /></Fold>
       </HostFeature>
-      <HostFeature name="audio_routing"><Panel><VoiceDesktopModeSetting /></Panel></HostFeature>
+      <HostFeature name="audio_routing"><Panel title={t("cfg_desktop_mode")} icon={<IcMonitor />}><VoiceDesktopModeSetting /></Panel></HostFeature>
     </>;
     case "notifs": return <>
       <Panel title={t("config_notifs")} icon={<IcBell />}>
@@ -2238,7 +2228,7 @@ const CfgCatContent = ({ cat }: { cat: CfgCat }) => {
         <NotifModeSetting ctx="idle" />
         <NotifSoundSetting />
       </Panel>
-      <Panel><NotifStyleToggle /><StreamerModeSetting /></Panel>
+      <Panel title={t("cfg_display_privacy")} icon={<IcEyeSlash />}><NotifStyleToggle /><StreamerModeSetting /></Panel>
     </>;
     case "video": return <>
       <Panel title={t("cfg_cat_video_title")} icon={<IcCameraVideo />}>
@@ -2246,13 +2236,13 @@ const CfgCatContent = ({ cat }: { cat: CfgCat }) => {
         <HostFeature name="audio_routing"><ScreenCamSetting /></HostFeature>
         <HostFeature name="keep_awake"><KeepAwakeSetting /></HostFeature>
       </Panel>
-      <Panel>
+      <Panel title={t("cfg_diagnostics")} icon={<IcDiagnostics />}>
         <DiagnosticsSetting action="get_video_diagnostics" label={t("video_diagnostics")} description={t("video_diagnostics_desc")} />
       </Panel>
     </>;
     default: return <>
       <Panel title={t("config_open_on")} icon={<IcChat />}><OpenViewConfig /></Panel>
-      <Panel><MenuEntryToggle /><LinkAndTabSettings /></Panel>
+      <Panel title={t("cfg_interface")} icon={<IcPanel />}><MenuEntryToggle /><LinkAndTabSettings /></Panel>
       <Fold title={t("proxy_section")} icon={<IcGear />}><ProxySection /></Fold>
       <Panel title={t("config_updates")} icon={<IcRefresh />}><UpdaterSection /></Panel>
       <Panel title={t("about")} icon={<IcInfo />}><AboutSection /></Panel>

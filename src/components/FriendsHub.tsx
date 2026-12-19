@@ -1,6 +1,6 @@
 // Amis dans la vue agrandie : activité en cours, écrire (même sans conversation
 // existante), appeler, ajouter un ami, gérer les demandes (demande user 15/09).
-import { Focusable, TextField } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable, TextField } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { useOpenChat } from "./ExpandedNav";
@@ -73,7 +73,7 @@ function PersonRow({ person, pending, onDone }: { person: Person; pending?: "inc
     if (r?.ok) onDone(); else setError(r?.message || t("friend_add_failed"));
   });
   return <div style={{ marginBottom: 5 }}>
-    <Focusable flow-children="row" style={{ display: "flex", gap: 6 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6 }}>
       <Btn grow aria-label={pending ? undefined : `${name}, ${statusLabel(person.status, person.badge)}, ${line}`} onClick={pending ? () => {} : message} onSecondary={() => openPersonMenu({ id: person.id, name, relationship: pending === "incoming" ? 3 : pending === "outgoing" ? 4 : 1 }, openChat, onDone)}>
         <Avatar person={person} noStatus={!!pending} />
         <span style={{ minWidth: 0, flex: 1 }}>
@@ -135,7 +135,7 @@ export function FriendsHub() {
   const shown = filter === "online" ? online : data.friends;
 
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-    <Focusable flow-children="row" style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
       <Btn on={filter === "online"} onClick={() => setFilter("online")}>{t("friends_online")} · {online.length}</Btn>
       <Btn on={filter === "all"} onClick={() => setFilter("all")}>{t("friends_all")} · {data.friends.length}</Btn>
       <Btn on={filter === "pending"} onClick={() => setFilter("pending")}>{t("friends_pending")}{pendingCount ? ` · ${pendingCount}` : ""}</Btn>
@@ -144,7 +144,7 @@ export function FriendsHub() {
     {/* Seule la liste défile : barre de filtres et ajout restent en place. */}
     <Focusable flow-children="column" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "3px 8px 3px 3px" }}>
       {filter === "pending" ? <>
-        <Focusable flow-children="row" style={{ display: "flex", gap: 6, alignItems: "flex-end", marginBottom: 6 }}>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, alignItems: "flex-end", marginBottom: 6 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <TextField label={t("friend_add_label")} value={newName} onChange={(e: any) => setNewName(String(e?.target?.value ?? "").slice(0, 64))} />
           </div>

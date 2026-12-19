@@ -1,4 +1,4 @@
-import { Focusable, ModalRoot, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable, ModalRoot, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
@@ -187,7 +187,7 @@ function ClipPickerModal({ channelId, closeModal }: { channelId: string; closeMo
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "62vh", overflowY: "auto" }}>
           {rows.map((row, i) => (
-            <Focusable key={i} flow-children="row" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
+            <Focusable key={i} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
               {row.map((c) => (
                 <ClipTile key={c.token} clip={c}
                   busy={busy || (several && picks.length >= MAX_PICKS && !picks.includes(c.token))}
@@ -203,7 +203,7 @@ function ClipPickerModal({ channelId, closeModal }: { channelId: string; closeMo
 
         {clips && clips.length > PER_PAGE ? (
           <Focusable
-            flow-children="row"
+            flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X}
             style={{
               display: "flex", alignItems: "center", justifyContent: "center",
               gap: 10, marginTop: 8,

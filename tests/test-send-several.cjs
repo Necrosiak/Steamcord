@@ -56,7 +56,7 @@ function mount(file, button, responses, extra = {}) {
     vm.runInNewContext(compile(f), ctx); return ctx.exports;
   };
   const mods = {
-    react, '@decky/ui': { Focusable: 'Focusable', ModalRoot: 'ModalRoot', showModal: (el) => { modal = el; } },
+    react, '@decky/ui': { NavEntryPositionPreferences: { MAINTAIN_X: 2 }, Focusable: 'Focusable', ModalRoot: 'ModalRoot', showModal: (el) => { modal = el; } },
     '@decky/api': { call: async (m, ...a) => { calls.push([m, ...a]); return responses[m]?.(...a); } },
     '../i18n': { t: (k, v) => k + (v ? JSON.stringify(v) : '') }, './TextChat': { Btn: 'Btn' },
     './Icons': {}, './Styled': { ACCENT: '', IconBtn: 'IconBtn', focusHalo: () => ({}) }, './PagerBtn': { PagerBtn: 'PagerBtn' },

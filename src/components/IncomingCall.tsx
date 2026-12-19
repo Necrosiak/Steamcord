@@ -3,7 +3,7 @@
 // l'appel en cours (contrôles micro, membres, partage). Si la sonnerie s'arrête
 // (ou s'était arrêtée avant le clic), la page propose de rappeler : répondre à
 // un appel fini en démarrerait un nouveau sans le dire.
-import { Focusable, ModalRoot, Navigation, QuickAccessTab, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable, ModalRoot, Navigation, QuickAccessTab, showModal } from "@decky/ui";
 import { addEventListener, call, removeEventListener } from "@decky/api";
 import { useEffect, useState } from "react";
 import { t, errText } from "../i18n";
@@ -70,7 +70,7 @@ function IncomingCallModal({ channelId, caller, avatar, closeModal }:
           <img alt="" src={avatar || DEFAULT_AVATAR} width={88} height={88} style={{ borderRadius: "50%", border: "3px solid rgba(88,101,242,.7)", objectFit: "cover" }} />
           <div style={{ fontSize: 21, fontWeight: 700, textAlign: "center", overflowWrap: "anywhere" }}>{caller}</div>
           {error && <div style={{ color: "#ff6b6b", fontSize: 12, textAlign: "center" }}>{error}</div>}
-          <Focusable flow-children="row" style={{ display: "flex", gap: 10, width: "100%", marginTop: 8 }}>
+          <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 10, width: "100%", marginTop: 8 }}>
             <ActionCard color={ONLINE} disabled={busy} onClick={answer}>
               <IcPhone /> {ended ? t("call_back") : t("call_answer")}
             </ActionCard>

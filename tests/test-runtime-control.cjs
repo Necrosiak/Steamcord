@@ -27,6 +27,8 @@ function fixture(enabled = true, succeeds = true) {
       if (name.includes('useSteamcordState')) return {useSteamcordState: () => state,
         publishDiscordRuntime: enabled => { state.discord_enabled = enabled; }};
       if (name.includes('i18n')) return {t: key => key};
+      if (name === './Icons') return {IcPower: 'i'};
+      if (name === './Kit') return {PanelTitle: 'title'};
       throw new Error(name);
     }};
   vm.runInNewContext(code, context);

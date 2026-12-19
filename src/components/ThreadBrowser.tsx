@@ -2,7 +2,7 @@
 // filtre par tags, pages suivantes, création. Un seul composant pour le QAM et
 // la vue agrandie : chacun fournit sa rangée (`Row`) et son bouton (`Btn`),
 // pour garder le style de la liste qui l'accueille.
-import { DialogButton, Focusable, ModalRoot, showModal, TextField } from "@decky/ui";
+import { NavEntryPositionPreferences, DialogButton, Focusable, ModalRoot, showModal, TextField } from "@decky/ui";
 import { useState } from "react";
 import { t, errCode, errText } from "../i18n";
 import { ACCENT, focusHalo } from "./Styled";
@@ -37,7 +37,7 @@ function Chip({ on, onClick, size, children }: { on: boolean; onClick: () => voi
 const tagLabel = (tag: ForumTag) => (tag.emoji ? tag.emoji + " " : "") + tag.name;
 
 function TagChips({ tags, selected, toggle, size }: { tags: ForumTag[]; selected: string[]; toggle: (id: string) => void; size: number }) {
-  return <Focusable flow-children="row" style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+  return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
     {tags.map((tag) => <Chip key={tag.id} size={size} on={selected.includes(tag.id)} onClick={() => toggle(tag.id)}>{tagLabel(tag)}</Chip>)}
   </Focusable>;
 }
@@ -72,7 +72,7 @@ function NewThreadModal({ channelId, channelName, parent, onCreated, closeModal 
         <TagChips tags={parent.tags} selected={tags} toggle={toggle} size={13} />
       </>}
       {error && <div style={{ color: "#ff7474", fontSize: 13 }}>{error}</div>}
-      <Focusable flow-children="row" style={{ display: "flex", gap: 8 }}>
+      <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 8 }}>
         <DialogButton disabled={busy} onClick={submit}>{busy ? t("threads_loading") : t(forum ? "forum_publish" : "thread_create")}</DialogButton>
         <DialogButton onClick={() => closeModal?.()}>{t("forward_close")}</DialogButton>
       </Focusable>
@@ -95,7 +95,7 @@ export function ThreadBrowser({ channelId, channelName, forum, onOpen, Row, Btn,
     onCreated={(th) => { reload(); onOpen(th); }} />);
 
   return <div style={{ display: "flex", flexDirection: "column", gap: 5, margin: "3px 0 6px" }}>
-    <Focusable flow-children="row" style={{ display: "flex", gap: 5, alignItems: "flex-end" }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 5, alignItems: "flex-end" }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <TextField label={t(forum ? "forum_search" : "threads_search")} value={query} onChange={(e: any) => setQuery(String(e?.target?.value ?? "").slice(0, 100))} />
       </div>

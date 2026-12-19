@@ -32,7 +32,7 @@ export const statusLabel = (s?: string | null, badge?: string | null) => { const
 
 // Pastille en bas à droite de l'avatar, sur un anneau sombre qui la détache de l'image.
 export function WithStatus({ status, badge, size, children }: { status?: string | null; badge?: string | null; size: number; children: ReactNode }) {
-  const id = statusId(status, badge), dot = Math.round(size * 0.36), ring = Math.max(2, Math.round(size * 0.06));
+  const id = statusId(status, badge), dot = Math.round(size * 0.31), ring = Math.max(2, Math.round(size * 0.06));
   const phone = id === "mobile";   // plus haut que large : un peu plus grand, sur un fond arrondi
   const h = phone ? Math.round(dot * 1.3) : dot, w = phone ? Math.round(h * 0.67) : dot;
   return (

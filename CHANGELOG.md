@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.55.0 — 2026-12-19
+
+### New
+
+- **More room in the quick menu header.** The microphone and headphones buttons only show while you are in a call, in the call card ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+- **A clearer chat in the quick menu.** "Open Chat" takes most of the width, and the small button next to it opens the same conversation in the expanded view. Send is now an icon next to the text field ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+- **The server list and the events are in cards**, like the direct messages, and every settings card has a title and an icon ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+- **Sound is next to Video in the settings**, and the status icons on avatars are slightly smaller ([#146](https://github.com/Necrosiak/Steamcord/issues/146)).
+
+### Fixes
+
+- **Up and down keep your column.** Moving from one row of buttons to another went back to the last button used in that row. From "Call Alex", down now goes to the call button of the next person. This applies to every row in Steamcord; only messages in the full chat are still entered by their text, so that screen readers read it.
+- **Left and right now work between buttons that only answered to up and down**: switching or removing an account, confirming a log out, and the pictures and videos of a message.
+- **15 texts that stayed in English** are translated into German, Spanish, Italian, Portuguese, Dutch, Polish and Russian, including the Discord session card and the conversation titles. Corrections from native speakers are welcome.
+- **The date and time of an event are no longer cut off** in the quick menu.
+
+Validation: JavaScript and Python tests, type check and build pass. On a BC-250 in Gaming Mode, 225 views were measured in the nine languages with demo data: nothing leaves the window. The columns were checked with Steam's own navigation, driven by a script. Not tested: the buttons of a second account, the pictures and videos of a message, the secondary windows (screenshot, clip, profile, incoming call, threads) and a real screen reader.
+
 ## 1.54.0 — 2026-12-18
 
 ### New

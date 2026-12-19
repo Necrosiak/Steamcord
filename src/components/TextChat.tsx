@@ -3,11 +3,11 @@ import { addEventListener, call, removeEventListener } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { t, errCode, errText } from "../i18n";
 import { useFillHeight, focusHalo, listHalo, hexA, ACCENT, InlineBtn, MiniBtn, Notice, ONLINE, Pill, Rail, RowBtn, TWO_LINES } from "./Styled";
-import { Note, PANEL_BG, PANEL_BORDER, Tile } from "./Kit";
+import { Note, Panel, PANEL_BG, PANEL_BORDER, Tile } from "./Kit";
 import { useChatPanelHeight } from "../chatPanelLayout";
 import { useQamUi } from "../qamUi";
 import { useBackHandler } from "../backNav";
-import { IcChat, IcLink, IcPaperclip, IcChevronUp, IcChevronDown, IcEye, IcEyeSlash, IcRefresh, IcReorder, IcForum, IcThread } from "./Icons";
+import { IcChat, IcLink, IcPaperclip, IcChevronUp, IcChevronDown, IcEye, IcEyeSlash, IcRefresh, IcReorder, IcForum, IcThread, IcHome, IcSend, DiscordWindowIcon } from "./Icons";
 import { GuildFolder } from "../guildFolders";
 import { ThreadInfo, isForumChannel } from "../threads";
 import { BtnComp, RowComp, ThreadBrowser } from "./ThreadBrowser";
@@ -581,7 +581,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
       {editing ? (
         <div className="sc-text">
           <TextField {...{ "aria-label": t("message_placeholder") } as any} value={editDraft} onChange={(e: any) => setEditDraft(e?.target?.value ?? "")} />
-          <Focusable className="sc-act" flow-children="row" style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
+          <Focusable className="sc-act" flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
             <Btn disabled={busy || !editDraft.trim()} onClick={saveEdit} style={{ flex: 1, minWidth: 0 }}>{t("save")}</Btn>
             <Btn disabled={busy} onClick={() => { setEditing(false); setEditDraft(m.content); }} style={{ flex: 1, minWidth: 0 }}>{t("cancel")}</Btn>
           </Focusable>
@@ -605,7 +605,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
 
       {/* Miniatures : clic → même modale plein écran que les flux live. */}
       {m.images?.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
           {m.images.map((img, i) => {
             const thumb = (
               <img
@@ -627,11 +627,11 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
               </Focusable>
             );
           })}
-        </div>
+        </Focusable>
       )}
 
       {videos.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
           {videos.map((v, i) => {
             const open = () => openMediaLightbox({ kind: "video", url: v.url, label: v.filename });
             const tile = (
@@ -665,7 +665,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
               </Focusable>
             );
           })}
-        </div>
+        </Focusable>
       )}
 
       {/* Liens cliquables → navigateur gamemode Steam. En aperçu QAM, le lien
@@ -702,7 +702,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
       {/* Réactions existantes (clic = ajouter/retirer la sienne) + bouton "+"
           pour en ajouter une nouvelle parmi un petit set d'émojis courants. */}
       {channelId && (
-        <Focusable flow-children="row" {...({ resetNavOnEntry: true } as any)}
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X}
           style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4, alignItems: "center" }}>
           {(m.reactions || []).map((r) => (
             <ReactionPill key={r.emoji} r={r} disabled={busy} onClick={() => toggleReaction(r)} />
@@ -745,7 +745,7 @@ export function MessageRow({ m, channelId, isMine, grouped, passive, preferred, 
         </Focusable>
       )}
       {pickingEmoji && (
-        <Focusable flow-children="row" style={{ display: "flex", gap: 4, marginTop: 3 }}>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 4, marginTop: 3 }}>
           {QUICK_EMOJIS.map((e) => (
             <ChipBtn key={e} disabled={busy} onClick={() => addQuickReaction(e)}>{e}</ChipBtn>
           ))}
@@ -916,8 +916,9 @@ const scrollPreviewBottom = (el: HTMLElement | null) => setTimeout(() => {
   if (el) el.scrollTop = 0;
 }, 50);
 
-export function TextChat({ source, voice = true, onChat }: {
+export function TextChat({ source, voice = true, onChat, onExpand }: {
   source: "servers" | "dms"; voice?: boolean; onChat?: (open: boolean) => void;
+  onExpand?: (chat: { channelId: string; name: string; isDm: boolean }, onClosed: () => void) => void;
 }) {
   const myId = useSteamcordState()?.me?.id;
   const fillList = useFillHeight();
@@ -1253,29 +1254,35 @@ export function TextChat({ source, voice = true, onChat }: {
         )}
 
         <div data-sc-chat-composer className="sc-text" style={{ flexShrink: 0, marginTop: px(6), paddingBottom: 3 }}>
-        <TextField
-          {...{ "aria-label": t("message_placeholder") } as any}
-          value={draft}
-          placeholder={t("message_placeholder")}
-          onChange={(e: any) => {
-            const v = e?.target?.value ?? "";
-            setDraft(v);
-            draftByChannel[chId] = v;
-            if (v.trim()) notifyTypingThrottled(chId);
-          }}
-          // Entrée = envoyer, comme en plein écran : la validation du clavier
-          // virtuel part le message directement.
-          onKeyDown={(e: any) => {
-            if (e?.key === "Enter" && !e?.shiftKey) {
-              e.preventDefault?.();
-              sendQuick(chId);
-            }
-          }}
-        />
-        <Focusable flow-children="row" style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
-          <SendBtn disabled={sending || !draft.trim()} onClick={() => sendQuick(chId)}>
-            {sending ? "…" : t("send")}
+        {/* Envoyer contre le champ, comme sur mobile ; dessous, le chat complet et,
+            à droite, la même conversation dans la vue agrandie (#146). */}
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: px(6) }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <TextField
+              {...{ "aria-label": t("message_placeholder") } as any}
+              value={draft}
+              placeholder={t("message_placeholder")}
+              onChange={(e: any) => {
+                const v = e?.target?.value ?? "";
+                setDraft(v);
+                draftByChannel[chId] = v;
+                if (v.trim()) notifyTypingThrottled(chId);
+              }}
+              // Entrée = envoyer, comme en plein écran : la validation du clavier
+              // virtuel part le message directement.
+              onKeyDown={(e: any) => {
+                if (e?.key === "Enter" && !e?.shiftKey) {
+                  e.preventDefault?.();
+                  sendQuick(chId);
+                }
+              }}
+            />
+          </div>
+          <SendBtn square label={t("send")} disabled={sending || !draft.trim()} onClick={() => sendQuick(chId)}>
+            {sending ? "…" : <IcSend />}
           </SendBtn>
+        </Focusable>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: px(6), marginTop: px(6) }}>
           <SendBtn
             secondary
             onClick={() => showModal(
@@ -1287,6 +1294,12 @@ export function TextChat({ source, voice = true, onChat }: {
           >
             <IcChat /> {t("open_chat")}
           </SendBtn>
+          {onExpand && (
+            <SendBtn secondary square label={`${t("open_chat")} · ${t("config_open_xv")}`}
+              onClick={() => onExpand({ channelId: chId, name: channel.name, isDm: channel.dm }, () => setDraft(draftByChannel[chId] || ""))}>
+              <DiscordWindowIcon size={px(22)} />
+            </SendBtn>
+          )}
         </Focusable>
         {sendError && <Note color="#ff8a8c">{sendError}</Note>}
         {error && <Note color="#ff8a8c">{error}</Note>}
@@ -1308,7 +1321,7 @@ export function TextChat({ source, voice = true, onChat }: {
             // défilement), rendus par la marge négative : la liste reste alignée.
             margin: "4px -3px 0", padding: 3, boxSizing: "border-box", WebkitOverflowScrolling: "touch" } as any}>
             <DmSections channels={dms} render={(ch, organize) => (
-              <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", alignItems: "center", gap: px(4), margin: `0 -${px(4)}px`, paddingRight: px(2), borderRadius: px(8),
+              <Focusable key={ch.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: px(4), margin: `0 -${px(4)}px`, paddingRight: px(2), borderRadius: px(8),
                 background: ch.active_call ? hexA(ONLINE, 0.16) : "transparent" }}>
                 <RowBtn flex embedded radius={8} minHeight={42} label={dmStatus(ch) === undefined ? undefined : `${ch.name}, ${statusLabel(dmStatus(ch), dmBadge(ch))}`}
                   onClick={() => openChannel(ch.id, ch.name, true)}>
@@ -1344,100 +1357,106 @@ export function TextChat({ source, voice = true, onChat }: {
       {guilds && guilds.length === 0 && <Notice>{t("no_channels")}</Notice>}
       {guilds && guilds.length > 0 && (
         <>
-          <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 4, marginBottom: 4 }}>
-            {(showHidden || hiddenCount > 0) && (
-              <MiniBtn
-                onClick={() => setShowHidden(s => !s)}
-                title={showHidden ? t("servers_show_visible") : t("servers_hidden_count", { count: hiddenCount })}
-              >
-                {showHidden ? <IcEyeSlash /> : <IcEye />}
-                {!showHidden && <span>{hiddenCount}</span>}
-              </MiniBtn>
-            )}
-            <TinyIconBtn
-              onClick={() => setEditMode(m => !m)}
-              title={editMode ? t("servers_edit_done") : t("servers_edit_mode")}
-            >
-              <span style={{ color: editMode ? "#5865f2" : undefined }}><IcReorder /></span>
-            </TinyIconBtn>
-            <TinyIconBtn title={t("a11y_refresh")} onClick={loadGuilds}><IcRefresh /></TinyIconBtn>
-          </Focusable>
+          {/* Même carte que les messages privés ; le titre défile avec la liste (#146). */}
           <div ref={fillList.ref} style={{ maxHeight: fillList.height, overflowY: "scroll", margin: "4px -3px 0", padding: 3, boxSizing: "border-box", WebkitOverflowScrolling: "touch" } as any}>
-            <FolderedList guilds={visibleGuilds} flat={editMode || showHidden}
-              badge={(gs) => gs.reduce((n, g) => n + inVoice(g), 0)} renderGuild={(guild, i) => {
-              // Exactement la rangée de l'onglet vocal (RowBtn + GuildIcon) :
-              // c'était la MÊME liste, dessinée de deux façons différentes
-              // selon l'onglet — le reproche exact de #45.
-              const open = expanded === guild.id;
-              const rowBtn = (flex: boolean) => (
-                <RowBtn active={open} expanded={open} flex={flex}
-                        onClick={() => setExpanded(open ? null : guild.id)}>
-                  <GuildIcon id={guild.id} icon={guild.icon} name={guild.name} open={open} />
-                  <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: open ? 600 : 500,
-                                 ...TWO_LINES }}>{guild.name}</span>
-                  {inVoice(guild) > 0 && <Pill color={ONLINE} title={`${inVoice(guild)} ${t("in_call")}`}>{inVoice(guild)}</Pill>}
-                  <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>
-                    {open ? <IcChevronUp /> : <IcChevronDown />}
-                  </span>
-                </RowBtn>
-              );
-              return (
-                <div key={guild.id} style={{ marginBottom: px(5), opacity: guild.hidden ? 0.5 : 1 }}>
-                  {(editMode || showHidden) ? (
-                    <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                      {rowBtn(true)}
-                      {editMode && !showHidden && (
-                        <>
-                          <TinyIconBtn onClick={() => moveGuild(guild.id, -1)} disabled={i === 0} title={t("server_move_up")}><IcChevronUp /></TinyIconBtn>
-                          <TinyIconBtn onClick={() => moveGuild(guild.id, 1)} disabled={i === visibleGuilds.length - 1} title={t("server_move_down")}><IcChevronDown /></TinyIconBtn>
-                        </>
+            <Panel title={t("tab_servers")} icon={<IcHome />} right={
+              <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                {(showHidden || hiddenCount > 0) && (
+                  <MiniBtn
+                    onClick={() => setShowHidden(s => !s)}
+                    title={showHidden ? t("servers_show_visible") : t("servers_hidden_count", { count: hiddenCount })}
+                  >
+                    {showHidden ? <IcEyeSlash /> : <IcEye />}
+                    {!showHidden && <span>{hiddenCount}</span>}
+                  </MiniBtn>
+                )}
+                <TinyIconBtn
+                  onClick={() => setEditMode(m => !m)}
+                  title={editMode ? t("servers_edit_done") : t("servers_edit_mode")}
+                >
+                  <span style={{ color: editMode ? "#5865f2" : undefined }}><IcReorder /></span>
+                </TinyIconBtn>
+                <TinyIconBtn title={t("a11y_refresh")} onClick={loadGuilds}><IcRefresh /></TinyIconBtn>
+              </Focusable>
+            }>
+              <div>
+                <FolderedList guilds={visibleGuilds} flat={editMode || showHidden}
+                  badge={(gs) => gs.reduce((n, g) => n + inVoice(g), 0)} renderGuild={(guild, i) => {
+                  // Exactement la rangée de l'onglet vocal (RowBtn + GuildIcon) :
+                  // c'était la MÊME liste, dessinée de deux façons différentes
+                  // selon l'onglet — le reproche exact de #45.
+                  const open = expanded === guild.id;
+                  const rowBtn = (flex: boolean) => (
+                    <RowBtn active={open} expanded={open} flex={flex}
+                            onClick={() => setExpanded(open ? null : guild.id)}>
+                      <GuildIcon id={guild.id} icon={guild.icon} name={guild.name} open={open} />
+                      <span style={{ flex: 1, textAlign: "left", fontSize: px(13), fontWeight: open ? 600 : 500,
+                                     ...TWO_LINES }}>{guild.name}</span>
+                      {inVoice(guild) > 0 && <Pill color={ONLINE} title={`${inVoice(guild)} ${t("in_call")}`}>{inVoice(guild)}</Pill>}
+                      <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>
+                        {open ? <IcChevronUp /> : <IcChevronDown />}
+                      </span>
+                    </RowBtn>
+                  );
+                  return (
+                    <div key={guild.id} style={{ marginBottom: px(5), opacity: guild.hidden ? 0.5 : 1 }}>
+                      {(editMode || showHidden) ? (
+                        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                          {rowBtn(true)}
+                          {editMode && !showHidden && (
+                            <>
+                              <TinyIconBtn onClick={() => moveGuild(guild.id, -1)} disabled={i === 0} title={t("server_move_up")}><IcChevronUp /></TinyIconBtn>
+                              <TinyIconBtn onClick={() => moveGuild(guild.id, 1)} disabled={i === visibleGuilds.length - 1} title={t("server_move_down")}><IcChevronDown /></TinyIconBtn>
+                            </>
+                          )}
+                          <TinyIconBtn onClick={() => toggleGuildHidden(guild)} title={guild.hidden ? t("server_unhide") : t("server_hide")}>
+                            {guild.hidden ? <IcEye /> : <IcEyeSlash />}
+                          </TinyIconBtn>
+                        </Focusable>
+                      ) : rowBtn(false)}
+                      {open && (
+                        <Rail>
+                          {guild.voice.map((ch) => <ChannelRowBtn key={ch.id} channel={ch} joining={joining === ch.id} onClick={() => joinVoice(ch.id, guild.id)} />)}
+                          {guild.channels.map((ch) => {
+                            // Forum : se déplie sur ses publications. Salon texte :
+                            // fils actifs connus dessous, liste complète via l'icône.
+                            const forum = isForumChannel(ch.type);
+                            const full = threadsOf === ch.id;
+                            const toggleThreads = () => setThreadsOf((c) => c === ch.id ? null : ch.id);
+                            const openThread = (th: ThreadInfo) => openChannel(th.id, th.name, false);
+                            const known = ch.threads || [];
+                            const label = <span style={{ flex: 1, textAlign: "left", ...TWO_LINES }}>{ch.name}</span>;
+                            return (
+                              <div key={ch.id} style={{ marginTop: px(2) }}>
+                                {forum ? (
+                                  <RowBtn sub active={full} expanded={full} onClick={toggleThreads}>
+                                    <span style={{ opacity: 0.6, flexShrink: 0, display: "flex" }}><IcForum /></span>
+                                    {label}
+                                    <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span>
+                                  </RowBtn>
+                                ) : (
+                                  <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                                    <RowBtn sub flex onClick={() => openChannel(ch.id, ch.name, false)}>
+                                      <span style={{ opacity: 0.85, flexShrink: 0, fontWeight: 700 }}>#</span>
+                                      {label}
+                                    </RowBtn>
+                                    <TinyIconBtn onClick={toggleThreads} title={t("threads")}>
+                                      <span style={{ color: full ? "#5865f2" : undefined, display: "flex" }}><IcThread /></span>
+                                    </TinyIconBtn>
+                                  </Focusable>
+                                )}
+                                {full ? <QamThreadList channelId={ch.id} channelName={ch.name} forum={forum} onOpen={openThread} />
+                                  : known.map((th) => <QamThreadRow key={th.id} thread={th} onOpen={openThread} />)}
+                              </div>
+                            );
+                          })}
+                        </Rail>
                       )}
-                      <TinyIconBtn onClick={() => toggleGuildHidden(guild)} title={guild.hidden ? t("server_unhide") : t("server_hide")}>
-                        {guild.hidden ? <IcEye /> : <IcEyeSlash />}
-                      </TinyIconBtn>
-                    </Focusable>
-                  ) : rowBtn(false)}
-                  {open && (
-                    <Rail>
-                      {guild.voice.map((ch) => <ChannelRowBtn key={ch.id} channel={ch} joining={joining === ch.id} onClick={() => joinVoice(ch.id, guild.id)} />)}
-                      {guild.channels.map((ch) => {
-                        // Forum : se déplie sur ses publications. Salon texte :
-                        // fils actifs connus dessous, liste complète via l'icône.
-                        const forum = isForumChannel(ch.type);
-                        const full = threadsOf === ch.id;
-                        const toggleThreads = () => setThreadsOf((c) => c === ch.id ? null : ch.id);
-                        const openThread = (th: ThreadInfo) => openChannel(th.id, th.name, false);
-                        const known = ch.threads || [];
-                        const label = <span style={{ flex: 1, textAlign: "left", ...TWO_LINES }}>{ch.name}</span>;
-                        return (
-                          <div key={ch.id} style={{ marginTop: px(2) }}>
-                            {forum ? (
-                              <RowBtn sub active={full} expanded={full} onClick={toggleThreads}>
-                                <span style={{ opacity: 0.6, flexShrink: 0, display: "flex" }}><IcForum /></span>
-                                {label}
-                                <span style={{ opacity: 0.85, flexShrink: 0, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span>
-                              </RowBtn>
-                            ) : (
-                              <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                                <RowBtn sub flex onClick={() => openChannel(ch.id, ch.name, false)}>
-                                  <span style={{ opacity: 0.85, flexShrink: 0, fontWeight: 700 }}>#</span>
-                                  {label}
-                                </RowBtn>
-                                <TinyIconBtn onClick={toggleThreads} title={t("threads")}>
-                                  <span style={{ color: full ? "#5865f2" : undefined, display: "flex" }}><IcThread /></span>
-                                </TinyIconBtn>
-                              </Focusable>
-                            )}
-                            {full ? <QamThreadList channelId={ch.id} channelName={ch.name} forum={forum} onOpen={openThread} />
-                              : known.map((th) => <QamThreadRow key={th.id} thread={th} onOpen={openThread} />)}
-                          </div>
-                        );
-                      })}
-                    </Rail>
-                  )}
-                </div>
-              );
-            }} />
+                    </div>
+                  );
+                }} />
+              </div>
+            </Panel>
           </div>
         </>
       )}

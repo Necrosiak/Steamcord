@@ -3,6 +3,8 @@ import { call } from "@decky/api";
 import { useState } from "react";
 import { publishDiscordRuntime, useSteamcordState } from "../hooks/useSteamcordState";
 import { t } from "../i18n";
+import { IcPower } from "./Icons";
+import { PanelTitle } from "./Kit";
 
 const Button = DialogButton as any;
 const buttonStyle = { width: "100%", maxWidth: "100%", minWidth: 0,
@@ -29,7 +31,7 @@ export function DiscordRuntimeControl() {
   };
   return <div className="sc-act" style={{ padding: "2px 0", width: "100%", maxWidth: "100%", minWidth: 0,
     boxSizing: "border-box", overflowWrap: "anywhere" }}>
-    <div style={{ fontWeight: 600, marginBottom: 6 }}>{t("discord_runtime_title")}</div>
+    <div style={{ marginBottom: 10 }}><PanelTitle icon={<IcPower />}>{t("discord_runtime_title")}</PanelTitle></div>
     <div style={{ fontSize: 12, opacity: .75, marginBottom: 8 }}>
       {t(enabled ? "discord_runtime_hint" : "discord_runtime_paused")}
     </div>

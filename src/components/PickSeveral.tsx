@@ -1,7 +1,7 @@
 // #141 : choisir plusieurs photos ou vidéos avant d'envoyer. Par défaut rien ne
 // change (A envoie tout de suite) ; « Choisir plusieurs » passe les tuiles en
 // mode sélection, dans l'ordre où elles sont cochées.
-import { Focusable } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable } from "@decky/ui";
 import { useState } from "react";
 import { t } from "../i18n";
 import { ACCENT } from "./Styled";
@@ -29,7 +29,7 @@ export function PickBar({ several, count, busy, onMode, onSend }: {
   several: boolean; count: number; busy: boolean; onMode: () => void; onSend: () => void;
 }) {
   return (
-    <Focusable flow-children="row" style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 8 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 8 }}>
       <PagerBtn label={t(several ? "pick_cancel" : "pick_several")} disabled={busy} onClick={onMode} small />
       {several && <PagerBtn label={t("pick_send", { n: count })} disabled={busy || !count} onClick={onSend} small />}
     </Focusable>

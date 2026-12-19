@@ -69,6 +69,24 @@ test('no command looks a store up without the fallback', () => {
 
 test('new labels exist in all nine languages', () => {
   const i18n = fs.readFileSync('src/i18n.ts', 'utf8');
-  for (const key of ['tab_call', 'status_offline', 'open_call_first', 'a11y_status_streaming', 'a11y_status_mobile'])
+  for (const key of ['tab_call', 'status_offline', 'open_call_first', 'a11y_status_streaming', 'a11y_status_mobile', 'cfg_diagnostics', 'cfg_display_privacy'])
     assert.equal((i18n.match(new RegExp('^    ' + key + ':', 'gm')) || []).length, 9, key);
+});
+
+test('mute and deafen only take room during a call (#146)', () => {
+  const src = fs.readFileSync('src/index.tsx', 'utf8');
+  assert.equal((src.match(/\{voiceControls\}/g) || []).length, 1);
+  assert.match(src, /callTab && !chatOpen && \([\s\S]{0,400}\{voiceControls\}/);
+  assert.doesNotMatch(src, /<Panel>(<|\s*<(Diag|Voice|Notif|Menu))(?!DiscordRuntimeControl|WaitingGameMode)/, 'every settings card has a title');
+});
+
+test('the expanded view opens on the chat of the quick menu, and B goes back to its list', () => {
+  const src = fs.readFileSync('src/components/DiscordExpanded.tsx', 'utf8');
+  const m = /useState<\{ pages: Page\[\]; index: number \}>\(\(\) => \{([\s\S]*?)\n  \}\);/.exec(src);
+  const init = new Function('chat', 'sources', ts.transpileModule(m[1], { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText);
+  assert.deepEqual(init(undefined, ['servers']).pages.map((p) => p.mode), ['servers']);
+  for (const [isDm, mode] of [[true, 'dms'], [false, 'servers']]) {
+    const { pages, index } = init({ channelId: '7', name: 'x', isDm }, ['dms']);
+    assert.deepEqual([pages[index].kind, pages[index].channelId, pages[0].mode, pages[index].mode, pages[index].from === pages[0].id], ['chat', '7', mode, mode, true]);
+  }
 });

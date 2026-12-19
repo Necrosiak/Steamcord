@@ -1,7 +1,7 @@
 // Membres d'un serveur dans la vue agrandie, groupés comme dans Discord (rôles
 // affichés à part, puis hors ligne), avec rôles, activité, et les gestes
 // Message / Ajouter en ami (demande user 15/09).
-import { Focusable } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { useOpenChat } from "./ExpandedNav";
@@ -44,7 +44,7 @@ function Member({ m }: { m: MemberRow }) {
   });
   const label = (text: string) => <span style={{ alignSelf: "center", padding: "0 10px", fontSize: 12, opacity: .6, flexShrink: 0 }}>{text}</span>;
   return <div style={{ marginBottom: 4 }}>
-    <Focusable flow-children="row" style={{ display: "flex", gap: 6 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6 }}>
       <Btn grow aria-label={`${name}${m.bot ? " · BOT" : ""}, ${statusLabel(m.status, m.badge)}, ${sub}`} onClick={m.self ? () => {} : message} onSecondary={m.self ? undefined : () => openPersonMenu({ id: m.id, name, relationship: sent ? 4 : m.relationship }, openChat)}>
         <Avatar person={m} />
         <span style={{ minWidth: 0, flex: 1 }}>
@@ -102,7 +102,7 @@ export function GuildMembers({ guildId }: { guildId: string }) {
   if (!rows) return <div style={{ opacity: .65 }}>{t("loading")}</div>;
 
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-    <Focusable flow-children="row" style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
       <Btn aria-label={t("a11y_refresh")} onClick={() => load(0)}><IcRefresh /></Btn>
     </Focusable>
     {/* Seule la liste défile (même règle que le reste de la vue). */}

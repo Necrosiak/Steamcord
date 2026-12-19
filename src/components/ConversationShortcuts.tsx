@@ -1,5 +1,5 @@
 import { addEventListener, call, removeEventListener } from "@decky/api";
-import { Focusable, ModalRoot, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable, ModalRoot, showModal } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { useSteamcordState } from "../hooks/useSteamcordState";
 import { MiniBtn, Notice, SteamcordModalFrame, listHalo } from "./Styled";
@@ -21,7 +21,7 @@ function Filter({ active, count, children, onPick }: { active: boolean; count: n
 function ConversationRow({ row, busy, onOpen, onPin }: { row: Conversation; busy: boolean; onOpen: () => void; onPin: () => void }) {
   const [focused, setFocused] = useState(false);
   const icon = <span aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, flexShrink: 0, borderRadius: row.dm ? "50%" : 10, fontSize: row.dm ? 16 : 22, fontWeight: 700, color: "#b3baff", background: "rgba(88,101,242,.19)" }}>{row.dm ? initial(row.name) : "#"}</span>;
-  return <Focusable flow-children="row" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7, paddingRight: 9, borderRadius: 10, background: "rgba(255,255,255,.045)", border: "1px solid rgba(255,255,255,.035)" }}>
+  return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7, paddingRight: 9, borderRadius: 10, background: "rgba(255,255,255,.045)", border: "1px solid rgba(255,255,255,.035)" }}>
     <Focusable role="button" aria-label={row.status ? `${row.name}, ${statusLabel(row.status, row.badge)}` : row.name} data-sc-conversation={row.id} noFocusRing onClick={onOpen} onActivate={onOpen} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onGamepadFocus={() => setFocused(true)} onGamepadBlur={() => setFocused(false)}
       style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, minHeight: 66, boxSizing: "border-box", padding: "10px 12px", borderRadius: 9, ...listHalo(focused) }}>
       {row.status ? <WithStatus status={row.status} badge={row.badge} size={36}>{icon}</WithStatus> : icon}
@@ -76,7 +76,7 @@ export function ConversationShortcuts({ open }: { open: (id: string, name: strin
   const visible = (rows || []).filter(row => !favorites || row.pinned);
   return <div style={{ width: "100%", minWidth: 0 }}>
     <p style={{ margin: "0 0 16px", fontSize: 13, lineHeight: 1.5, color: "#959eaf" }}>{t("conversations_subtitle")}</p>
-    <Focusable role="tablist" flow-children="row" style={{ display: "flex", gap: 4, padding: 4, borderRadius: 11, background: "rgba(0,0,0,.2)", marginBottom: 16 }}>
+    <Focusable role="tablist" flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 4, padding: 4, borderRadius: 11, background: "rgba(0,0,0,.2)", marginBottom: 16 }}>
       <Filter active={!favorites} count={rows?.length || 0} onPick={() => setFavorites(false)}>{t("conversations_recent")}</Filter>
       <Filter active={favorites} count={rows?.filter(row => row.pinned).length || 0} onPick={() => setFavorites(true)}>{t("conversations_favorites")}</Filter>
     </Focusable>

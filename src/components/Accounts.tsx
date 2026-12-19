@@ -5,7 +5,7 @@
 // plugin ne fait que lister (id, pseudo, avatar), demander la bascule, retirer
 // un compte et ouvrir la fenêtre native « Ajouter un compte », dont on recopie
 // le QR ici : Vesktop est caché en mode Jeu, sa fenêtre ne s'afficherait pas.
-import { ModalRoot, showModal } from "@decky/ui";
+import { Focusable, ModalRoot, NavEntryPositionPreferences, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
@@ -129,20 +129,20 @@ export const AccountsSection = () => {
               confirm === a.id ? (
                 <div style={{ marginTop: 6 }}>
                   <div style={{ fontSize: 11, opacity: 0.75, marginBottom: 4, textAlign: "center" }}>{t("accounts_remove_confirm", { name: a.username })}</div>
-                  <div style={{ display: "flex", gap: 8 }}>
+                  <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 8 }}>
                     <RowBtn flex color={DANGER} onClick={() => act(a.id, "remove_account")}>{t("logout_yes")}</RowBtn>
                     <RowBtn flex onClick={() => setConfirm(null)}>{t("logout_cancel")}</RowBtn>
-                  </div>
+                  </Focusable>
                 </div>
               ) : (
-                <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 8, marginTop: 6 }}>
                   {a.valid && (
                     <RowBtn flex disabled={!!busy} onClick={() => act(a.id, "switch_account")}>
                       {busy === a.id ? "…" : t("accounts_switch")}
                     </RowBtn>
                   )}
                   <RowBtn flex disabled={!!busy} color={DANGER} onClick={() => setConfirm(a.id)}>{t("accounts_remove")}</RowBtn>
-                </div>
+                </Focusable>
               )
             )}
           </div>

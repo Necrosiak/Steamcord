@@ -7,13 +7,14 @@
 //
 // Le panneau ne s'affiche QUE s'il y a quelque chose à montrer : sans
 // événement, il ne prend pas une ligne.
-import { Focusable, ModalRoot, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable, ModalRoot, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
 import { ACCENT, DANGER, focusHalo, Notice, Pill } from "./Styled";
 import { useQamUi } from "../qamUi";
-import { IcChevronDown, IcChevronUp, IcUser } from "./Icons";
+import { IcCalendar, IcUser } from "./Icons";
+import { Fold } from "./Kit";
 
 export type SCEvent = {
   id: string; guild_id: string; guild: string; name: string; description: string;
@@ -136,7 +137,7 @@ export function EventDetail({ ev, closeModal }: { ev: SCEvent; closeModal?: () =
             </div>
           ))}
         </div>
-        <Focusable flow-children="row" style={{ display: "flex", gap: 6, marginTop: 4 }}>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, marginTop: 4 }}>
           {live && ev.channel_id
             ? btn("join", t("event_join"), () => act(() => call("join_vc", ev.channel_id, ev.guild_id)))
             : null}
@@ -183,7 +184,7 @@ function EventRow({ ev }: { ev: SCEvent }) {
   );
 
   return (
-    <Focusable flow-children="row" style={{ display: "flex", gap: px(4), marginBottom: px(3), minWidth: 0 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: px(4), marginBottom: px(3), minWidth: 0 }}>
       {focusable("open", open, {
         flex: 1, minWidth: 0, padding: `${px(5)}px ${px(7)}px`, borderRadius: px(8),
         background: focused === "open" ? "rgba(88,101,242,0.28)" : "rgba(255,255,255,0.04)",
@@ -198,7 +199,7 @@ function EventRow({ ev }: { ev: SCEvent }) {
             <span style={{ flex: 1, fontSize: px(12), fontWeight: 600, ...ONE_LINE }}>{ev.name}</span>
           </div>
           {meta ? (
-            <div style={{ fontSize: px(10), opacity: 0.6, marginTop: px(1), ...ONE_LINE }}>{meta}</div>
+            <div style={{ fontSize: px(10), opacity: 0.6, marginTop: px(1), lineHeight: 1.3, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" } as any}>{meta}</div>
           ) : null}
         </>
       ))}
@@ -214,10 +215,7 @@ function EventRow({ ev }: { ev: SCEvent }) {
 }
 
 export function EventsPanel() {
-  const { px } = useQamUi();
   const [events, setEvents] = useState<SCEvent[] | null>(null);
-  const [open, setOpen] = useState(false);
-  const [focused, setFocused] = useState(false);
 
   const load = () => {
     call<[], SCEvent[]>("get_events")
@@ -232,32 +230,11 @@ export function EventsPanel() {
 
   const live = events.filter((e) => e.status === ACTIVE).length;
   return (
-    <div style={{ marginBottom: 6 }}>
-      <Focusable noFocusRing
-        onActivate={() => setOpen((v) => !v)}
-        onClick={() => setOpen((v) => !v)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onGamepadFocus={() => setFocused(true)}
-        onGamepadBlur={() => setFocused(false)}
-        style={{
-          display: "flex", alignItems: "center", gap: 6, padding: `${px(4)}px ${px(6)}px`,
-          borderRadius: 6, fontSize: px(12), fontWeight: 600,
-          background: focused ? "rgba(88,101,242,0.22)" : "rgba(255,255,255,0.04)",
-          ...focusHalo(ACCENT, focused, 1.0),
-        }}
-      >
-        <span style={{ flex: 1 }}>
-          {t("events")} · {events.length}
-          {live ? <span style={{ color: "#ed4245" }}> · {live} {t("event_live")}</span> : null}
-        </span>
-        {open ? <IcChevronUp /> : <IcChevronDown />}
-      </Focusable>
-      {open && (
-        <div style={{ marginTop: 4 }}>
-          {events.map((ev) => <EventRow key={ev.id} ev={ev} />)}
-        </div>
-      )}
-    </div>
+    <Fold icon={<IcCalendar />} title={<>
+      {t("events")} · {events.length}
+      {live ? <span style={{ color: "#ed4245" }}> · {live} {t("event_live")}</span> : null}
+    </>}>
+      <div>{events.map((ev) => <EventRow key={ev.id} ev={ev} />)}</div>
+    </Fold>
   );
 }

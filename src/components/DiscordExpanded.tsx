@@ -141,8 +141,8 @@ function DmRow({ dm, onOpen }: { dm: Dm; onOpen: () => void }) {
   // MP à deux : l'activité en cours de la personne passe avant « Message privé ».
   const sub = dm.active_call ? t("xv_call") : dm.type === 3 && dm.recipients?.length ? t("members", { count: dm.recipients.length + 1 }) : (activityLine(dm.recipients?.[0]) || t("private_message"));
   const status = dmStatus({ type: dm.type, recipients: dm.recipients || [] });
-  return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ display: "flex", gap: 6, marginBottom: 5 }}>
-    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.FIRST} {...({ resetNavOnEntry: true } as any)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", paddingRight: 6, borderRadius: 9, background: "rgba(255,255,255,.045)" }}>
+  return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, marginBottom: 5 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", paddingRight: 6, borderRadius: 9, background: "rgba(255,255,255,.045)" }}>
     <Tile flex embedded onClick={onOpen} onSecondary={menu} label={status === undefined ? undefined : `${dm.name || "MP"}, ${statusLabel(status, dmBadge({ recipients: dm.recipients || [] }))}, ${sub}`}>
       <Avatar dm={dm} />
       <span style={{ minWidth: 0, flex: 1 }}>
@@ -171,7 +171,7 @@ function EventRow({ ev }: { ev: SCEvent }) {
     setBusy(true);
     call("join_vc", ev.channel_id, ev.guild_id).catch(() => {}).finally(() => setTimeout(() => setBusy(false), 1500));
   };
-  return <Focusable flow-children="row" style={{ display: "flex", gap: 6, marginBottom: 5 }}>
+  return <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 6, marginBottom: 5 }}>
     <Tile flex onClick={() => showModal(<EventDetail ev={ev} />)}>
       {ev.image ? <img alt="" src={`https://cdn.discordapp.com/guild-events/${ev.id}/${ev.image}.png?size=128`} style={{ width: 68, height: 38, objectFit: "cover", borderRadius: 6, flexShrink: 0 }} /> : <span style={{ width: 38, height: 38, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(88,101,242,.3)", flexShrink: 0 }}><IcBell /></span>}
       <span style={{ minWidth: 0, flex: 1 }}>
@@ -185,7 +185,7 @@ function EventRow({ ev }: { ev: SCEvent }) {
   </Focusable>;
 }
 
-export function DiscordExpandedModal({ closeModal, serverContent, callContent, settingsContent, onClosed }: { closeModal?: () => void; serverContent?: any; callContent?: any; settingsContent?: any; onClosed?: () => void }) {
+export function DiscordExpandedModal({ closeModal, chat, serverContent, callContent, settingsContent, onClosed }: { closeModal?: () => void; chat?: { channelId: string; name: string; isDm: boolean }; serverContent?: any; callContent?: any; settingsContent?: any; onClosed?: () => void }) {
   const fitMarker = useRef<HTMLDivElement | null>(null);
   const fitHeight = useFitHeight(fitMarker);
   // Démontage = vue refermée, quel que soit le chemin (B, bouton, Steam).
@@ -197,7 +197,12 @@ export function DiscordExpandedModal({ closeModal, serverContent, callContent, s
   // coupe rien — appel, Go Live, direct : c'est seulement l'affichage.
   const [serversFirst] = useUiPreference("servers_first");
   const sources = sourceOrder(serversFirst);
-  const [nav, setNav] = useState<{ pages: Page[]; index: number }>({ pages: [{ kind: "section", mode: sources[0], id: 0, from: null }], index: 0 });
+  const [nav, setNav] = useState<{ pages: Page[]; index: number }>(() => {
+    if (!chat) return { pages: [{ kind: "section", mode: sources[0], id: 0, from: null }], index: 0 };
+    // Ouverte sur une conversation (menu rapide, #146) : B remonte à sa liste.
+    const from: Mode = chat.isDm ? "dms" : "servers";
+    return { pages: [{ kind: "section", mode: from, id: 0, from: null }, { kind: "chat", mode: from, ...chat, id: -1, from: 0 }], index: 1 };
+  });
   const navRef = useRef(nav);
   navRef.current = nav;
   const seq = useRef(0);
@@ -320,7 +325,7 @@ export function DiscordExpandedModal({ closeModal, serverContent, callContent, s
         remontait jusqu'à notre propre fond et rendait la vue transparente. */}
     <div ref={chromeHideMarkerRef} style={{ display: "none" }} />
     <div ref={fitMarker} style={{ height: 0 }} />
-    <Focusable flow-children="row" onScroll={pinTop}
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} onScroll={pinTop}
       // L1 = 5, R1 = 6 (GamepadButton de @decky/ui) ; même mécanisme que B dans backNav.
       onButtonDown={(e: any) => { const b = e?.detail?.button; if (b === 5) navOnce(back); else if (b === 6) navOnce(forward); }} style={{ ...FULL_BLEED, height: fitHeight ?? "80vh", display: "flex", overflow: "hidden", borderRadius: 12, background: "#11151d", boxShadow: "0 22px 60px rgba(0,0,0,.55)" }}>
       <Focusable flow-children="column" className="sc-xv-side" style={{ width: 268, flexShrink: 0, padding: 14, overflowX: "hidden", overflowY: "auto", scrollbarWidth: "none", display: "flex", flexDirection: "column", background: "#20252f", borderRight: "1px solid rgba(255,255,255,.08)" } as any}>

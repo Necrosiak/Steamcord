@@ -11,7 +11,7 @@ import {
   IcCameraVideo, IcController, IcFilm, IcMic, IcMicMute, IcMicMuteFill,
   IcMonitor, IcSoundboard, IcSpeaker, IcSpeakerMuteFill,
 } from "./Icons";
-import { SliderField, DialogButton, Focusable, ModalRoot, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, SliderField, DialogButton, Focusable, ModalRoot, showModal } from "@decky/ui";
 import { Dropdown, Note, SliderField as KitSlider, ToggleField } from "./Kit";
 import { watchVideo, stopVideo, isWatching, getStream, getTrackKind, subscribe } from "../videoRelay";
 import { isScreenCamOn, subscribeScreenCam, startSelfPreview } from "../screenCam";
@@ -462,7 +462,7 @@ export const SoundboardPanel = memo(function SoundboardPanel() {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         {rows.map((row, i) => (
-          <Focusable key={i} flow-children="row" style={{ display: "flex", gap: 4 }}>
+          <Focusable key={i} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 4 }}>
             {row.map((s) => (
               <SoundTile key={s.id} sound={s} playing={playingId === s.id} onClick={() => play(s.id, guildId)} />
             ))}

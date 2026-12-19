@@ -3,7 +3,7 @@
 // serveurs (événements, membres en vocal, masquer, réorganiser, actualiser),
 // en réutilisant ses composants plutôt qu'en les réécrivant.
 import { initial } from "./DmRow";
-import { Focusable, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, Focusable, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useRef, useState } from "react";
 import { useOpenChat, useOpenMembers } from "./ExpandedNav";
@@ -145,7 +145,7 @@ export function ServerHub() {
   const eventsOf = (id: string) => events.filter((ev) => ev.guild_id === id);
 
   return <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-    <Focusable flow-children="row" style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
+    <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ flexShrink: 0, display: "flex", gap: 6, marginBottom: 8 }}>
       {(showHidden || hiddenCount > 0) && <ToolBtn on={showHidden} onClick={() => setShowHidden((v) => !v)}>
         {showHidden ? <><IcEyeSlash /> {t("servers_show_visible")}</> : <><IcEye /> {t("servers_hidden_count", { count: hiddenCount })}</>}
       </ToolBtn>}
@@ -200,7 +200,7 @@ export function ServerHub() {
           <span style={{ opacity: 0.7, display: "flex" }}>{isOpen ? <IcChevronUp /> : <IcChevronDown />}</span>
         </Row>;
         return <div key={guild.id} style={{ marginBottom: 7, opacity: guild.hidden ? .5 : 1 }}>
-          {(editMode || showHidden) ? <Focusable flow-children="row" style={{ display: "flex", gap: 5 }}>
+          {(editMode || showHidden) ? <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 5 }}>
             {row}
             {editMode && !showHidden && <>
               <ToolBtn title={t("server_move_up")} disabled={i === 0} onClick={() => move(guild.id, -1)}><IcChevronUp /></ToolBtn>
@@ -215,7 +215,7 @@ export function ServerHub() {
             {evs.map((ev) => {
               const live = ev.status === EVENT_ACTIVE;
               const meta = [live ? "" : whenLabel(ev.start), ev.location, ev.count ? `${ev.count} ${t("event_interested_count")}` : ""].filter(Boolean).join(" · ");
-              return <Focusable key={ev.id} flow-children="row" style={{ display: "flex", gap: 5 }}>
+              return <Focusable key={ev.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 5 }}>
                 <Row flex onClick={() => showModal(<EventDetail ev={ev} />)}>
                   <span style={{ minWidth: 0, flex: 1 }}>
                     <span style={{ display: "block", fontWeight: 650, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
@@ -241,7 +241,7 @@ export function ServerHub() {
               return <div key={channel.id}>
                 {forum
                   ? <Row active={full} onClick={toggleThreads}><span style={{ width: 28, display: "flex", justifyContent: "center", opacity: .75 }}><IcForum /></span><span style={ellipsis}>{channel.name}</span><span style={{ opacity: 0.7, display: "flex" }}>{full ? <IcChevronUp /> : <IcChevronDown />}</span></Row>
-                  : <Focusable flow-children="row" style={{ display: "flex", gap: 5 }}>
+                  : <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 5 }}>
                     <Row flex onClick={() => openChat(channel.id, channel.name, false)}><span style={{ width: 28, textAlign: "center", opacity: .65, fontSize: 20 }}>#</span><span style={ellipsis}>{channel.name}</span><IcChat /></Row>
                     <ToolBtn on={full} onClick={toggleThreads}><IcThread />{known.length > 0 ? ` ${known.length}` : ""}</ToolBtn>
                   </Focusable>}
@@ -252,7 +252,7 @@ export function ServerHub() {
             {guild.voice.length > 0 && sectionTitle(t("xv_voice_channels"), evs.length === 0 && guild.text.length === 0)}
             {/* Un salon vocal a aussi son chat écrit (même id que le salon) :
                 A rejoint, droite puis A ouvre ce chat (demande user 15/09). */}
-            {guild.voice.map((channel) => <Focusable key={channel.id} flow-children="row" style={{ display: "flex", gap: 5 }}>
+            {guild.voice.map((channel) => <Focusable key={channel.id} flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 5 }}>
               <Row flex onClick={() => join(channel.id, guild.id)} active={joining === channel.id}><span style={{ width: 28, textAlign: "center", opacity: .75 }}><IcSpeaker /></span><span style={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{joining === channel.id ? t("connecting") : channel.name}</span><MemberAvatars members={channel.members || []} /></Row>
               {/* Bouton libellé, comme « Appeler » sur les MP (retour user 15/09). */}
               <ToolBtn onClick={() => openChat(channel.id, channel.name, false)}><IcChat /> {t("xv_voice_chat")}</ToolBtn>

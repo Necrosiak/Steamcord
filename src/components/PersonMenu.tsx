@@ -2,7 +2,7 @@
 // le user le 15/09 à partir du menu de Discord : on garde ce qui se fait bien à
 // la manette (profil, message, appel, fermer le MP, amitié, blocage) ; notes,
 // épingles, favoris, applications, invitations et « ignorer » sont écartés.
-import { ConfirmModal, DialogButton, Focusable, Menu, MenuItem, ModalRoot, showContextMenu, showModal } from "@decky/ui";
+import { NavEntryPositionPreferences, ConfirmModal, DialogButton, Focusable, Menu, MenuItem, ModalRoot, showContextMenu, showModal } from "@decky/ui";
 import { call } from "@decky/api";
 import { useEffect, useState } from "react";
 import { t, errText } from "../i18n";
@@ -83,7 +83,7 @@ function ProfileModal({ userId, name, openChat, closeModal }: { userId: string; 
           {p.mutual_friends.length ? p.mutual_friends.map((f: any) => <span key={f.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>{avatar(f.id, f.avatar, 22)}{f.global_name || f.username}</span>)
             : <span style={{ fontSize: 13, opacity: .85 }}>{t("profile_none")}</span>}
         </div>
-        <Focusable flow-children="row" style={{ display: "flex", gap: 8, marginTop: 14 }}>
+        <Focusable flow-children="row" navEntryPreferPosition={NavEntryPositionPreferences.MAINTAIN_X} style={{ display: "flex", gap: 8, marginTop: 14 }}>
           <Button onClick={() => { closeModal?.(); openDmThen(p.id, (id) => openChat(id, p.global_name || p.username || name, true)).catch(() => {}); }}>{t("menu_message")}</Button>
           <Button onClick={() => { openDmThen(p.id, (id) => call("dm_call", id, false)).catch(() => {}); }}>{t("call")}</Button>
         </Focusable>

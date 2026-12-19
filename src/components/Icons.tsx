@@ -3,14 +3,15 @@
 // tree-shaké au build) : 1em / currentColor → hérite taille et couleur du
 // texte voisin. Les TOASTS gardent leurs emojis (texte brut, pas de JSX).
 import {
-  BsArrowDownUp, BsArrowRepeat, BsBell, BsBoxArrowRight, BsCamera, BsCameraVideo,
-  BsChatDots, BsChatLeftText, BsChatSquareText, BsCheckCircle, BsChevronDown, BsChevronUp, BsController,
+  BsArrowDownUp, BsArrowRepeat, BsBell, BsBoxArrowRight, BsCalendarEvent, BsCamera, BsCameraVideo,
+  BsChatDots, BsChatLeftText, BsChatSquareText, BsCheckCircle, BsChevronDown, BsChevronUp, BsClipboard2Pulse, BsController,
   BsDisplay, BsEnvelope, BsExclamationTriangle, BsEye, BsEyeSlash, BsFilm, BsFolder2Open, BsGear,
   BsGithub, BsHeadphones, BsHouseDoor, BsInfoCircle, BsJoystick,
   BsLayoutSidebarInsetReverse, BsLink45Deg, BsMic, BsMicMute, BsMicMuteFill, BsPaperclip,
-  BsPerson, BsPhone, BsSoundwave, BsTelephone,
+  BsPerson, BsPhone, BsPower, BsSendFill, BsSoundwave, BsTelephone,
   BsVolumeMuteFill, BsVolumeUp,
 } from "react-icons/bs";
+import { FaDiscord } from "react-icons/fa";
 import { useMemo } from "react";
 
 type IcProps = { size?: number | string; color?: string; style?: any };
@@ -85,12 +86,27 @@ export const IcGithub = mk(BsGithub);
 export const IcSoundboard = mk(BsSoundwave);
 export const IcChevronDown = mk(BsChevronDown);
 export const IcChevronUp = mk(BsChevronUp);
+export const IcSend = mk(BsSendFill);
+export const IcCalendar = mk(BsCalendarEvent);
+export const IcDiagnostics = mk(BsClipboard2Pulse);
+export const IcPower = mk(BsPower);
 export const IcEye = mk(BsEye);
 export const IcEyeSlash = mk(BsEyeSlash);
 export const IcReorder = mk(BsArrowDownUp);
 // Le panneau d'accès rapide vu depuis la vue agrandie (bouton de retour).
 export const IcPanel = mk(BsLayoutSidebarInsetReverse);
 
+// La vue agrandie : une fenêtre avec le logo Discord.
+export const DiscordWindowIcon = ({ size }: { size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="1.5" y="3" width="21" height="18" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M1.5 7.5h21" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="4.3" cy="5.25" r="0.8" fill="currentColor" />
+    <circle cx="6.8" cy="5.25" r="0.8" fill="currentColor" />
+    <circle cx="9.3" cy="5.25" r="0.8" fill="currentColor" />
+    <FaDiscord x="6.5" y="8.8" size={11} />
+  </svg>
+);
 // Statuts à la manière de Discord (#146), redessinés ici : rond plein, croissant,
 // barre, anneau, triangle de lecture, téléphone. La FORME dit le statut, pas
 // seulement la couleur. Les creux sont de vrais trous (evenodd), sans masque ni id.
