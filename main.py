@@ -3841,11 +3841,13 @@ class Plugin:
         own = set(cls._ga_modules) | set(cls._golive_bridge_mods)
         try:
             if out_target or cls._ga_active:
+                foreign = await cls._foreign_sinks() if cls._ga_active else set()
                 for si in loads(await cls._pactl("list", "sink-inputs", want_json=True) or "[]"):
                     if cls._is_vesktop_stream(si):
                         if out_target:
                             await cls._pactl("move-sink-input", str(si.get("index")), out_target)
-                    elif cls._ga_active and str(si.get("owner_module", "")) not in own:
+                    elif cls._ga_active and str(si.get("owner_module", "")) not in own \
+                            and str(si.get("sink")) not in foreign:      # #152
                         # Tout le reste (jeu, système) joue dans le sink jeu — les
                         # nouveaux flux y vont déjà (default sink), ceci rattrape les
                         # apps qui ciblent un sink explicite. Move idempotent.
@@ -5093,6 +5095,30 @@ class Plugin:
                     await cls._pactl(command, str(stream["index"]), "100%")
 
     @classmethod
+    async def _foreign_sinks(cls, sinks=None):
+        """#152 : index des sorties virtuelles d'AUTRES logiciels (ex. le sink de
+        MicYou / Decky Mobile Mic, qui alimente leur micro virtuel). Ce qui y
+        joue n'est pas le son du jeu : le déplacer renvoyait la voix dans le
+        casque, en boucle. Une sortie matérielle, les nôtres, la sortie par
+        défaut et la vraie sortie mémorisée restent du son ordinaire."""
+        from json import loads
+        if sinks is None:
+            sinks = loads(await cls._pactl("list", "sinks", want_json=True) or "[]")
+        keep = {cls._golive_bridge_real_sink, cls._ga_real_sink}
+        try:
+            keep.add((await cls._pactl("get-default-sink") or "").strip())
+        except Exception:
+            pass
+        out = set()
+        for sk in sinks:
+            name = str(sk.get("name", ""))
+            props = sk.get("properties", {}) or {}
+            if name.startswith("steamcord_") or name in keep or props.get("device.api"):
+                continue
+            out.add(str(sk.get("index")))
+        return out
+
+    @classmethod
     async def _golive_route_game(cls, into_share):
         """Déplace les flux de lecture du JEU vers (ou hors de) la sortie du partage.
 
@@ -5115,7 +5141,9 @@ class Plugin:
             # le stream (ni dans steamcord_game, qui part aussi vers Discord).
             real = cls._golive_bridge_real_sink or cls._ga_real_sink
             target_idx = real_idx = None
-            for sk in loads(await cls._pactl("list", "sinks", want_json=True) or "[]"):
+            sinks = loads(await cls._pactl("list", "sinks", want_json=True) or "[]")
+            foreign = await cls._foreign_sinks(sinks)
+            for sk in sinks:
                 if sk.get("name") == target:
                     target_idx = str(sk.get("index"))
                 if real and sk.get("name") == real:
@@ -5123,6 +5151,8 @@ class Plugin:
             for si in loads(await cls._pactl("list", "sink-inputs", want_json=True) or "[]"):
                 if cls._is_vesktop_stream(si) or str(si.get("owner_module", "")) in own:
                     continue
+                if str(si.get("sink")) in foreign:
+                    continue                    # #152 : flux d'un autre logiciel (micro virtuel)
                 if cls._is_accessibility_stream(si):
                     if real and str(si.get("sink")) != real_idx:
                         await cls._pactl("move-sink-input", str(si.get("index")), real)
@@ -6290,9 +6320,10 @@ class Plugin:
                 # #58 : Go Live en cours → le jeu retourne dans le sink du partage,
                 # pas sur la vraie sortie (le stream perdrait son son).
                 share = cls._golive_game_on_share()
+                foreign = await cls._foreign_sinks()
                 for si in loads(await cls._pactl("list", "sink-inputs", want_json=True) or "[]"):
-                    if str(si.get("owner_module", "")) in own:
-                        continue
+                    if str(si.get("owner_module", "")) in own or str(si.get("sink")) in foreign:
+                        continue                # #152 : micro virtuel d'un autre logiciel
                     dest = real
                     if share and not cls._is_vesktop_stream(si) and not cls._is_accessibility_stream(si):
                         dest = "steamcord_share_sink"

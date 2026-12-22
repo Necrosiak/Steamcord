@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.56.1 — 2026-12-22
+
+### Fixes
+
+- **Go Live no longer sends a virtual microphone back into your headset.** Apps like Decky Mobile Mic (MicYou) play your voice into their own virtual output to make a microphone. Go Live and the game audio share treated that stream as game audio: they moved it into the stream, then to your speakers or headset when it stopped, so you heard yourself in a loop. Streams that another app plays into its own virtual output are now left where they are. Your default output, hardware outputs and EasyEffects-style outputs are still shared as before ([#152](https://github.com/Necrosiak/Steamcord/issues/152)).
+
+Validation: Python tests pass, including new ones for this case. On a BC-250, the real Go Live routing code was run against PipeWire with a fake "MicYouVirtualSink" and two silent streams: version 1.56.0 moved the virtual mic stream into the share and then to the TV, and 1.56.1 leaves it alone while the game stream still goes into the share and back. Not tested: the real Decky Mobile Mic app with a phone, a real Discord call.
+
 ## 1.56.0 — 2026-12-19
 
 ### New

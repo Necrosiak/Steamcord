@@ -465,3 +465,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@CaribouWatcher](https://github.com/CaribouWatcher)
 
 - The captcha window that ignored the D-pad ([#147](https://github.com/Necrosiak/Steamcord/issues/147), v1.52.0)
+
+### [@jet082](https://github.com/jet082)
+
+- Go Live sending the Decky Mobile Mic voice back into the headset, with the analysis that pointed to the exact cause ([#152](https://github.com/Necrosiak/Steamcord/issues/152), v1.56.1)

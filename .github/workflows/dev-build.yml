@@ -37,6 +37,7 @@ jobs:
           python -m unittest discover -s tests -p test_pov_selection.py -v
           python -m unittest discover -s tests -p test_golive_gain.py -v
           python -m unittest discover -s tests -p test_accessibility_audio.py -v
+          python -m unittest discover -s tests -p test_foreign_virtual_sink.py -v
           python -m unittest discover -s tests -p test_overlay_scaling.py -v
 
   build-plugin:

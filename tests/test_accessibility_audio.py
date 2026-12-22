@@ -13,7 +13,7 @@ SPD = {'index': 12, 'sink': 2, 'properties': {'application.name': 'libao[speech-
 
 
 def plugin(names):
-    p = methods(names | {'_is_vesktop_stream', '_is_accessibility_stream'})
+    p = methods(names | {'_is_vesktop_stream', '_is_accessibility_stream', '_foreign_sinks'})
     p._ga_modules, p._golive_bridge_mods, p._BRIDGE_TAG = [], [], 'steamcord-bridge'
     p._golive_bridge_real_sink, p._ga_real_sink, p._ga_active = 'speakers', None, False
     moves = []
