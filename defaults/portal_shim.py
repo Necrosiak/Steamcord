@@ -173,6 +173,8 @@ def _runtime_dir():
 #    vaut aussi pour un Equibop ouvert par l'utilisateur : on exige donc en plus
 #    le port de débogage que seul notre lancement ajoute.
 _VESKTOP_CGROUPS = ("app-flatpak-dev.vencord.vesktop-", "steamcord-vesktop.service")
+# Nom actuel sur Flathub, puis l'ancien (abandonné en 2025).
+_EQUIBOP_CGROUPS = ("app-flatpak-org.equicord.equibop-", "app-flatpak-io.github.equicord.equibop-")
 
 
 def _has_debug_port(pid):
@@ -191,7 +193,7 @@ def _is_our_vesktop(pid):
             return True
         if "/app-equibop-" in cg:
             return _has_debug_port(pid)
-        if "app-flatpak-io.github.equicord.equibop-" in cg:
+        if any(k in cg for k in _EQUIBOP_CGROUPS):
             # Flatpak : l'appelant est le xdg-dbus-proxy, l'option est sur ses voisins.
             path = Path(f"/proc/{pid}/cgroup").read_text(errors="replace").strip().split("::", 1)[-1]
             procs = Path(f"/sys/fs/cgroup{path}/cgroup.procs").read_text().split()

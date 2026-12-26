@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.56.2 — 2026-12-26
+
+### Fixes
+
+- **Equibop's current Flatpak is recognised.** Equibop changed its name on Flathub in 2025, from `io.github.equicord.equibop` to `org.equicord.equibop`, and Steamcord only looked for the old one. It now finds both, and screen sharing accepts both. As before, Steamcord uses Equibop only when Vesktop is not installed ([#31](https://github.com/Necrosiak/Steamcord/issues/31)).
+
+Validation: Python and JavaScript tests pass, with new ones for both names. Not tested: a real Equibop Flatpak.
+
 ## 1.56.1 — 2026-12-22
 
 ### Fixes

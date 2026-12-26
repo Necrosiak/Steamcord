@@ -21,7 +21,8 @@ if host.WINDOWS:
 
 VESKTOP_CDP = f"http://127.0.0.1:{host.CDP_PORT}"
 VESKTOP_APP = "dev.vencord.Vesktop"
-EQUIBOP_APP = "io.github.equicord.equibop"
+EQUIBOP_APP = "org.equicord.equibop"
+EQUIBOP_OLD_APP = "io.github.equicord.equibop"   # its name on Flathub until 2025 (#31)
 
 
 # ── PATH: find system tools on ANY distro ───────────────────────────────────
@@ -160,6 +161,11 @@ def _flatpak_installed(app):
         for base in (Path.home() / ".local/share/flatpak", Path("/var/lib/flatpak")))
 
 
+def _equibop_app():
+    """The installed Equibop Flatpak, under its current or former name (#31)."""
+    return next((a for a in (EQUIBOP_APP, EQUIBOP_OLD_APP) if _flatpak_installed(a)), None)
+
+
 def client():
     """'vesktop' | 'equibop': the Discord client Steamcord runs.
 
@@ -168,13 +174,13 @@ def client():
     Vesktop always wins when present: an existing session never moves."""
     if host.WINDOWS or _flatpak_installed(VESKTOP_APP) or _vesktop_bin():
         return "vesktop"
-    if _flatpak_installed(EQUIBOP_APP) or shutil.which("equibop"):
+    if _equibop_app() or shutil.which("equibop"):
         return "equibop"
     return "vesktop"
 
 
 def _app_id():
-    return EQUIBOP_APP if client() == "equibop" else VESKTOP_APP
+    return (_equibop_app() or EQUIBOP_APP) if client() == "equibop" else VESKTOP_APP
 
 
 def _native_bin():

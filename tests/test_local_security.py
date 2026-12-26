@@ -107,9 +107,10 @@ class PortalCallerTests(unittest.TestCase):
                                     cmdline=b"electron\0--remote-debugging-port=9223\0"))
 
     def test_flatpak_equibop_needs_our_debug_port_too(self):
-        scope = "0::/user.slice/app.slice/app-flatpak-io.github.equicord.equibop-77.scope\n"
-        self.assertTrue(self.check(scope, "/usr/bin/xdg-dbus-proxy", cmdline=b"equibop\0--remote-debugging-port=9223\0"))
-        self.assertFalse(self.check(scope, "/usr/bin/xdg-dbus-proxy", cmdline=b"equibop\0"))
+        for app in ("org.equicord.equibop", "io.github.equicord.equibop"):       # new and old name
+            scope = f"0::/user.slice/app.slice/app-flatpak-{app}-77.scope\n"
+            self.assertTrue(self.check(scope, "/usr/bin/xdg-dbus-proxy", cmdline=b"equibop\0--remote-debugging-port=9223\0"), app)
+            self.assertFalse(self.check(scope, "/usr/bin/xdg-dbus-proxy", cmdline=b"equibop\0"), app)
 
     def test_other_electron_or_discord_named_process_is_refused(self):
         self.assertFalse(self.check("0::/user.slice/app.slice/app-code.scope\n", "/usr/lib/electron/electron"))

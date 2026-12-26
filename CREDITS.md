@@ -469,3 +469,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@jet082](https://github.com/jet082)
 
 - Go Live sending the Decky Mobile Mic voice back into the headset, with the analysis that pointed to the exact cause ([#152](https://github.com/Necrosiak/Steamcord/issues/152), v1.56.1)
+
+### [@oipy-poipy](https://github.com/oipy-poipy)
+
+- The new Flatpak name of Equibop, which Steamcord did not look for ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.56.2)

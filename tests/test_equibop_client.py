@@ -47,6 +47,19 @@ class EquibopClientTest(unittest.TestCase):
         self.assertTrue(self.v._flatpak_vesktop_installed())          # nothing more to install
         self.assertEqual(self.v._config_base(), self.home / ".var/app" / self.v.EQUIBOP_APP / "config")
 
+    def test_flatpak_equibop_under_its_old_name(self):
+        # Flathub renamed the app; an install that was never updated keeps working.
+        old = "io.github.equicord.equibop"
+        self.assertEqual(self.v.EQUIBOP_APP, "org.equicord.equibop")
+        self.bins, self.apps = {"flatpak"}, {old}
+        self.assertEqual((self.v.client(), self.v.backend(), self.v._app_id()), ("equibop", "flatpak", old))
+        self.assertTrue(self.v._flatpak_vesktop_installed())
+        self.assertEqual(self.v._config_base(), self.home / ".var/app" / old / "config")
+        self.apps.add(self.v.EQUIBOP_APP)
+        self.assertEqual(self.v._app_id(), self.v.EQUIBOP_APP)        # both: the maintained one
+        self.apps.add(self.v.VESKTOP_APP)
+        self.assertEqual(self.v._app_id(), self.v.VESKTOP_APP)
+
     def test_only_the_main_process_is_signalled(self):
         self.bins = {"equibop"}
         pat = re.compile(self.v._main_proc_pattern())
