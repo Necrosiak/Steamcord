@@ -304,8 +304,21 @@ async def _ensure_handshake(tab: Tab):
         await sleep(1)
 
 
+async def _client_lost(tab: Tab):
+    """La page est-elle sans notre client (« missing ») ou sur la page d'erreur
+    réseau (« offline ») ? #154. Dans le doute (page occupée, réponse d'une autre
+    tâche en cours de lecture) : non, on redemandera au tour suivant."""
+    try:
+        res = await wait_for(tab.evaluate(_CLIENT_MISSING_JS, wait=True), 5)
+        return (((res or {}).get("result") or {}).get("result") or {}).get("value") in ("missing", "offline")
+    except Exception:
+        return False
+
+
 async def watchdog(tab: Tab):
     import vesktop
+    probes = lost = 0
+    recovery = None
     while True:
         await discord_runtime.wait_enabled()
         # `tab.websocket.closed` stays False on a half-broken CDP transport (the
@@ -326,6 +339,21 @@ async def watchdog(tab: Tab):
             except Exception:
                 logger.info("Discord tab stopped answering (Vesktop restarted or CDP bounced) — treating it as dead.")
                 break
+            # #154 : un onglet qui répond peut avoir perdu notre client (page
+            # rechargée après une veille) ou être resté sur la page d'erreur
+            # réseau. Deux constats de suite (~20 s) avant d'agir.
+            probes += 1
+            if probes % 3 or (recovery is not None and not recovery.done()):
+                continue
+            lost = lost + 1 if await _client_lost(tab) else 0
+            if lost < 2:
+                continue
+            lost = 0
+            logger.warning("[launchdiag] client Steamcord absent de la page Discord → récupération")
+            Plugin.evt_handler.reset_stream_state()
+            Plugin.evt_handler.loaded = False
+            Plugin.evt_handler.state_changed_event.set()
+            recovery = create_task(_ensure_handshake(tab))
 
         await discord_runtime.wait_enabled()
         logger.info("Discord tab websocket is no longer open. Trying to reconnect...")
@@ -344,7 +372,8 @@ async def watchdog(tab: Tab):
                     await tab.close_websocket()
                 except Exception:
                     pass
-                await tab.open_websocket()
+                # ensure_open : le keepalive audio a pu rouvrir entre-temps.
+                await tab.ensure_open()
                 logger.info("Reconnected")
             else:
                 break

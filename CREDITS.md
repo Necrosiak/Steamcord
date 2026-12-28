@@ -473,3 +473,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@oipy-poipy](https://github.com/oipy-poipy)
 
 - The new Flatpak name of Equibop, which Steamcord did not look for ([#31](https://github.com/Necrosiak/Steamcord/issues/31), v1.56.2)
+
+### [@JerrickLewis7190](https://github.com/JerrickLewis7190)
+
+- Steamcord staying disconnected after some wakes from sleep, with the analysis that pointed to the exact cause ([#154](https://github.com/Necrosiak/Steamcord/issues/154), v1.56.3)

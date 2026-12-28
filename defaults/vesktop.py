@@ -997,10 +997,13 @@ async def get_discord_tab(client_js) -> Tab:
             # PAS runImmediately : sinon le script tourne 2× (immédiat + au reload) →
             # 2 WS + 2 intercepteurs sur le même document → events traités en double
             # (le toggle mute s'annulait, etc.). Le reload juste après suffit → 1 exécution.
+            source = "window.STEAMCORD_IS_VESKTOP = true;\n" + client_js
             await tab._send_devtools_cmd({
                 "method": "Page.addScriptToEvaluateOnNewDocument",
-                "params": {"source": "window.STEAMCORD_IS_VESKTOP = true;\n" + client_js},
+                "params": {"source": source},
             }, False)
+            # Remis tout seul à chaque réouverture de la connexion (#154).
+            tab.startup_script = source
             await tab._send_devtools_cmd({"method": "Page.reload", "params": {}}, False)
             return tab
         await sleep(1)

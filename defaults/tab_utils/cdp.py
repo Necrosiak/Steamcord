@@ -1,6 +1,6 @@
 # Injector code from https://github.com/SteamDeckHomebrew/steamdeck-ui-inject. More info on how it works there.
 
-from asyncio import sleep, run
+from asyncio import Lock, sleep, run
 from typing import List
 
 from aiohttp import ClientSession # type: ignore
@@ -20,10 +20,17 @@ class Tab:
 
         self.websocket = None
         self.client = None
-    
+        # Script à remettre à CHAQUE ouverture (#154) : Chromium oublie les
+        # addScriptToEvaluateOnNewDocument d'une session CDP dès qu'elle se ferme.
+        self.startup_script = None
+        self._open_lock = Lock()
+
     async def ensure_open(self):
-        if self.websocket.closed:
-            await self.open_websocket()
+        # Verrou : deux tâches qui rouvrent en même temps laisseraient deux
+        # sessions vivantes, donc le script exécuté deux fois par page.
+        async with self._open_lock:
+            if self.websocket.closed:
+                await self.open_websocket()
 
     async def open_websocket(self):
         # Chaque ouverture crée une ClientSession aiohttp. L'ancienne partait à
@@ -36,6 +43,12 @@ class Tab:
         client = ClientSession()
         try:
             websocket = await client.ws_connect(self.ws_url)
+            if self.startup_script is not None:
+                for method, params in (
+                        ("Page.enable", {}),
+                        ("Page.addScriptToEvaluateOnNewDocument", {"source": self.startup_script})):
+                    self.cmd_id += 1
+                    await websocket.send_json({"id": self.cmd_id, "method": method, "params": params})
         except BaseException:
             await client.close()
             raise

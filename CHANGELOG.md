@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.56.3 — 2026-12-28
+
+### Fixes
+
+- **Steamcord comes back after sleep.** After some wakes, Discord was running but Steamcord stayed stuck on "reconnecting" until you reloaded the plugin. When Steamcord reopened its connection to Discord, it did not register its script again, so the next page load came up without it. The script is now registered on every reconnection, without reloading a page that works, so a call in progress is kept ([#154](https://github.com/Necrosiak/Steamcord/issues/154)).
+- **A lost client is now noticed.** Steamcord only checked that the Discord page answered. It now also checks that it is still inside the page, and that the page is not the browser's network error page. If something is wrong, it reloads the page until Discord is back ([#154](https://github.com/Necrosiak/Steamcord/issues/154)).
+
+Validation: Python and JavaScript tests pass, with new ones for these cases. On a BC-250 with the real Vesktop, cutting the connection and then loading the page again lost the client for good in 1.56.2, and it comes back in 1.56.3, with no page reload at the cut. With the network of the page turned off then on, Steamcord recovers alone, and a page without the client is repaired in about 20 seconds. Not tested: a real sleep and wake, a call in progress during the cut.
+
 ## 1.56.2 — 2026-12-26
 
 ### Fixes
