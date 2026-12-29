@@ -350,6 +350,8 @@ async def launch(is_up):
         logger.warning(f"[proxy] proxy flags unavailable, launching without: {e!r}")
     command, profile = _command(account, proxy_flags)
     _remember_account(account)
+    from steamcord_lib import vencord_files
+    await vencord_files.prepare(profile / "vesktop", logger)   # #155
     logger.info(f"[win-vesktop] starting Vesktop {VERSION} for Steam account {account}")
     try:
         process = await get_running_loop().run_in_executor(None, _spawn, command, _environment(profile))

@@ -477,3 +477,7 @@ say so on an [issue](https://github.com/Necrosiak/Steamcord/issues).
 ### [@JerrickLewis7190](https://github.com/JerrickLewis7190)
 
 - Steamcord staying disconnected after some wakes from sleep, with the analysis that pointed to the exact cause ([#154](https://github.com/Necrosiak/Steamcord/issues/154), v1.56.3)
+
+### [@BrokenBoiiArt](https://github.com/BrokenBoiiArt)
+
+- The endless "Vesktop failed to start" window, with the photo that showed the cause ([#155](https://github.com/Necrosiak/Steamcord/issues/155), v1.56.4)

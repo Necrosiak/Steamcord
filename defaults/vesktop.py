@@ -693,6 +693,15 @@ async def _wait_for_port(timeout=60):
     return False
 
 
+async def _prepare_vencord():
+    """Put Vencord's files in the active profile when they are missing (#155).
+    Equibop downloads its own build, under other names."""
+    if client() != "vesktop":
+        return False
+    from steamcord_lib import vencord_files
+    return await vencord_files.prepare(_config_base() / "vesktop", logger)
+
+
 async def launch():
     # Always derive from our real uid — never trust inherited XDG_RUNTIME_DIR/DBUS,
     # which point at root's bus when spawned by the system service (see _user_env).
@@ -866,6 +875,7 @@ async def launch():
 
     _ensure_profile(account)
     _record_account(account)
+    await _prepare_vencord()
     # stand-alone : la commande dépend du backend — flatpak (Bazzite/SteamOS)
     # ou binaire natif (CachyOS/Arch…). Mêmes flags Electron dans les deux cas.
     b = backend()
@@ -973,6 +983,10 @@ async def get_discord_tab(client_js) -> Tab:
             raise RuntimeError("no Vesktop backend (flatpak or native) available")
         install_failures = 0
         await launch()
+    elif not host.WINDOWS and await _prepare_vencord():
+        # Running without Vencord = stuck on its "failed to start" window (#155).
+        if await kill_for_recovery("[vencord]"):
+            await launch()
 
     # Wait for a page target and get past the first-launch setup screen
     while True:

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.56.4 — 2026-12-29
+
+### Fixes
+
+- **No more endless "Vesktop failed to start" window.** On its first start, Vesktop asks GitHub's API where to download Vencord. That API accepts 60 requests an hour per IP address, and once it refused, Vesktop only showed an error. Closing that window made Steamcord start Vesktop again, which used up another request. Steamcord now downloads these files itself before starting Vesktop, through GitHub's direct links, which do not have that limit. If you are stuck on that window, updating is enough ([#155](https://github.com/Necrosiak/Steamcord/issues/155)).
+- **Starts that keep failing are spaced out.** If the files cannot be downloaded, Steamcord waits longer and longer (up to 5 minutes) before starting Vesktop again.
+
+Validation: Python and JavaScript tests pass, with new ones for this case. On a BC-250, a separate Vesktop with no Vencord files, and GitHub's API answering with an error, stayed stuck on its loading screen. With the files put in place by this version, the same Vesktop opened Discord. Not tested: a connection really blocked by GitHub, the Windows version.
+
 ## 1.56.3 — 2026-12-28
 
 ### Fixes
