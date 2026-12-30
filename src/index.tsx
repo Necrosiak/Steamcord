@@ -1007,6 +1007,24 @@ const DiagnosticsSetting = ({ action, label, description }: { action: string; la
   </>;
 };
 
+// #156 : proposé aussi quand Discord ne démarre pas, c'est là qu'on en a besoin.
+const SaveLogs = () => {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  return <>
+    <SR><ActBtn disabled={busy} onClick={async () => {
+      setBusy(true); setResult("");
+      try {
+        const r = await call<[], { ok: boolean; path?: string }>("save_logs");
+        setResult(r?.ok && r.path ? t("logs_saved", { path: r.path }) : t("logs_failed"));
+      } catch { setResult(t("logs_failed")); }
+      finally { setBusy(false); }
+    }}>{t("logs_save")}</ActBtn></SR>
+    <Note>{t("logs_desc")}</Note>
+    {result && <div role="status" style={{ fontSize: 12, lineHeight: 1.4, overflowWrap: "anywhere" }}>{result}</div>}
+  </>;
+};
+
 const UpdaterSection = () => {
   // Défaut OFF, aligné sur le backend : une install passe par la modale de
   // confirmation de Decky, on ne la fait pas surgir sans que l'user l'ait voulu.
@@ -1521,6 +1539,7 @@ const ContentBody = () => {
             {t("initializing_slow")}
           </div>
         )}
+        {slowInit && <div style={{ width: "100%" }}><KitStyle /><Panel title={t("cfg_diagnostics")} icon={<IcDiagnostics />}><SaveLogs /></Panel></div>}
       </div>
     );
   } else if (!state?.logged_in) {
@@ -2243,6 +2262,7 @@ const CfgCatContent = ({ cat }: { cat: CfgCat }) => {
       <Panel title={t("cfg_interface")} icon={<IcPanel />}><MenuEntryToggle /><LinkAndTabSettings /></Panel>
       <Fold title={t("proxy_section")} icon={<IcGear />}><ProxySection /></Fold>
       <Panel title={t("config_updates")} icon={<IcRefresh />}><UpdaterSection /></Panel>
+      <Panel title={t("cfg_diagnostics")} icon={<IcDiagnostics />}><SaveLogs /></Panel>
       <Panel title={t("about")} icon={<IcInfo />}><AboutSection /></Panel>
     </>;
   }

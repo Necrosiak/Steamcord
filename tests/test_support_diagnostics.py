@@ -114,3 +114,23 @@ class SupportDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(request.await_args_list[0].args, ('$get_video_diagnostics',))
         self.assertEqual(request.await_args_list[1].args, ('$get_integration_diagnostics',))
         self.assertEqual(report['integrations'], {'stores': {'UserStore': True}})
+
+    async def test_saved_logs_hide_the_people_in_the_call(self):
+        import tempfile
+        from pathlib import Path
+        p = methods({'save_logs'}, RUNNING_VERSION='1.0')
+        user = lambda n: types.SimpleNamespace(name=n, global_name=n + ' Shown', nick='')
+        listed = AsyncMock(return_value={'accounts': [{'id': '1', 'username': 'second_acc'}]})
+        p.evt_handler = types.SimpleNamespace(
+            me=user('selfie'), vc_members={'2': user('friendo')}, logged_in=True,
+            api=types.SimpleNamespace(_channel_name='Den', _guild_name=None, accounts_list=listed))
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, 'a.log').write_text('selfie friendo Friendo Shown second_acc Den ok\n', encoding='utf-8')
+            p._downloads_dir = lambda: d + '/out'
+            with patch.dict('sys.modules', decky=types.SimpleNamespace(DECKY_PLUGIN_LOG_DIR=d)):
+                r = await p.save_logs()
+                self.assertTrue(r['ok'])
+                self.assertIn('\n' + ' '.join(['[hidden]'] * 5) + ' ok\n', Path(r['path']).read_text(encoding='utf-8'))
+                # Discord not started: the logs are still saved
+                p.evt_handler = None
+                self.assertTrue((await p.save_logs())['ok'])

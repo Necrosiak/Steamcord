@@ -3270,6 +3270,34 @@ class Plugin:
         return await cls.evt_handler.api.set_local_mute(user_id, muted)
 
     @classmethod
+    async def save_logs(cls):
+        """#156 : les derniers journaux dans Téléchargements, sans rien de privé.
+        Marche aussi quand Discord ne démarre pas."""
+        import asyncio
+        import decky  # type: ignore
+        from steamcord_lib import log_export
+        names = []
+        handler = getattr(cls, "evt_handler", None)
+        if handler is not None:
+            for user in (handler.me, *handler.vc_members.values()):
+                names += [user.name, user.global_name, user.nick]
+            names += [handler.api._channel_name, handler.api._guild_name]
+            if handler.logged_in:
+                try:
+                    listed = await asyncio.wait_for(handler.api.accounts_list(), 3)
+                    for account in (listed or {}).get("accounts") or []:
+                        names += [v for k, v in account.items() if "name" in k.lower()]
+                except Exception as e:
+                    logger.warning(f"[logs] comptes non lus : {type(e).__name__}")
+        try:
+            path = await asyncio.to_thread(log_export.save, "Steamcord", RUNNING_VERSION,
+                                           decky.DECKY_PLUGIN_LOG_DIR, cls._downloads_dir(), names)
+        except Exception as e:
+            logger.warning(f"[logs] non enregistrés : {e!r}")
+            return {"ok": False}
+        return {"ok": True, "path": path}
+
+    @classmethod
     def _diagnostic_system(cls):
         import platform
         data = {"host": host.NAME, "kernel": platform.release(), "steamcord_version": RUNNING_VERSION}

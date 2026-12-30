@@ -34,6 +34,10 @@ let _locale: Locale | null = null;
 
 const T: Record<Locale, Dict> = {
   en: {
+    logs_save: "Save logs to Downloads",
+    logs_desc: "One text file to attach when you report a problem. Links, keys, addresses and known names are removed, but check it before sharing.",
+    logs_saved: "Saved: {path}",
+    logs_failed: "The logs could not be saved.",
     stream_audio_mute: "Mute stream audio",
     stream_audio_unmute: "Unmute stream audio",
 
@@ -468,6 +472,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} is installed. Close and reopen the Quick Access menu to load it.",
   },
   fr: {
+    logs_save: "Enregistrer les journaux dans Téléchargements",
+    logs_desc: "Un fichier texte à joindre quand vous signalez un problème. Les liens, clés, adresses et noms connus sont retirés, mais vérifiez-le avant de le partager.",
+    logs_saved: "Enregistré : {path}",
+    logs_failed: "Impossible d’enregistrer les journaux.",
     stream_audio_mute: "Couper le son du stream",
     stream_audio_unmute: "Réactiver le son du stream",
 
@@ -902,6 +910,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} est installé. Ferme puis rouvre le menu d'accès rapide pour le charger.",
   },
   de: {
+    logs_save: "Protokolle in Downloads speichern",
+    logs_desc: "Eine Textdatei zum Anhängen, wenn du ein Problem meldest. Links, Schlüssel, Adressen und bekannte Namen werden entfernt, prüfe sie aber vor dem Teilen.",
+    logs_saved: "Gespeichert: {path}",
+    logs_failed: "Die Protokolle konnten nicht gespeichert werden.",
     stream_audio_mute: "Stream-Ton stummschalten",
     stream_audio_unmute: "Stream-Ton einschalten",
 
@@ -1338,6 +1350,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} ist installiert. Schließe das Schnellzugriffsmenü und öffne es erneut, um es zu laden.",
   },
   es: {
+    logs_save: "Guardar los registros en Descargas",
+    logs_desc: "Un archivo de texto para adjuntar al informar de un problema. Se quitan enlaces, claves, direcciones y nombres conocidos, pero revísalo antes de compartirlo.",
+    logs_saved: "Guardado: {path}",
+    logs_failed: "No se pudieron guardar los registros.",
     stream_audio_mute: "Silenciar audio del stream",
     stream_audio_unmute: "Activar audio del stream",
 
@@ -1774,6 +1790,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} está instalado. Cierra y vuelve a abrir el menú de acceso rápido para cargarlo.",
   },
   it: {
+    logs_save: "Salva i registri in Download",
+    logs_desc: "Un file di testo da allegare quando segnali un problema. Link, chiavi, indirizzi e nomi noti vengono rimossi, ma controllalo prima di condividerlo.",
+    logs_saved: "Salvato: {path}",
+    logs_failed: "Impossibile salvare i registri.",
     stream_audio_mute: "Disattiva audio del flusso",
     stream_audio_unmute: "Riattiva audio del flusso",
 
@@ -2210,6 +2230,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} è installato. Chiudi e riapri il menu di accesso rapido per caricarlo.",
   },
   pt: {
+    logs_save: "Guardar os registos em Transferências",
+    logs_desc: "Um ficheiro de texto para anexar ao comunicar um problema. Ligações, chaves, endereços e nomes conhecidos são removidos, mas verifique-o antes de o partilhar.",
+    logs_saved: "Guardado: {path}",
+    logs_failed: "Não foi possível guardar os registos.",
     stream_audio_mute: "Silenciar áudio do stream",
     stream_audio_unmute: "Ativar áudio do stream",
 
@@ -2646,6 +2670,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "O Steamcord {v} está instalado. Fecha e volta a abrir o menu de acesso rápido para o carregar.",
   },
   nl: {
+    logs_save: "Logboeken opslaan in Downloads",
+    logs_desc: "Eén tekstbestand om bij een probleemmelding te voegen. Links, sleutels, adressen en bekende namen worden verwijderd, maar controleer het voor je het deelt.",
+    logs_saved: "Opgeslagen: {path}",
+    logs_failed: "De logboeken konden niet worden opgeslagen.",
     stream_audio_mute: "Streamgeluid dempen",
     stream_audio_unmute: "Streamgeluid inschakelen",
 
@@ -3082,6 +3110,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} is geïnstalleerd. Sluit het snelmenu en open het opnieuw om het te laden.",
   },
   pl: {
+    logs_save: "Zapisz dzienniki w Pobranych",
+    logs_desc: "Jeden plik tekstowy do dołączenia przy zgłaszaniu problemu. Linki, klucze, adresy i znane nazwy są usuwane, ale sprawdź go przed udostępnieniem.",
+    logs_saved: "Zapisano: {path}",
+    logs_failed: "Nie udało się zapisać dzienników.",
     stream_audio_mute: "Wycisz dźwięk transmisji",
     stream_audio_unmute: "Włącz dźwięk transmisji",
 
@@ -3518,6 +3550,10 @@ const T: Record<Locale, Dict> = {
     update_done_note: "Steamcord {v} jest zainstalowany. Zamknij i otwórz ponownie menu szybkiego dostępu, aby go wczytać.",
   },
   ru: {
+    logs_save: "Сохранить журналы в «Загрузки»",
+    logs_desc: "Один текстовый файл, который можно приложить к сообщению о проблеме. Ссылки, ключи, адреса и известные имена удаляются, но проверьте его перед отправкой.",
+    logs_saved: "Сохранено: {path}",
+    logs_failed: "Не удалось сохранить журналы.",
     stream_audio_mute: "Выключить звук трансляции",
     stream_audio_unmute: "Включить звук трансляции",
 

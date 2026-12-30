@@ -46,7 +46,7 @@ Un plugin [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) pour
 
 ## Bugs et idées
 
-Ouvrez une [issue](https://github.com/Necrosiak/Steamcord/issues), même pour un détail. La version du plugin, votre système et les journaux (`~/homebrew/logs/Steamcord/`) aident le plus.
+Ouvrez une [issue](https://github.com/Necrosiak/Steamcord/issues), même pour un détail. La version du plugin, votre système et les journaux (**Enregistrer les journaux dans Téléchargements** dans les réglages, ou `~/homebrew/logs/Steamcord/`) aident le plus.
 
 ---
 

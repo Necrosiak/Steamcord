@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.57.0 — 2026-12-30
+
+### New
+
+- **Save logs to Downloads**, in Settings → General: one text file to attach when you report a problem. The button also shows on the "Initializing…" screen when Discord takes too long to start. Links, keys, addresses, Discord ids and the names Steamcord knows are removed. Please still check it before sharing ([#156](https://github.com/Necrosiak/Steamcord/issues/156)).
+
+### Privacy
+
+- **The log no longer contains the names of people and channels from your notifications.** Steamcord wrote the title of each notification in its log, on your device only. Logs saved with the new button hide the titles written by older versions. If you copy an older log by hand, check it first.
+
+Validation: Python and JavaScript tests pass, with new ones for the saved file. Tried on a BC-250 with real logs. Not tested: the button on the "Initializing…" screen, Windows, SteamOS.
+
 ## 1.56.4 — 2026-12-29
 
 ### Fixes

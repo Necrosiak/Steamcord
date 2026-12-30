@@ -509,8 +509,9 @@ class EventHandler:
                         "kind": "dm" if dm else "group",
                         "channel_id": chan_id, "channel_name": channel_name,
                         "message_id": str(msg.get("id") or "")}
+        # Jamais le titre : c'est le nom d'un ami ou d'un salon (#156).
         logger.info(f"notification built: kind={notification['kind']} "
-                    f"title={title!r} icon={'oui' if icon else 'non'} "
+                    f"icon={'oui' if icon else 'non'} "
                     f"enrichi={'__sc_dm' in data}")
         self.notifications.put_nowait(notification)
 
